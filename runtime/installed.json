@@ -1,0 +1,114 @@
+{
+  "schema": "byzantine_naval_installed/1",
+  "installed": true,
+  "name": "Byzantine naval (milestone 1)",
+  "version": "0.1.1",
+  "installedAt": "2026-09-27T18:08:26-05:00",
+  "game": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition",
+  "scriptExtender": "2.12.0",
+  "sourceCommit": "7de801b6237300b8b71850fc8f77bc2c5062344d",
+  "workingTreeChanges": [],
+  "pluginFolder": "BepInEx\\plugins\\ByzantineNaval",
+  "files": [
+    {
+      "path": "ByzantineNaval.dll",
+      "sha256": "0CDB543419805A7567B14F3BCF29F42A92EBE8AE3233DABC15F73140436EF45B",
+      "bytes": 83456
+    },
+    {
+      "path": "info.json",
+      "sha256": "A11D2BAD63A663440DFB25AFAAA1514220D553D8F1DA3673EB0D494F757F5CB4",
+      "bytes": 335
+    },
+    {
+      "path": "art\\ship_dromon\\atlas.png",
+      "sha256": "AD028233BE50268EA10D3E76A04725B1A3D7015FAB32B11F7806B39C5E178EFA",
+      "bytes": 2149564
+    },
+    {
+      "path": "art\\ship_dromon\\atlas_m.png",
+      "sha256": "4A895B50BEBF4EBF09F65628B9A5F7CE5833D9E3B4E1E8010FF1F66E1A668C14",
+      "bytes": 518194
+    },
+    {
+      "path": "art\\ship_dromon\\atlas.txt",
+      "sha256": "CC120A680166C6390054C2A58DD44BCBE52B17D222B5CB43E9C38952F069F216",
+      "bytes": 2036
+    },
+    {
+      "path": "assets\\menu_dromon.png",
+      "sha256": "8BA9F5843787FACFB037F1F919C6C52BD7F8B954894A982991BB25DD797FC4EB",
+      "bytes": 2680
+    },
+    {
+      "path": "art\\ship_dhow\\atlas.png",
+      "sha256": "765D0CDC2B54B5745284C661B44812A955C88D447AC594026A6F17352A0ACFE1",
+      "bytes": 2067804
+    },
+    {
+      "path": "art\\ship_dhow\\atlas_m.png",
+      "sha256": "417AB2FC0AC838D9FCF0C6DDF42FC084B7F0A31A4ABC341355301C0E44411A3B",
+      "bytes": 384798
+    },
+    {
+      "path": "art\\ship_dhow\\atlas.txt",
+      "sha256": "ABE4F09D349A57264B9DFC392A2AB69C9D28B187846D383AFC94684524527D9D",
+      "bytes": 2035
+    },
+    {
+      "path": "assets\\menu_dhow.png",
+      "sha256": "6CDBE9B55AAB996CDC87ED0EDC3F9E7776F292BE69AA099EDB2C06B9C8866D8B",
+      "bytes": 1763
+    },
+    {
+      "path": "art\\ship_cog\\atlas.png",
+      "sha256": "408E5F8A099E70D8BF941243CFF560D205DD96D37E68A2E2BFA16FF1D9C84192",
+      "bytes": 2125894
+    },
+    {
+      "path": "art\\ship_cog\\atlas_m.png",
+      "sha256": "74F44BA5E9852D4553023A03385FB3A808ABD5D38F3FD1753E28E7AE2B63DD07",
+      "bytes": 388411
+    },
+    {
+      "path": "art\\ship_cog\\atlas.txt",
+      "sha256": "06AA77CC7804A8D5AF70FA46A31DF45696AEED34162D9DEFC760504EAF4D5CC1",
+      "bytes": 2042
+    },
+    {
+      "path": "assets\\menu_cog.png",
+      "sha256": "89B716AEB908A890939A2FB928E5EE7A7892FEDB32E9BE317C9F7350748E71BB",
+      "bytes": 3078
+    }
+  ],
+  "ships": [
+    {
+      "kind": "dromon",
+      "installed": true,
+      "frames": 40
+    },
+    {
+      "kind": "dhow",
+      "installed": true,
+      "frames": 40
+    },
+    {
+      "kind": "cog",
+      "installed": true,
+      "frames": 40
+    }
+  ],
+  "config": {
+    "path": "BepInEx\\config\\ByzantineNaval.cfg",
+    "existedAtInstall": false,
+    "existedBeforeFirstInstall": false
+  },
+  "replacedEarlierInstall": true,
+  "earlierInstallMovedTo": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.1-install-20260927-180825",
+  "validation": {
+    "build": "0 warnings, 0 errors (--no-incremental)",
+    "otherFilesCompared": 1438,
+    "otherFilesChanged": []
+  },
+  "gameStarted": false
+}
