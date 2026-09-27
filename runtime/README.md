@@ -14,7 +14,7 @@ these tools.
 | `src/NativeUnit.cs` | Raw reads/writes of the unnamed unit fields (+0x90, +0x29A, +0x29C, +0x36C, +0x3F0, +0x474). |
 | `src/ShipPlacement.cs` | Editor tool arming, `PlaceMapperItem` interception, spawn hotkey. |
 | `src/ShipSprites.cs`, `src/ShipArt.cs` | `SetBodySprite` hook and atlas loading. |
-| `src/EditorTab.cs`, `src/NavalDriver.cs` | "Place Ships" editor tab; per-frame driver. |
+| `src/EditorButtons.cs`, `src/NavalDriver.cs` | One ship button above each culture's editor troop row (Dromon gated on ByzantineUnits' `ByzantineEditorMenuApi` via reflection); per-frame driver. |
 | `tools/pack_ship_atlases.py` | Packs `art/out/ship_*/final` into `art/out/packed/` (atlas.png, atlas_m.png, atlas.txt, menu icons). |
 | `install.ps1`, `rollback.ps1`, `common.ps1` | Build + install (with `-DryRun`), remove; replaced folders go to `BepInEx\plugins_archive\`. |
 | `info.json`, `CHANGELOG.md` | Manifest and history; the version also lives in the csproj and `NavalPlugin.Version`. |

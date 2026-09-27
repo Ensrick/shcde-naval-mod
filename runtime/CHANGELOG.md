@@ -3,6 +3,18 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.1.1 - 2026-09-27 (staged, not installed, not tested in game)
+
+Author change: no separate "Place Ships" tab. Each ship has one button above the troop row of its
+culture's existing editor tab: Cog on the European troops tab (SubMode 26 / screen 16, anchor
+`ButtonBuildMEArcher`), Dhow on the Arabian troops tab (29 / 12, `ButtonBuildMEArabBow`), Dromon
+above the Byzantine row of ByzantineUnits (51 / 20, shown only while its public
+`ByzantineEditorMenuApi.IsAvailable && IsActive`, read through reflection; absent plugin = no Dromon
+button, logged once, F9 still spawns one). The Bedouin tab gets no ship. Buttons use the row's
+native `BTN_Building` style and width, 55 px high, at the anchor's x and y - 50 (the HUD clip
+`Rect(-147,-50,496,150)` shows exactly 50 px above `BuildMenuGrid`); `[Editor] ButtonOffsetX/Y`,
+`ButtonHeight` in the config. `EditorTab.cs` replaced by `EditorButtons.cs`.
+
 ## 0.1.0 - 2026-09-27 (staged, not installed, not tested in game)
 
 Milestone 1, ship part, built from docs/NAVAL_FEASIBILITY.md hooks H0-H7.

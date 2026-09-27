@@ -40,14 +40,33 @@ Fail signs: `ERROR start-up failed ...`, `ERROR ... shader was not found`, `WARN
 
 ## 1. Editor: place a ship on the sea
 
-Map editor, any map with sea; open the troop tabs. Expect once: `INFO editor: Place Ships tab
-attached with 3 ship buttons on the native troop panel`.
+Map editor, any map with sea; open the troop tabs. There is no separate ship tab (0.1.1): each ship
+has one button directly above the troop row of its culture's tab, same style as the troop buttons:
 
-1. Click the new tab right of the Bedouin troop tab; three buttons Dromon / Dhow / Cog replace the
-   Bedouin buttons. Click **Dromon**. Expect `INFO editor: Dromon button armed the Catapult tool`.
-   The cursor ghost should show the Dromon rest pose (`INFO Dromon: first frame drawn over the
+| Tab | Ship | Button sits above |
+|---|---|---|
+| European troops (`RadioButtonMETroops`) | Cog | the Archer button (row start) |
+| Arabian troops (`RadioButtonMEArabTroops`) | Dhow | the Arab bow button (row start) |
+| Byzantine tab (ByzantineUnits, far right) | Dromon | the Hoplite tile |
+| Bedouin, siege, ruins | none | |
+
+Expect once when the HUD appears: `INFO editor: 3 ship button(s) attached above the troop rows: Cog
+on the European troop tab at -16,-48 (44x55, anchor ButtonBuildMEArcher); Dhow on the Arabian troop
+tab at -16,-48 (...); Dromon on the Byzantine tab (ByzantineUnits) at 1,-48 (...)` (the numbers are
+the margins the code computed; report them if a button is not where the table says). Without
+ByzantineUnits: `WARN Dromon button unavailable: ByzantineUnits (ByzantineEditorMenuApi) is not
+loaded ...` and only two buttons attach; F9 still spawns a Dromon.
+
+1. Open the European troops tab: the Cog button should sit above the Archer button and be visible
+   only on that tab (switch to the Arabian tab: Cog gone, Dhow above the Arab bow; Byzantine tab:
+   Dromon above the Hoplite; Bedouin tab: no ship button). If a button is missing, half cut off, or
+   covered by HUD art, report which and set `[Editor] ButtonOffsetY = 0` plus `ButtonOffsetX = 440`
+   in `BepInEx\config\ByzantineNaval.cfg` to move it into the row's free end instead. Click
+   **Cog**. Expect `INFO editor: Cog button armed the Catapult tool`.
+   The cursor ghost should show the Cog rest pose (`INFO Cog: first frame drawn over the
    Catapult (native image N, facing 3, editor cursor)`). If the ghost stays a Catapult, note it: the
-   cursor is drawn without our frame, placement still works.
+   cursor is drawn without our frame, placement still works. The steps below say Dromon; any of the
+   three works the same way from its own tab.
 2. Left-click a **sea tile**. Expect:
    ```
    INFO editor click: Dromon PlaceMapperItem tile X,Y (cursor manager says X2,Y2) player P

@@ -23,6 +23,9 @@ namespace ByzantineNaval
         internal static bool PassengersDieWithShip = true;
         internal static KeyCode SpawnKey = KeyCode.F9;
         internal static ShipKind DefaultSpawnKind;
+        internal static int ButtonOffsetX;
+        internal static int ButtonOffsetY = -50;
+        internal static int ButtonHeight = 55;
     }
 
     /// <summary>
@@ -40,7 +43,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -48,7 +51,7 @@ namespace ByzantineNaval
         private static bool pluginEnabled = true, subscribed;
         private static ShipController controller;
         private static ShipPlacement placement;
-        private static EditorTab tab;
+        private static EditorButtons buttons;
 
         private void Awake()
         {
@@ -81,6 +84,12 @@ namespace ByzantineNaval
             string defaultKind = Config.Bind("Editor", "DefaultSpawnKind", "dromon",
                 "Ship kind the hotkey spawns when no ship button is armed: dromon, dhow or cog.").Value;
             ShipCatalog.TryFind(defaultKind, out NavalConfig.DefaultSpawnKind);
+            NavalConfig.ButtonOffsetX = Mathf.Clamp(Config.Bind("Editor", "ButtonOffsetX", 0,
+                "Horizontal offset of a ship button from its culture's first troop button (pixels).").Value, -200, 480);
+            NavalConfig.ButtonOffsetY = Mathf.Clamp(Config.Bind("Editor", "ButtonOffsetY", -50,
+                "Vertical offset of a ship button from its culture's first troop button (pixels). -50 = directly above the row, the most the HUD clip shows; 0 = in the row (then set ButtonOffsetX past the last troop button).").Value, -50, 40);
+            NavalConfig.ButtonHeight = Mathf.Clamp(Config.Bind("Editor", "ButtonHeight", 55,
+                "Height of a ship button (pixels); the width follows the row's first native button.").Value, 30, 70);
             if (!pluginEnabled)
             {
                 NavalLog.Info("switched off in the config; no hooks installed");
@@ -149,13 +158,14 @@ namespace ByzantineNaval
             }
             try
             {
-                tab = new EditorTab(placement, Path.Combine(pluginDirectory, "assets"));
+                buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 NavalDriver.Run(() =>
                 {
-                    tab?.Update();
+                    buttons?.Update();
                     ShipSprites.Refresh();
                 });
-                NavalLog.Info("per-frame driver running (editor tab, sprite refresh)");
+                NavalLog.Info($"per-frame driver running (editor ship buttons above the troop rows, offset {NavalConfig.ButtonOffsetX},{NavalConfig.ButtonOffsetY}; sprite refresh); " +
+                    (ByzantineBridge.IsPresent ? "ByzantineUnits present: Dromon goes above the Byzantine tab" : "ByzantineUnits absent: no Dromon button, F9 still spawns one"));
             }
             catch (Exception ex)
             {
