@@ -1,0 +1,197 @@
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using SHCDESE.API.LowLevel;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using ExtenderChimps = SHCDESE.Interop.eChimps;
+using ExtenderGM = SHCDESE.Interop.GM;
+
+namespace ByzantineNaval
+{
+    /// <summary>Settings read once at start-up (BepInEx\config\ByzantineNaval.cfg).</summary>
+    internal static class NavalConfig
+    {
+        internal static int MovementMode = 2;
+        internal static int SpeedTier = 3;
+        internal static int FacingOffset;
+        internal static int BobFrames = 10;
+        internal static int BoardTimeoutTicks = 1200;
+        internal static int MaxPathNodes = 60000;
+        internal static bool PassengersDieWithShip = true;
+        internal static KeyCode SpawnKey = KeyCode.F9;
+        internal static ShipKind DefaultSpawnKind;
+    }
+
+    /// <summary>
+    /// Milestone 1 of the naval mod: three placeholder ships on a tagged Catapult carrier. Editor
+    /// buttons put a ship on a sea tile, ships sail on water only through the plugin's planner, troops
+    /// board by walking to a ship and unload on a land target; ships persist through ModSaveDataAPI.
+    /// Single player only. Mechanism: docs/NAVAL_FEASIBILITY.md; test steps: docs/TEST_PLAN_M1.md.
+    /// </summary>
+    [BepInPlugin(Guid, Name, Version)]
+    [BepInDependency(ScriptExtenderGuid)]
+    // Load after these when present so the order of the chained editor and sprite hooks is fixed.
+    [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
+    public sealed class NavalPlugin : BaseUnityPlugin
+    {
+        public const string Guid = "ByzantineNaval";
+        public const string Name = "Byzantine naval (milestone 1)";
+        public const string Version = "0.1.0";
+        private const string ScriptExtenderGuid = "000shcdese";
+
+        // The game destroys the plugin's own object during startup; everything lives in statics.
+        private static string pluginDirectory;
+        private static bool pluginEnabled = true, subscribed;
+        private static ShipController controller;
+        private static ShipPlacement placement;
+        private static EditorTab tab;
+
+        private void Awake()
+        {
+            pluginDirectory = Path.GetDirectoryName(Info.Location);
+            NavalLog.Init(Logger, Path.Combine(pluginDirectory, "ByzantineNaval.log"));
+            NavalLog.Info($"{Name} {Version} awake; plugin folder {pluginDirectory}");
+            pluginEnabled = Config.Bind("General", "Enabled", true,
+                "Master switch. false = no ship buttons, no hooks, every Catapult keeps its stock sprite. Takes effect at the next game start.").Value;
+            NavalConfig.MovementMode = Mathf.Clamp(Config.Bind("Sailing", "MovementMode", 2,
+                "Written into the ship carrier's per-unit movement mode (unit field +0x90): 2 = the executor skips its edge-grid check but keeps the wall check, 1 = skips every check. 0 would strand the ship.").Value, 1, 2);
+            NavalConfig.SpeedTier = Mathf.Clamp(Config.Bind("Sailing", "SpeedTier", 3,
+                "Speed tier written into the ship (0 = fastest, 6 = slowest; the Catapult's own tier is 6). One tile step every (tier + 1) simulation ticks.").Value, 0, 6);
+            NavalConfig.MaxPathNodes = Mathf.Clamp(Config.Bind("Sailing", "MaxPathNodes", 60000,
+                "Upper bound of tiles the water planner expands per order before giving up.").Value, 1000, 320000);
+            WaterMap.UseRivers = Config.Bind("Sailing", "UseRivers", true,
+                "Ships may also sail river tiles (not fords). Sea tiles are always allowed.").Value;
+            NavalConfig.PassengersDieWithShip = Config.Bind("Boarding", "PassengersDieWithShip", true,
+                "true = troops aboard a ship die when it is destroyed; false = they are put ashore when land is within reach, else they die.").Value;
+            NavalConfig.BoardTimeoutTicks = Mathf.Clamp(Config.Bind("Boarding", "TimeoutTicks", 1200,
+                "Ticks a troop may take to reach the shore next to the ship after a board order before the order is dropped.").Value, 100, 100000);
+            foreach (ShipKind kind in ShipCatalog.Kinds)
+                kind.Capacity = Mathf.Clamp(Config.Bind("Boarding", "Capacity" + kind.DisplayName, 10,
+                    $"How many troops a {kind.DisplayName} carries.").Value, 0, 200);
+            NavalConfig.FacingOffset = Mathf.Clamp(Config.Bind("Art", "FacingOffset", 0,
+                "Added to the unit's facing (0-7) before picking the ship frame. Change if ships point sideways while sailing.").Value, 0, 7);
+            NavalConfig.BobFrames = Mathf.Clamp(Config.Bind("Art", "BobFrames", 10,
+                "Unity frames per bob phase (the four-frame loop rendered by art/render_all.ps1).").Value, 1, 600);
+            NavalConfig.SpawnKey = Config.Bind("Editor", "SpawnHotkey", KeyCode.F9,
+                "Spawns the armed ship kind (or the DefaultSpawnKind) on the hovered water tile for the local player: a fallback for the editor buttons and the way to get a ship into a skirmish test.").Value;
+            string defaultKind = Config.Bind("Editor", "DefaultSpawnKind", "dromon",
+                "Ship kind the hotkey spawns when no ship button is armed: dromon, dhow or cog.").Value;
+            ShipCatalog.TryFind(defaultKind, out NavalConfig.DefaultSpawnKind);
+            if (!pluginEnabled)
+            {
+                NavalLog.Info("switched off in the config; no hooks installed");
+                return;
+            }
+            if (subscribed) return;
+            subscribed = true;
+            CrusaderLibrary.Instance.LibraryLoaded += context => Start();
+            NavalLog.Info("waiting for the Script Extender's native library");
+        }
+
+        private static void Start()
+        {
+            try
+            {
+                Shader shader = Shader.Find("Unlit/TeamColour");
+                if (shader == null)
+                {
+                    NavalLog.Error("the game's Unlit/TeamColour shader was not found; ships stay off");
+                    return;
+                }
+                if (!MatchesGame(out int mapper)) return;
+                var loaded = new List<ShipAtlas>();
+                foreach (ShipKind kind in ShipCatalog.Kinds)
+                {
+                    string directory = Path.Combine(Path.Combine(pluginDirectory, "art"), kind.ArtFolder);
+                    if (!Directory.Exists(directory))
+                    {
+                        NavalLog.Warn($"{kind.DisplayName}: no art at {directory}; its button stays disabled");
+                        continue;
+                    }
+                    try
+                    {
+                        ShipAtlas atlas = ShipArtLoader.Load(directory, kind, shader);
+                        loaded.Add(atlas);
+                        NavalLog.Info($"{kind.DisplayName}: {atlas.FrameCount} frames loaded from {directory} (SHA-256 verified)");
+                    }
+                    catch (Exception ex)
+                    {
+                        NavalLog.Error($"{kind.DisplayName}: art disabled, its button stays disabled. {ex.Message}");
+                    }
+                }
+                if (loaded.Count == 0)
+                {
+                    NavalLog.Warn("no ship art loaded; no buttons, no hooks");
+                    return;
+                }
+                controller = new ShipController();
+                controller.Install();
+                placement = new ShipPlacement(controller);
+                try { placement.Install(mapper); }
+                catch { placement = null; controller.Dispose(); controller = null; throw; }
+                ShipSprites.Install(loaded, controller, placement);
+                NavalLog.Info($"ready: {loaded.Count} ship kind(s), carrier Catapult (type {ShipCatalog.CarrierChimp}, GM {ShipCatalog.CarrierGm}), editor tool {mapper}, " +
+                    $"movementMode={NavalConfig.MovementMode} speedTier={NavalConfig.SpeedTier} capacities " +
+                    string.Join("/", Array.ConvertAll(ShipCatalog.Kinds, k => k.DisplayName + "=" + k.Capacity)));
+            }
+            catch (Exception ex)
+            {
+                placement?.Dispose();
+                placement = null;
+                controller?.Dispose();
+                controller = null;
+                NavalLog.Error("start-up failed; every Catapult keeps its stock sprite. " + ex);
+                return;
+            }
+            try
+            {
+                tab = new EditorTab(placement, Path.Combine(pluginDirectory, "assets"));
+                NavalDriver.Run(() =>
+                {
+                    tab?.Update();
+                    ShipSprites.Refresh();
+                });
+                NavalLog.Info("per-frame driver running (editor tab, sprite refresh)");
+            }
+            catch (Exception ex)
+            {
+                NavalLog.Error("editor buttons could not start; placed ships keep their art. " + ex);
+            }
+        }
+
+        /// <summary>Re-check the carrier against this install: GM, unit type and editor tool names.</summary>
+        private static bool MatchesGame(out int mapper)
+        {
+            mapper = ShipCatalog.MapperFallback;
+            try
+            {
+                object gm = Enum.ToObject(typeof(ExtenderGM), ShipCatalog.CarrierGm);
+                if (!Enum.IsDefined(typeof(ExtenderGM), gm) || gm.ToString() != ShipCatalog.CarrierGmName)
+                {
+                    NavalLog.Error($"GM {ShipCatalog.CarrierGm} is not {ShipCatalog.CarrierGmName} in this Script Extender; ships stay off");
+                    return false;
+                }
+                object chimp = Enum.ToObject(typeof(ExtenderChimps), ShipCatalog.CarrierChimp);
+                if (!Enum.IsDefined(typeof(ExtenderChimps), chimp) || chimp.ToString() != ShipCatalog.CarrierChimpName)
+                {
+                    NavalLog.Error($"unit type {ShipCatalog.CarrierChimp} is not {ShipCatalog.CarrierChimpName} in this Script Extender; ships stay off");
+                    return false;
+                }
+                var gameMapper = (global::Enums.eMappers)Enum.Parse(typeof(global::Enums.eMappers), ShipCatalog.MapperName);
+                mapper = (int)gameMapper;
+                if (mapper != ShipCatalog.MapperFallback)
+                    NavalLog.Warn($"{ShipCatalog.MapperName} is {mapper} in this game, not {ShipCatalog.MapperFallback}; the game's value is used");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                NavalLog.Error("could not check the carrier against the game; ships stay off. " + ex.Message);
+                return false;
+            }
+        }
+    }
+}
