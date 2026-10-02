@@ -226,7 +226,7 @@ namespace ByzantineNaval
         {
             NativeUnit.WriteU16(unit, NativeUnit.MovementModeOffset, (ushort)NavalConfig.MovementMode);
             NativeUnit.WriteU16(unit, NativeUnit.FrozenOffset, 0);
-            NativeUnit.WriteU32(unit, NativeUnit.UnavailableOffset, 0);
+            NativeUnit.WriteU16(unit, NativeUnit.UnavailableOffset, 0);
             ushort tier = (ushort)NavalConfig.SpeedTier;
             NativeUnit.WriteU16(unit, NativeUnit.BaseSpeedOffset, tier);
             NativeUnit.WriteU16(unit, NativeUnit.LiveSpeedOffset, tier);
@@ -565,7 +565,7 @@ namespace ByzantineNaval
 
         private static void ApplyPassengerFields(GameUnit* passenger, int passengerId, int shipX, int shipY)
         {
-            NativeUnit.WriteU32(passenger, NativeUnit.UnavailableOffset, 1);
+            NativeUnit.WriteU16(passenger, NativeUnit.UnavailableOffset, 1);
             if (passenger->r_IsInvisible != 1) GameUnitManagerAPI.Instance.SetIsInvisible(passengerId, true);
             GameUnitManagerAPI.Instance.SetSelectable(passengerId, false);
             if (passenger->r_CurrentTilePositionX != shipX || passenger->r_CurrentTilePositionY != shipY)
@@ -600,7 +600,7 @@ namespace ByzantineNaval
         private static void Disembark(GameUnit* passenger, int passengerId, int x, int y)
         {
             GameUnitManagerAPI.Instance.SetCurrentLocalTilePosition(passengerId, new UnmanagedVector2<ushort>((ushort)x, (ushort)y));
-            NativeUnit.WriteU32(passenger, NativeUnit.UnavailableOffset, 0);
+            NativeUnit.WriteU16(passenger, NativeUnit.UnavailableOffset, 0);
             GameUnitManagerAPI.Instance.SetIsInvisible(passengerId, false);
             GameUnitManagerAPI.Instance.SetSelectable(passengerId, true);
             passenger->r_AIState = 0;
@@ -660,7 +660,7 @@ namespace ByzantineNaval
                         GameUnit* passenger = NativeUnit.AliveByGlobal(global, out int passengerId);
                         registry.RemovePassenger(ship, global);
                         if (passenger == null) continue;
-                        NativeUnit.WriteU32(passenger, NativeUnit.UnavailableOffset, 0);
+                        NativeUnit.WriteU16(passenger, NativeUnit.UnavailableOffset, 0);
                         GameUnitManagerAPI.Instance.SetIsInvisible(passengerId, false);
                         GameUnitManagerAPI.Instance.SetSelectable(passengerId, true);
                         GameUnitManagerAPI.Instance.KillUnit(passengerId);

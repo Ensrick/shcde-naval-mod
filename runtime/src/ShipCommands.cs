@@ -63,6 +63,11 @@ namespace ByzantineNaval
 
         private void StopShip(ShipRecord ship, GameUnit* unit, int id, string reason)
         {
+            // Native Stop (0x193B80) replaces the moving state with 5 before our Post hook.
+            // Preserve the in-flight tile so trimming does not strand world coordinates halfway
+            // between tile centres. The executor will finish it with an empty remaining plan.
+            if (unit->r_PathPlanStateBitFlags == 5 && unit->r_MovementSubstep < 8)
+                unit->r_PathPlanStateBitFlags = 2;
             ship.HasOrder = false;
             ship.UnloadOnArrival = false;
             ShipMovementState.TrimAfterCurrentTransition(unit);
@@ -84,7 +89,7 @@ namespace ByzantineNaval
                 $"tile={x},{y} world={unit->r_CurrentWorldPositionX},{unit->r_CurrentWorldPositionY} next={unit->r_NextTilePositionX2},{unit->r_NextTilePositionY2} " +
                 $"flags={flags} owner={NativeUnit.Owner(unit)} alive={unit->r_AliveState} ai={unit->r_AIState} " +
                 $"path={unit->r_PathPlanStateBitFlags} index={unit->r_CurrentPathPlanIndex}/{unit->r_PathPlanLength} substep={unit->r_MovementSubstep} " +
-                $"mode={NativeUnit.ReadU16(unit, NativeUnit.MovementModeOffset)} frozen={NativeUnit.ReadU16(unit, NativeUnit.FrozenOffset)} unavailable={NativeUnit.ReadU32(unit, NativeUnit.UnavailableOffset)} " +
+                $"mode={NativeUnit.ReadU16(unit, NativeUnit.MovementModeOffset)} frozen={NativeUnit.ReadU16(unit, NativeUnit.FrozenOffset)} unavailable={NativeUnit.ReadU16(unit, NativeUnit.UnavailableOffset)} " +
                 $"speed={NativeUnit.ReadU16(unit, NativeUnit.BaseSpeedOffset)}/{NativeUnit.ReadU16(unit, NativeUnit.LiveSpeedOffset)} wait={NativeUnit.ReadU16(unit, NativeUnit.BlockedWaitOffset)} " +
                 $"crew={unit->r_AssignedEngineer1},{unit->r_AssignedEngineer2},{unit->r_AssignedEngineer3},{unit->r_AssignedEngineer4}");
         }

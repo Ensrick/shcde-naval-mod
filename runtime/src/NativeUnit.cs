@@ -23,8 +23,9 @@ namespace ByzantineNaval
         /// <summary>Non-zero keeps the unit loop from stepping the unit at all (0x182B00 gate).</summary>
         internal const int FrozenOffset = 0x29A;
         /// <summary>
-        /// Non-zero = "unavailable": skipped by the target search 0x18E9A0 list scan, the crew search,
-        /// the tribe dispatcher (orders) and the step executor (movement frozen).
+        /// WORD non-zero = unavailable (0x1855A0 reads manager+0x8F8). The next WORD,
+        /// +0x29E, is the native tile occupant linked list (0x1802A0 / 0x186AD0).
+        /// The SE struct lumps these into a uint; NEVER clear this field with a 32-bit write.
         /// </summary>
         internal const int UnavailableOffset = 0x29C;
         /// <summary>Blocked-step wait counter written by the executor; 0x196280 clears it.</summary>

@@ -48,6 +48,13 @@ $ships = @(
 
 if (-not $DryRun) { Assert-GameClosed }
 $paths = Get-NavalPaths $GamePath
+# Resolve and check every directory involved in the backup move before any mutation.
+$safeBepInEx = [IO.Path]::GetFullPath((Join-Path $paths.Game 'BepInEx')) + [IO.Path]::DirectorySeparatorChar
+foreach ($candidate in @($paths.Target, $paths.Archive)) {
+    if (-not [IO.Path]::GetFullPath($candidate).StartsWith($safeBepInEx, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing backup move outside the game's BepInEx directory: $candidate"
+    }
+}
 
 # 1. The installed Script Extender --------------------------------------------------------------
 $extenderInfo = Join-Path $paths.Extender 'info.json'

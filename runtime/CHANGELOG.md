@@ -3,7 +3,15 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
-## 0.1.2 - 2026-10-02 (movement candidate; not installed or verified in game)
+## 0.1.3 - 2026-10-02 (engineer gate and native movement validation)
+
+- Tagged-ship mouse-order handling, native missing-engineer query override and ship status text. Ordinary Catapults keep their native crew requirement.
+- Correct the unavailable field width; preserve the adjacent native tile occupant link.
+- Finish the current tile transition when native Stop has set pending-stop state 5.
+- Add an opt-in windowless native-game fixture and process-owned runner, recording movement/arrival/Stop/retarget/sea-only checks and a stock Catapult control.
+- See `docs/MOVEMENT_0.1.3.md` and its validation record. No art or Script Extender update.
+
+## 0.1.2 - 2026-10-02 (initially staged; superseded by 0.1.3)
 
 - Clear sea tiles only: reject rivers/fords, land, moat/swamp, map borders, structures and walls;
   validate both endpoints, including zero-length routes. Ignore legacy `UseRivers=true`.

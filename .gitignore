@@ -2,4 +2,5 @@ art/out/
 bin/
 obj/
 runtime/stage/
+runtime/test-output/
 *.blend1

@@ -2,9 +2,9 @@
 
 Updated 2026-10-02. Research and planning only: no runtime changes, installation, game launch, or art replacement in this pass. This document is the current starting point; the September feasibility document supplies native research, not proof of a working transport system.
 
-Follow-up implementation: the author authorized work after this audit. [Version 0.1.2](MOVEMENT_0.1.2.md)
-is now a staged movement candidate with offline tests. N-01 has diagnostics and movement-state changes;
-N-02 is implemented and tested offline. Neither native sailing nor deployment is marked complete.
+Follow-up implementation: [Version 0.1.3](MOVEMENT_0.1.3.md) replaces the staged 0.1.2 candidate.
+Actual headless runs have now demonstrated all three ships sailing and returning with no engineers.
+Read its validation record for the exact deployed build and coverage. The evidence table below is the earlier audit snapshot, not the current installation state. Transport, hull clearance, combat and naval AI remain open.
 
 ## Author's current direction
 

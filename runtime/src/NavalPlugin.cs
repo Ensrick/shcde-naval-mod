@@ -46,7 +46,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.2";
+        public const string Version = "0.1.3";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -55,6 +55,8 @@ namespace ByzantineNaval
         private static ShipController controller;
         private static ShipPlacement placement;
         private static EditorButtons buttons;
+        private static ShipInput shipInput;
+        private static ShipCrewRequirement crewRequirement;
 
         private void Awake()
         {
@@ -158,12 +160,18 @@ namespace ByzantineNaval
                 try { placement.Install(mapper); }
                 catch { placement = null; controller.Dispose(); controller = null; throw; }
                 ShipSprites.Install(loaded, controller, placement);
+                shipInput = new ShipInput(controller);
+                crewRequirement = new ShipCrewRequirement(controller, nativeModule);
                 NavalLog.Info($"ready: {loaded.Count} ship kind(s), carrier Catapult (type {ShipCatalog.CarrierChimp}, GM {ShipCatalog.CarrierGm}), editor tool {mapper}, " +
                     $"movementMode={NavalConfig.MovementMode} speedTier={NavalConfig.SpeedTier} capacities " +
                     string.Join("/", Array.ConvertAll(ShipCatalog.Kinds, k => k.DisplayName + "=" + k.Capacity)));
             }
             catch (Exception ex)
             {
+                crewRequirement?.Dispose();
+                crewRequirement = null;
+                shipInput?.Dispose();
+                shipInput = null;
                 placement?.Dispose();
                 placement = null;
                 controller?.Dispose();
@@ -174,8 +182,10 @@ namespace ByzantineNaval
             try
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
+                HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, shipInput, crewRequirement);
                 NavalDriver.Run(() =>
                 {
+                    nativeTest?.Tick();
                     buttons?.Update();
                     ShipSprites.Refresh();
                 });

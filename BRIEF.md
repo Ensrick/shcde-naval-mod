@@ -1,9 +1,9 @@
 # SHCDE Naval mod - brief (companion to shcde-byzantine-mod)
 
-STATUS BANNER: NO game launches, NO installs into the game folder, NO SE updates. Stage builds only; the lead asks the author for an install go.
+STATUS (2026-10-02): The author reports ships still require engineers and explicitly requests evidence that movement works. Deploy backed-up naval fixes and verify in an isolated headless game process. Never launch a visible game, control the desktop, replace a running user session, or update SE. Record native test results, not just offline assertions.
 
 ## Current direction (2026-10-02)
-Read [the naval implementation plan](docs/NAVAL_IMPLEMENTATION_PLAN.md) first. Establish reliable movement of the three existing placeholders on **sea water only**, then safe troop transport, naval combat and AI control. Larger hulls need real clearance checks. The downloaded Dromon model is reserved for later art work. The installed 0.1.1 prototype is not evidence that sailing or transport works; the author reports immobile ships. The author has now authorized implementation. Version 0.1.2 is a staged movement candidate; see [its test checklist](docs/MOVEMENT_0.1.2.md). Native execution remains unverified.
+Read [the naval implementation plan](docs/NAVAL_IMPLEMENTATION_PLAN.md) first. Establish reliable movement of the three existing placeholders on **sea water only**, then safe troop transport, naval combat and AI control. Larger hulls need real clearance checks. The downloaded Dromon model is reserved for later art work. [Version 0.1.3](docs/MOVEMENT_0.1.3.md) fixes ship input and the engineer requirement. Headless native runs have demonstrated movement; use the validation record and `runtime/installed.json` for exact tested/deployed hashes. Transport remains unverified and disabled.
 
 ## Author request (2026-09-27)
 1. Naval conflict: troops can board ANY ship (not a dedicated transport), with a per-ship boarding limit.

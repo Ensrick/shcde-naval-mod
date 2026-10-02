@@ -7,12 +7,12 @@ working movement or transport. On 2026-10-02 the author reported that the ships 
 Start with [the current implementation plan](../docs/NAVAL_IMPLEMENTATION_PLAN.md), including the
 sea-only requirement and transport audit. Earlier native evidence: `docs/NAVAL_FEASIBILITY.md`.
 The old `docs/TEST_PLAN_M1.md` describes prototype behaviour and must be revised as fixes land.
-The current work restriction remains stage-only: no new installation or game launch without the
-author's direction (see `BRIEF.md`).
+The author requested deployment and evidence after reporting immobile ships and an engineer requirement.
+Use only the isolated headless test; never launch a visible game or replace a running user session.
 
-Current source: **0.1.2 movement candidate**. Read [the test checklist](../docs/MOVEMENT_0.1.2.md).
-It adds sea-only routing and direct diagnostic controls; new passenger boarding is off by default.
-`installed.json` still describes the separate installed 0.1.1 build.
+Current source: **0.1.3**. Read [the fix and native validation guide](../docs/MOVEMENT_0.1.3.md).
+It fixes the engineer query, map-order routing and native tile-link preservation. Passenger boarding remains off by default.
+`installed.json` records the actual installed DLL hash; the runtime fixture writes a separate PASS/FAIL and position trace.
 
 | Path | Role |
 |---|---|
