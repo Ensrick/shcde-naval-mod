@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "version": "0.1.3",
+  "sourceCommit": "5676d51a84360c4f257fdd401508f6d878ff9293",
+  "testedAndInstalledDllSha256": "5B66D8EC0673944757FAD11517C0B4C85A5FFA9B16A1CD04B56B0B73A8CACAF2",
+  "nativeDllSha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+  "scriptExtender": "2.12.0",
+  "run": "20261002-165848",
+  "method": "Actual game in batch mode, managed mouse-order boundary; synthetic unsaved sea map, no physical desktop input",
+  "coverage": "Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Stock Catapult still needs 2 engineers and did not move.",
+  "nativeSamples": [
+    "Native selection=1,2,3",
+    "Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.",
+    "ARRIVED leg=0 all three ships at 430,412",
+    "ARRIVED leg=1 all three ships at 401,401",
+    "Retargeted all three ships while moving",
+    "Stopped; testing land rejection at 1:3300,3244;2:3292,3236;3:3284,3236",
+    "PASS Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Stock Catapult still needs 2 engineers and did not move."
+  ],
+  "otherPluginAndConfigFilesUnchangedByInstall": 1804,
+  "offlineAssertions": 7405,
+  "limitations": [
+    "Physical desktop click and visual review were not performed",
+    "Full hull collision, transport, combat, AI and multiplayer are unfinished",
+    "Save/load regression is outside this fixture"
+  ]
+}

@@ -1,5 +1,7 @@
 # Movement candidate 0.1.2
 
+> Historical staging checklist, superseded by [installed and native-tested 0.1.3](MOVEMENT_0.1.3.md). The installation status below describes the earlier staging pass.
+
 Status: **staged, not installed, not tested in the native game**. This is the first implementation
 step of [the naval plan](NAVAL_IMPLEMENTATION_PLAN.md). It is not a completed transport/naval-combat release.
 The installed game remains on 0.1.1 until an authorized installation.

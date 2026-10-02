@@ -1,5 +1,7 @@
 # Naval mod feasibility (native side)
 
+> **Later validation, 2026-10-02:** [0.1.3 movement verification](MOVEMENT_0.1.3.md) supersedes the movement-proof status below. Critical correction: `+0x29C` is a **WORD**, not a DWORD. `+0x29E` is the tile occupant link. The two must not be cleared together, even though SE's current struct groups them as a uint. Transport remains incomplete.
+
 > **2026-10-02 audit:** Read [NAVAL_IMPLEMENTATION_PLAN.md](NAVAL_IMPLEMENTATION_PLAN.md) first. The native movement route below is a research hypothesis supported by decompilation, not a verified working ship. The installed prototype still needs a movement proof. In particular, the early claim that three passenger fields suffice is incomplete: correct spatial unlink/relink and lifecycle handling are required. Sea-only sailing supersedes this document's optional river support. Historical findings are retained below for reference.
 
 Research only, 2026-09-27. No game launch, no installs. Every RVA is for `CrusaderDE.dll`

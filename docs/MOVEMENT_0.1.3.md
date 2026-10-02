@@ -2,6 +2,10 @@
 
 Version 0.1.3 replaces the installed 0.1.1 ships; these are the same Dromon, Dhow and Cog editor entries, not a separate prototype.
 
+**PASS, deployed 2026-10-02:** run `20261002-165848` verified the exact installed DLL built from commit `5676d51a84360c4f257fdd401508f6d878ff9293`. See [the validation record](MOVEMENT_0.1.3_VALIDATION.json) for its SHA-256 and native evidence. All three ships sailed from `(405,405/412/419)` to `(430,412)`, then returned to `(401,401)`. The native query reported zero engineers required for ships and two for the stock Catapult. Retarget, complete Stop interpolation, land/river rejection and shared-tile registration also passed. 7,405 offline routing/state assertions passed separately.
+
+**Use:** select the existing ships and right-click a sea destination. No engineers or diagnostic hotkeys are required.
+
 ## Changes
 
 - `EngineInterface.TroopSelection` now routes owned tagged ships' map orders into their sea planner. Right-click works; the game's classic left-click mode is also handled. Native selection remains in use. Other units retain the original handler.
