@@ -19,8 +19,6 @@ namespace ByzantineNaval
         internal static readonly int[] Dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
         internal static readonly int[] Dy = { -1, -1, 0, 1, 1, 1, 0, -1 };
 
-        internal static bool UseRivers = true;
-
         private const int Capacity = 320800; // GameTileManagerView.NativePackedTileCapacity
         private static int[] gScore, cameFrom;
         private static byte[] cameDir, closed;
@@ -29,9 +27,12 @@ namespace ByzantineNaval
 
         internal static bool IsWaterFlags(TilePropertyFlag flags)
         {
-            if ((flags & TilePropertyFlag.Sea) != 0) return true;
-            if (!UseRivers) return false;
-            return (flags & TilePropertyFlag.River) != 0 && (flags & TilePropertyFlag.Ford) == 0;
+            const TilePropertyFlag blocked = TilePropertyFlag.RealityEdge | TilePropertyFlag.MapBorder |
+                TilePropertyFlag.ImpassableEdge | TilePropertyFlag.IsBuilding | TilePropertyFlag.IsWall |
+                TilePropertyFlag.IsElevated | TilePropertyFlag.IsTree | TilePropertyFlag.IsLand |
+                TilePropertyFlag.River | TilePropertyFlag.Ford | TilePropertyFlag.IsMoat |
+                TilePropertyFlag.PlannedMoat | TilePropertyFlag.IsSwamp;
+            return (flags & TilePropertyFlag.Sea) != 0 && (flags & blocked) == 0;
         }
 
         internal static bool InBounds(int x, int y) => GameTileManagerAPI.Instance.IsTileInsideMapBounds(x, y);
@@ -42,7 +43,7 @@ namespace ByzantineNaval
             GameTileManagerAPI tiles = GameTileManagerAPI.Instance;
             if (!tiles.IsTileInsideMapBounds(x, y)) return false;
             int id = tiles.GetTileId(x, y);
-            if (!tiles.IsValidTileId(id)) return false;
+            if (!tiles.IsValidTileId(id) || id < 0 || id >= Capacity) return false;
             tileId = id;
             return true;
         }
@@ -50,7 +51,8 @@ namespace ByzantineNaval
         internal static bool IsWater(int x, int y)
         {
             if (!TryTileId(x, y, out int tileId)) return false;
-            return IsWaterFlags(GameTileManagerAPI.Instance.GetTilePropertyFlag(tileId));
+            return IsWaterFlags(GameTileManagerAPI.Instance.GetTilePropertyFlag(tileId)) &&
+                GameTileManagerAPI.Instance.GetStructureLayer()[tileId] == 0;
         }
 
         /// <summary>Land a troop can stand on: walkable, no building, no unit registered on the tile.</summary>
@@ -118,7 +120,7 @@ namespace ByzantineNaval
             path = null;
             expanded = 0;
             if (!TryTileId(sx, sy, out int start) || !TryTileId(gx, gy, out int goal)) return false;
-            if (!IsWater(gx, gy)) return false;
+            if (!IsWater(sx, sy) || !IsWater(gx, gy)) return false;
             if (start == goal) { path = new List<PackedPathDirection>(); return true; }
             EnsureBuffers();
             GameTileManagerAPI tiles = GameTileManagerAPI.Instance;
@@ -127,14 +129,15 @@ namespace ByzantineNaval
             int heapCount = 0;
             gScore[start] = 0; cameFrom[start] = -1; touched.Add(start);
             HeapPush(ref heapCount, start, Heuristic(sx, sy, gx, gy));
-            int limit = Math.Max(1000, maxNodes);
+            int limit = Math.Max(1, maxNodes);
             while (heapCount > 0)
             {
                 int current = HeapPop(ref heapCount);
                 if (closed[current] != 0) continue;
                 closed[current] = 1;
                 if (current == goal) break;
-                if (++expanded > limit) break;
+                if (expanded >= limit) break;
+                expanded++;
                 UnmanagedVector2<ushort> pos = tiles.GetTileVectorFromId(current);
                 int cx = pos.X, cy = pos.Y;
                 int g = gScore[current];
@@ -143,8 +146,8 @@ namespace ByzantineNaval
                     int nx = cx + Dx[d], ny = cy + Dy[d];
                     if (!tiles.IsTileInsideMapBounds(nx, ny)) continue;
                     int n = tiles.GetTileId(nx, ny);
-                    if (!tiles.IsValidTileId(n) || closed[n] != 0) continue;
-                    if (!IsWaterFlags((TilePropertyFlag)logic[n])) continue;
+                    if (!tiles.IsValidTileId(n) || n < 0 || n >= Capacity || closed[n] != 0) continue;
+                    if (!IsWaterFlags((TilePropertyFlag)logic[n]) || tiles.GetStructureLayer()[n] != 0) continue;
                     if ((d & 1) != 0)
                     {
                         // Diagonal: both orthogonal neighbours must be water.
@@ -178,7 +181,6 @@ namespace ByzantineNaval
             }
             // Reset only what was touched; the buffers are shared by every search.
             foreach (int t in touched) { gScore[t] = 0; cameFrom[t] = 0; cameDir[t] = 0; closed[t] = 0; heapPos[t] = 0; }
-            for (int i = 0; i < heapCount; i++) heapPos[heap[i] & 0xFFFFF] = 0;
             return found;
         }
 
@@ -186,7 +188,8 @@ namespace ByzantineNaval
         {
             if (!tiles.IsTileInsideMapBounds(x, y)) return false;
             int id = tiles.GetTileId(x, y);
-            return tiles.IsValidTileId(id) && IsWaterFlags((TilePropertyFlag)logic[id]);
+            return tiles.IsValidTileId(id) && id >= 0 && id < Capacity &&
+                IsWaterFlags((TilePropertyFlag)logic[id]) && tiles.GetStructureLayer()[id] == 0;
         }
 
         private static int Heuristic(int x, int y, int gx, int gy)
@@ -206,16 +209,25 @@ namespace ByzantineNaval
             heapPos = new int[Capacity];
         }
 
-        // Binary min-heap of (f, tileId) packed as long-ish pairs kept in two parallel arrays via
-        // encoding: heap[i] = (f << 20) | tileId (tileId < 2^20 = 1,048,576 > 320,800; f < 2^11 bits
-        // is not enough, so keep f separately).
+        // Indexed min-heap: one entry per tile, with decrease-key when A* improves a route.
+        // heapPos uses index + 1, so zero means not queued. Never silently drop a route on overflow.
         private static int[] heapF;
 
         private static void HeapPush(ref int count, int tileId, int f)
         {
             if (heapF == null) heapF = new int[Capacity];
-            if (count >= Capacity) return;
-            int i = count++;
+            int i;
+            if (heapPos[tileId] != 0)
+            {
+                i = heapPos[tileId] - 1;
+                if (f >= heapF[i]) return;
+            }
+            else
+            {
+                if (count >= Capacity) throw new InvalidOperationException("Sea path heap capacity exceeded.");
+                i = count++;
+                heapPos[tileId] = i + 1;
+            }
             heap[i] = tileId;
             heapF[i] = f;
             while (i > 0)
@@ -229,11 +241,13 @@ namespace ByzantineNaval
         private static int HeapPop(ref int count)
         {
             int top = heap[0];
+            heapPos[top] = 0;
             count--;
             if (count > 0)
             {
                 heap[0] = heap[count];
                 heapF[0] = heapF[count];
+                heapPos[heap[0]] = 1;
                 int i = 0;
                 while (true)
                 {
@@ -253,6 +267,7 @@ namespace ByzantineNaval
         private static void Swap(int a, int b)
         {
             int t = heap[a]; heap[a] = heap[b]; heap[b] = t;
+            heapPos[heap[a]] = a + 1; heapPos[heap[b]] = b + 1;
             int f = heapF[a]; heapF[a] = heapF[b]; heapF[b] = f;
         }
     }

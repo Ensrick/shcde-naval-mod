@@ -1,5 +1,7 @@
 # Naval mod feasibility (native side)
 
+> **2026-10-02 audit:** Read [NAVAL_IMPLEMENTATION_PLAN.md](NAVAL_IMPLEMENTATION_PLAN.md) first. The native movement route below is a research hypothesis supported by decompilation, not a verified working ship. The installed prototype still needs a movement proof. In particular, the early claim that three passenger fields suffice is incomplete: correct spatial unlink/relink and lifecycle handling are required. Sea-only sailing supersedes this document's optional river support. Historical findings are retained below for reference.
+
 Research only, 2026-09-27. No game launch, no installs. Every RVA is for `CrusaderDE.dll`
 SHA-256 `FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2` (3,451,392 bytes,
 2026-08-24, the installed file; MD5 matches the Ghidra project `C:\Tools\ghidra_projects\shcde.gpr`).

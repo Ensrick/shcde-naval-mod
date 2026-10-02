@@ -30,6 +30,9 @@ namespace ByzantineNaval
         internal bool StuckLogged;
         // The last global order counter that produced a plan, for the log.
         internal int OrderSerial;
+        internal MovementProgress Progress = new MovementProgress();
+        internal int LastDiagnosticTick;
+        internal int NativeReplans;
     }
 
     /// <summary>

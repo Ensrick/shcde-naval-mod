@@ -20,6 +20,9 @@ namespace ByzantineNaval
         internal static int BobFrames = 10;
         internal static int BoardTimeoutTicks = 1200;
         internal static int MaxPathNodes = 60000;
+        internal static bool EnableExperimentalBoarding;
+        internal static bool MovementDiagnostics = true;
+        internal static KeyCode SailKey = KeyCode.F10, StopKey = KeyCode.F11, SnapshotKey = KeyCode.F12;
         internal static bool PassengersDieWithShip = true;
         internal static KeyCode SpawnKey = KeyCode.F9;
         internal static ShipKind DefaultSpawnKind;
@@ -43,7 +46,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -66,8 +69,19 @@ namespace ByzantineNaval
                 "Speed tier written into the ship (0 = fastest, 6 = slowest; the Catapult's own tier is 6). One tile step every (tier + 1) simulation ticks.").Value, 0, 6);
             NavalConfig.MaxPathNodes = Mathf.Clamp(Config.Bind("Sailing", "MaxPathNodes", 60000,
                 "Upper bound of tiles the water planner expands per order before giving up.").Value, 1000, 320000);
-            WaterMap.UseRivers = Config.Bind("Sailing", "UseRivers", true,
-                "Ships may also sail river tiles (not fords). Sea tiles are always allowed.").Value;
+            if (Config.Bind("Sailing", "UseRivers", false,
+                "Retired setting: ignored. Naval ships now require clear sea tiles; rivers and fords are prohibited.").Value)
+                NavalLog.Warn("legacy UseRivers=true ignored: navigation is sea-only");
+            NavalConfig.EnableExperimentalBoarding = Config.Bind("Boarding", "EnableExperimentalBoarding", false,
+                "Development only. Keep false for movement QA: passenger spatial detach/restore is not yet verified. Existing passenger manifests are retained.").Value;
+            NavalConfig.MovementDiagnostics = Config.Bind("Diagnostics", "Movement", true,
+                "Log orders, native movement state and periodic progress; no per-frame logging.").Value;
+            NavalConfig.SailKey = Config.Bind("Diagnostics", "SailKey", KeyCode.F10,
+                "With Ctrl+Alt held: send selected owned ships to the hovered SEA tile, bypassing native mouse-command filtering. Executes on the next simulation tick.").Value;
+            NavalConfig.StopKey = Config.Bind("Diagnostics", "StopKey", KeyCode.F11,
+                "With Ctrl+Alt held: stop selected owned ships after their current tile transition.").Value;
+            NavalConfig.SnapshotKey = Config.Bind("Diagnostics", "SnapshotKey", KeyCode.F12,
+                "With Ctrl+Alt held: log native state of selected owned ships on the next simulation tick.").Value;
             NavalConfig.PassengersDieWithShip = Config.Bind("Boarding", "PassengersDieWithShip", true,
                 "true = troops aboard a ship die when it is destroyed; false = they are put ashore when land is within reach, else they die.").Value;
             NavalConfig.BoardTimeoutTicks = Mathf.Clamp(Config.Bind("Boarding", "TimeoutTicks", 1200,
@@ -97,14 +111,15 @@ namespace ByzantineNaval
             }
             if (subscribed) return;
             subscribed = true;
-            CrusaderLibrary.Instance.LibraryLoaded += context => Start();
+            CrusaderLibrary.Instance.LibraryLoaded += context => Start(context.ModuleHandle);
             NavalLog.Info("waiting for the Script Extender's native library");
         }
 
-        private static void Start()
+        private static void Start(IntPtr nativeModule)
         {
             try
             {
+                if (!NativeBuildGuard.Verify(nativeModule)) return;
                 Shader shader = Shader.Find("Unlit/TeamColour");
                 if (shader == null)
                 {

@@ -1,4 +1,5 @@
 art/out/
 bin/
 obj/
+runtime/stage/
 *.blend1

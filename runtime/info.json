@@ -2,7 +2,7 @@
   "GUID": "ByzantineNaval",
   "Author": "Local preview",
   "Name": "Byzantine naval (milestone 1)",
-  "Description": "Placeholder ships (Dromon, Dhow, Cog) on a tagged Catapult carrier: editor placement on sea tiles, water-only sailing, boarding and unloading of troops. Single player only.",
-  "Version": "0.1.1",
+  "Description": "Sea-only ship movement candidate with command diagnostics and native build guard. Passenger boarding remains experimental and disabled by default. Single player only.",
+  "Version": "0.1.2",
   "Manifest": 1
 }

@@ -16,7 +16,7 @@ namespace ByzantineNaval
     /// writing into the native path plan, boarding and unloading, save/load and the session events.
     /// Mechanism and offsets: docs/NAVAL_FEASIBILITY.md sections 1.4, 3.2 and 6 (hooks H3-H8).
     /// </summary>
-    internal sealed unsafe class ShipController : IDisposable
+    internal sealed unsafe partial class ShipController : IDisposable
     {
         /// <summary>A right-click on a water tile this close to a ship's anchor tile is a board order (the hull spans 3 x 6 tiles).</summary>
         internal const int BoardClickRadius = 3;
@@ -64,6 +64,7 @@ namespace ByzantineNaval
                 },
                 () =>
                 {
+                    ResetCommands();
                     // The unload event can come from a native detour off the Unity thread: only drop state.
                     registry.Clear();
                     lock (deleting) deleting.Clear();
@@ -80,6 +81,22 @@ namespace ByzantineNaval
                     catch (Exception ex) { NavalLog.Once("fail:tribe", "tribe order handling failed: " + ex, true); }
                 }));
                 NavalLog.Info("hook installed: TribeR3EventHooks.OnTribeIssueOrderMoveHere (Pre)");
+                subscriptions.Add(TribeR3EventHooks.OnTribeIssueOrderWithTarget.Observable.Subscribe(args =>
+                {
+                    if (args.Phase != EventHookPhase.Post || args.AICommand != TribeAICommand.UnitStop ||
+                        GameNetworkAPI.IsMultiplayerGame()) return;
+                    try
+                    {
+                        var stopped = new List<int>();
+                        if (!GameTribeManagerAPI.Instance.GetUnits(args.TribeId, stopped)) return;
+                        foreach (int id in stopped)
+                        {
+                            GameUnit* unit = NativeUnit.Alive(id);
+                            if (TryGetShip(unit, out ShipRecord ship)) StopShip(ship, unit, id, "native Stop order");
+                        }
+                    }
+                    catch (Exception ex) { NavalLog.Once("fail:stop", "ship stop handling failed: " + ex, true); }
+                }));
                 subscriptions.Add(UnitR3EventHooks.OnUnitMoveHere.Observable.Subscribe(args =>
                 {
                     try { OnUnitMoveHere(args); }
@@ -118,6 +135,7 @@ namespace ByzantineNaval
                 }));
                 subscriptions.Add(MapLoaderR3EventHooks.OnUnloadMap.Observable.Subscribe(args =>
                 {
+                    ResetCommands();
                     if (args.Phase == EventHookPhase.Pre && registry.Count > 0)
                         NavalLog.Info($"map unloading: dropping {registry.Count} ship record(s)");
                     registry.Clear();
@@ -135,6 +153,7 @@ namespace ByzantineNaval
 
         public void Dispose()
         {
+            ResetCommands();
             if (tickSubscribed)
             {
                 tickSubscribed = false;
@@ -238,7 +257,7 @@ namespace ByzantineNaval
             }
             if (shipMembers.Count == 0)
             {
-                if (otherMembers.Count > 0) TryBoardOrder(args);
+                if (NavalConfig.EnableExperimentalBoarding && otherMembers.Count > 0) TryBoardOrder(args);
                 return;
             }
             HandleShipOrder(args);
@@ -311,9 +330,15 @@ namespace ByzantineNaval
                 int unloadX = tx, unloadY = ty;
                 if (!targetWater)
                 {
+                    if (!NavalConfig.EnableExperimentalBoarding)
+                    {
+                        StopShip(ship, unit, unitId, $"order #{serial} rejected: destination {tx},{ty} is not clear sea");
+                        continue;
+                    }
                     if (!WaterMap.NearestWater(tx, ty, 3, out destX, out destY))
                     {
                         NavalLog.Info($"order #{serial}: {ship.Kind.Key}#{ship.GlobalId} rejected: no water within 3 tiles of {tx},{ty}");
+                        StopShip(ship, unit, unitId, "invalid destination");
                         continue;
                     }
                     unload = true;
@@ -333,6 +358,7 @@ namespace ByzantineNaval
         private void OnUnitMoveHere(UnitMoveHereEventArgs args)
         {
             if (args.Phase != EventHookPhase.Pre || registry.Count == 0) return;
+            if (GameNetworkAPI.IsMultiplayerGame()) return;
             GameUnit* unit = NativeUnit.Alive(args.UnitId);
             if (!TryGetShip(unit, out ShipRecord ship)) return;
             args.SkipOriginalFunction = true;
@@ -341,25 +367,43 @@ namespace ByzantineNaval
                 NavalLog.Once($"unitmove:{ship.GlobalId}:{args.TileX},{args.TileY}",
                     $"{ship.Kind.Key}#{ship.GlobalId}: the game asked it to move to land tile {args.TileX},{args.TileY}; refused (logged once per tile)");
                 args.ReturnValue = 0;
+                StopShip(ship, unit, args.UnitId, "native move to non-sea tile rejected");
                 return;
             }
             bool unload = ship.HasOrder && ship.UnloadOnArrival && ship.TargetX == args.TileX && ship.TargetY == args.TileY;
-            args.ReturnValue = Sail(ship, unit, args.UnitId, args.TileX, args.TileY, unload, ship.UnloadX, ship.UnloadY, ++orderSerial, "unit move request") ? 1 : 0;
+            args.ReturnValue = Sail(ship, unit, args.UnitId, args.TileX, args.TileY, unload, ship.UnloadX, ship.UnloadY, ++orderSerial, "unit move request", true) ? 1 : 0;
         }
 
-        private bool Sail(ShipRecord ship, GameUnit* unit, int unitId, int destX, int destY, bool unload, int unloadX, int unloadY, int serial, string source)
+        private bool Sail(ShipRecord ship, GameUnit* unit, int unitId, int destX, int destY, bool unload, int unloadX, int unloadY, int serial, string source, bool nativeRequest = false)
         {
-            int sx = NativeUnit.TileX(unit), sy = NativeUnit.TileY(unit);
+            if (GameNetworkAPI.IsMultiplayerGame()) return false;
+            if (!nativeRequest) ship.NativeReplans = 0;
+            else if (ship.HasOrder && ++ship.NativeReplans > 3)
+            {
+                LogState(ship, unit, unitId, "native replan limit reached");
+                StopShip(ship, unit, unitId, "native executor requested more than three replans");
+                return false;
+            }
+            LogState(ship, unit, unitId, "before order #" + serial + " (" + source + ")");
+            // Native MoveHere (0x196280) replans from the destination of the active tile
+            // transition, not the current tile, which changes halfway through interpolation.
+            ShipMovementState.PlanningStart(unit, out int sx, out int sy);
+            if (!WaterMap.IsWater(NativeUnit.TileX(unit), NativeUnit.TileY(unit)))
+            {
+                StopShip(ship, unit, unitId, "carrier is outside clear sea; not rerouted through land");
+                return false;
+            }
             if (!WaterMap.TryFindPath(sx, sy, destX, destY, NavalConfig.MaxPathNodes, out List<PackedPathDirection> path, out int expanded))
             {
                 NavalLog.Info($"order #{serial}: {ship.Kind.Key}#{ship.GlobalId} no water path from {sx},{sy} to {destX},{destY} (expanded {expanded} tiles); {source}");
-                ship.HasOrder = false;
+                StopShip(ship, unit, unitId, "no valid sea path");
                 return false;
             }
+            ApplyShipFields(unit); // initialization or native state changes may have reset the mode
             if (!WritePlan(unit, unitId, path, destX, destY))
             {
                 NavalLog.Warn($"order #{serial}: {ship.Kind.Key}#{ship.GlobalId} plan of {path.Count} steps could not be written; {source}");
-                ship.HasOrder = false;
+                StopShip(ship, unit, unitId, "path write failed");
                 return false;
             }
             ship.HasOrder = true;
@@ -368,9 +412,11 @@ namespace ByzantineNaval
             ship.UnloadX = unloadX; ship.UnloadY = unloadY;
             ship.StuckLogged = false;
             ship.OrderSerial = serial;
+            ship.Progress = new MovementProgress();
+            ObserveProgress(ship, unit, NavalLog.Tick);
             NavalLog.Info($"plan #{serial}: {ship.Kind.Key}#{ship.GlobalId} unit {unitId} from {sx},{sy} to {destX},{destY}: {path.Count} steps (expanded {expanded}), " +
                 $"pathState={unit->r_PathPlanStateBitFlags} substep={unit->r_MovementSubstep} unloadOnArrival={unload}{(unload ? $" at {unloadX},{unloadY}" : "")}; {source}");
-            if (path.Count == 0) Arrive(ship, unit, unitId, "already there");
+            if (path.Count == 0 && !NativeUnit.IsMoving(unit)) Arrive(ship, unit, unitId, "already there");
             return true;
         }
 
@@ -383,7 +429,8 @@ namespace ByzantineNaval
             uint curId = unit->r_CurrentPositionTileId;
             unit->r_PathPlanLength = (ushort)path.Count;
             unit->r_CurrentPathPlanIndex = 0;
-            unit->r_PathPlanStateBitFlags = 2;
+            // Preserve an already-running interpolation; only initialize a stationary unit.
+            ShipMovementState.BeginPlan(unit, path.Count);
             unit->r_TargetTilePositionX = (ushort)destX;
             unit->r_TargetTilePositionY = (ushort)destY;
             unit->r_TargetPositionTileId = (uint)destId;
@@ -406,9 +453,11 @@ namespace ByzantineNaval
         private void Tick(int tick)
         {
             NavalLog.Tick = tick;
+            if (GameNetworkAPI.IsMultiplayerGame()) { ResetCommands(); return; }
             if (registry.Count == 0) return;
             try
             {
+                DrainCommands();
                 foreach (ShipRecord ship in registry.Snapshot())
                 {
                     GameUnit* unit = NativeUnit.AliveByGlobal(ship.GlobalId, out int unitId);
@@ -429,8 +478,23 @@ namespace ByzantineNaval
                 else if (!ship.StuckLogged)
                 {
                     ship.StuckLogged = true;
+                    LogState(ship, unit, unitId, "executor stopped before destination");
                     NavalLog.Info($"{ship.Kind.Key}#{ship.GlobalId} stopped at {sx},{sy} short of {ship.TargetX},{ship.TargetY} (pathState={unit->r_PathPlanStateBitFlags}, blockedWait={NativeUnit.ReadU16(unit, NativeUnit.BlockedWaitOffset)}); order dropped");
                     ship.HasOrder = false;
+                }
+            }
+            if (ship.HasOrder)
+            {
+                bool stalled = ObserveProgress(ship, unit, tick);
+                if (stalled)
+                {
+                    LogState(ship, unit, unitId, "no native position/cursor progress for 512 simulation ticks");
+                    StopShip(ship, unit, unitId, "stalled; inspect last state snapshot");
+                }
+                else if (NavalConfig.MovementDiagnostics && tick - ship.LastDiagnosticTick >= 64)
+                {
+                    ship.LastDiagnosticTick = tick;
+                    LogState(ship, unit, unitId, "progress");
                 }
             }
             if (ship.Pending.Count > 0)
@@ -636,6 +700,8 @@ namespace ByzantineNaval
 
         private void Reapply(string reason)
         {
+            ResetCommands();
+            if (GameNetworkAPI.IsMultiplayerGame()) return;
             if (registry.Count == 0) { NavalLog.Info($"session ({reason}): no ships registered"); return; }
             int ships = 0, dropped = 0, passengers = 0;
             foreach (ShipRecord ship in registry.Snapshot())
@@ -648,7 +714,7 @@ namespace ByzantineNaval
                     continue;
                 }
                 ApplyShipFields(unit);
-                ship.HasOrder = false;
+                StopShip(ship, unit, unitId, "session " + reason + ": old sailing orders are not restored");
                 ship.Pending.Clear();
                 ship.LastParkX = ship.LastParkY = -1;
                 ships++;

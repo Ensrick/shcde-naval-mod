@@ -138,6 +138,16 @@ namespace ByzantineNaval
 
         private void OnKeyDown(SHCDESE.EventAPI.Input.UnityInputEventArgs args)
         {
+            if (args.Phase == EventHookPhase.Pre &&
+                (args.Key == NavalConfig.SailKey || args.Key == NavalConfig.StopKey || args.Key == NavalConfig.SnapshotKey) &&
+                (UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftControl) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightControl)) &&
+                (UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftAlt) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightAlt)))
+            {
+                lock (controller.EngineLock)
+                    if (controller.QueueSelectedCommand(args.Key == NavalConfig.SailKey ? ShipCommandKind.Sail :
+                        args.Key == NavalConfig.StopKey ? ShipCommandKind.Stop : ShipCommandKind.Snapshot)) args.Result = false;
+                return;
+            }
             if (args.Phase != EventHookPhase.Pre || args.Key != NavalConfig.SpawnKey) return;
             ShipKind kind = ArmedKind ?? NavalConfig.DefaultSpawnKind;
             if (kind == null) return;
@@ -171,7 +181,7 @@ namespace ByzantineNaval
             }
             if (!WaterMap.IsWater(x, y))
             {
-                NavalLog.Info($"{kind.DisplayName}: tile {x},{y} is not water (flags {GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y))}); ships go on sea{(WaterMap.UseRivers ? " or river" : "")} tiles only ({source})");
+                NavalLog.Info($"{kind.DisplayName}: tile {x},{y} is not clear sea (flags {GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y))}); not placed ({source})");
                 return;
             }
             if (player < 1 || player > 8) player = Math.Max(1, GamePlayerManagerAPI.Instance.GetLocalPlayerId());

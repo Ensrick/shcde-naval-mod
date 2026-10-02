@@ -1,9 +1,18 @@
 # ByzantineNaval (milestone 1 plugin)
 
-Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE with Script Extender 2.10.4.
-Design and native evidence: `docs/NAVAL_FEASIBILITY.md`. Author test steps: `docs/TEST_PLAN_M1.md`.
-Status: staged only (see BRIEF.md banner): nothing is installed and the game is never launched by
-these tools.
+Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Version 0.1.1 was installed
+on 2026-09-27 against Script Extender 2.12.0; see `installed.json`. Its presence does not establish
+working movement or transport. On 2026-10-02 the author reported that the ships cannot move.
+
+Start with [the current implementation plan](../docs/NAVAL_IMPLEMENTATION_PLAN.md), including the
+sea-only requirement and transport audit. Earlier native evidence: `docs/NAVAL_FEASIBILITY.md`.
+The old `docs/TEST_PLAN_M1.md` describes prototype behaviour and must be revised as fixes land.
+The current work restriction remains stage-only: no new installation or game launch without the
+author's direction (see `BRIEF.md`).
+
+Current source: **0.1.2 movement candidate**. Read [the test checklist](../docs/MOVEMENT_0.1.2.md).
+It adds sea-only routing and direct diagnostic controls; new passenger boarding is off by default.
+`installed.json` still describes the separate installed 0.1.1 build.
 
 | Path | Role |
 |---|---|

@@ -3,7 +3,28 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
-## 0.1.1 - 2026-09-27 (staged, not installed, not tested in game)
+## 0.1.2 - 2026-10-02 (movement candidate; not installed or verified in game)
+
+- Clear sea tiles only: reject rivers/fords, land, moat/swamp, map borders, structures and walls;
+  validate both endpoints, including zero-length routes. Ignore legacy `UseRivers=true`.
+- Initialize idle interpolation at the native direction-read boundary. Retarget moving ships
+  from their in-flight destination, as native MoveHere does, without resetting their current interpolation.
+- Add Ctrl+Alt+F10 direct sail, Ctrl+Alt+F11 stop and Ctrl+Alt+F12 state snapshot for selected
+  owned ships. Commands execute on simulation ticks, check stable IDs/ownership, and expire on map changes.
+- Stop discards unread path steps; invalid replacement orders cancel the previous route. Log
+  native AI/crew/freeze/path fields and bounded progress. Stop after a stall or repeated native replans.
+- Gate raw writes on the audited native DLL SHA-256 and key SE struct offsets. Complete remaining
+  multiplayer entry-point guards; do not claim multiplayer support.
+- Disable new experimental boarding by default pending the passenger spatial-lifecycle repair.
+  Existing manifests remain readable. Use a fresh disposable map for this movement trial.
+- Correct the A* queue to use indexed decrease-key, keeping its capacity bounded by unique tiles.
+- Offline tests use the production planner/state helpers with explicit engine doubles; they check
+  terrain rules, detours, path limits, 150 randomized maps against Dijkstra, retarget/stop and stalls.
+  They do not load the native game and do not establish working sailing or input handling.
+
+See `docs/MOVEMENT_0.1.2.md` for the review gate and controls. No graphics changed.
+
+## 0.1.1 - 2026-09-27 (installed; movement not verified)
 
 Author change: no separate "Place Ships" tab. Each ship has one button above the troop row of its
 culture's existing editor tab: Cog on the European troops tab (SubMode 26 / screen 16, anchor
