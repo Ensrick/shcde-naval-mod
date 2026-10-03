@@ -2,24 +2,35 @@
     "schema":  "byzantine_naval_installed/1",
     "installed":  true,
     "name":  "Byzantine naval (milestone 1)",
-    "version":  "0.1.5",
-    "installedAt":  "2026-10-02T23:27:10-05:00",
+    "version":  "0.1.6",
+    "installedAt":  "2026-10-03T16:31:33-05:00",
     "game":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition",
     "scriptExtender":  "2.12.0",
-    "sourceCommit":  "0b1cfe8770df1b9ba5f97c3c5c42c41db7f58b81",
+    "sourceCommit":  "f823d35cf3c2105f36648a1d96d368c36220fcdd",
     "workingTreeChanges":  [
-
+                               " M runtime/ByzantineNaval.csproj",
+                               " M runtime/info.json",
+                               " M runtime/src/HeadlessMovementTest.cs",
+                               " M runtime/src/NavalPlugin.cs",
+                               " M runtime/src/ShipController.cs",
+                               " M runtime/src/ShipInput.cs",
+                               " D runtime/src/ShipMovementCursor.cs",
+                               " M runtime/src/ShipRegistry.cs",
+                               " M runtime/src/ShipSprites.cs",
+                               "?? runtime/src/HeadlessOrderInput.cs",
+                               "?? runtime/src/HeadlessSpeechObserver.cs",
+                               "?? runtime/src/ShipNativeNavigation.cs"
                            ],
     "pluginFolder":  "BepInEx\\plugins\\ByzantineNaval",
     "files":  [
                   {
                       "path":  "ByzantineNaval.dll",
-                      "sha256":  "FA4D0CEBCD8B326B555ED5F4908D23C4F89E1C09280184494646CC3013B372FB",
-                      "bytes":  125440
+                      "sha256":  "7D09E806EFE03C9047E961FE666DAD55F080A38945C5BA8A8EC250FD91E83812",
+                      "bytes":  133632
                   },
                   {
                       "path":  "info.json",
-                      "sha256":  "B13D1A0BE6B9363140E518AE5905FE6C619100F8F02E66D62B1D3F31503B4395",
+                      "sha256":  "A87BAEEC0AB9AA6EF1D0A3B9DB077423C3EEB4D1E96B4EC0757466F2EA5EADCE",
                       "bytes":  329
                   },
                   {
@@ -106,10 +117,10 @@
                    "existedBeforeFirstInstall":  false
                },
     "replacedEarlierInstall":  true,
-    "earlierInstallMovedTo":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.5-install-20261002-232708",
+    "earlierInstallMovedTo":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.6-install-20261003-163132",
     "validation":  {
                        "build":  "0 warnings, 0 errors (--no-incremental)",
-                       "otherFilesCompared":  1936,
+                       "otherFilesCompared":  2047,
                        "otherFilesChanged":  [
 
                                              ]
