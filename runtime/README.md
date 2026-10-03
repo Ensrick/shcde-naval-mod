@@ -1,7 +1,8 @@
 # ByzantineNaval (milestone 1 plugin)
 
 Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Native headless checks and
-author testing confirmed sailing in 0.1.3. Version 0.1.5 adds a fixed round multi-tile navigation hull.
+author testing confirmed sailing in 0.1.3. Version 0.1.6 replaces the incomplete mouse interception
+with native input and scoped sea navigation, retaining the fixed round multi-tile hull.
 Transport remains experimental and disabled; `installed.json` records the deployed version and hashes.
 
 Start with [the current implementation plan](../docs/NAVAL_IMPLEMENTATION_PLAN.md), including the
@@ -10,8 +11,8 @@ The old `docs/TEST_PLAN_M1.md` describes prototype behaviour and must be revised
 The author requested deployment and evidence after reporting immobile ships and an engineer requirement.
 Use only the isolated headless test; never launch a visible game or replace a running user session.
 
-Current source: **0.1.5**. Read [the hull design](../docs/MULTI_TILE_HULLS.md), [the cursor fix](../docs/CURSOR_0.1.4.md) and [the movement fix and native validation guide](../docs/MOVEMENT_0.1.3.md).
-It fixes the engineer query, map-order routing and native tile-link preservation. Passenger boarding remains off by default.
+Current source: **0.1.6**. Start with [native movement integration and acceptance evidence](../docs/NATIVE_MOVEMENT_INTEGRATION.md).
+The 0.1.4/0.1.5 cursor substitution and mouse diversion are superseded. Passenger boarding remains off by default.
 `installed.json` records the actual installed DLL hash; the runtime fixture writes a separate PASS/FAIL and position trace.
 
 | Path | Role |
@@ -19,6 +20,7 @@ It fixes the engineer query, map-order routing and native tile-link preservation
 | `ByzantineNaval.csproj`, `src/*.cs` | The BepInEx 5 plugin (net481). `dotnet build runtime\ByzantineNaval.csproj -c Release`, zero warnings. |
 | `src/NavalPlugin.cs` | Entry point, config (BepInEx\config\ByzantineNaval.cfg), start-up after the SE's native library loads. |
 | `src/ShipController.cs` | Orders, water planner hand-off, boarding, unloading, loss, save/load, session events (simulation thread). |
+| `src/ShipNativeNavigation.cs` | Scoped native target/connectivity/ground-route extension and native group fallback; exact registered ships only. |
 | `src/WaterMap.cs` | Water predicate and A* over tile flags in the executor's tile grid. |
 | `src/NativeUnit.cs` | Raw reads/writes of the unnamed unit fields (+0x90, +0x29A, +0x29C, +0x36C, +0x3F0, +0x474). |
 | `src/ShipPlacement.cs` | Editor tool arming, `PlaceMapperItem` interception, spawn hotkey. |

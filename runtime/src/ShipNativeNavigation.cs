@@ -6,6 +6,9 @@ using RedBird.Abstractions.Hooks;
 using RedBird.Abstractions.Hooks.Transaction;
 using RedBird.Backends.NativeX64;
 using RedBird.Core.Memory;
+using Iced.Intel;
+using static Iced.Intel.AssemblerRegisters;
+using RedBird.X64.Extensions;
 using RedBird.X64.Hooks;
 using RedBird.X64.Hooks.Transaction;
 using SHCDESE.API;
@@ -26,14 +29,22 @@ namespace ByzantineNaval
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate long Connected(IntPtr manager, int owner, int from, int to, int mode);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate long GroundRoute(IntPtr manager, int fromX, int fromY, int toX, int toY, int budget);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int SeaOccupant(IntPtr manager, int unitId);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate long UnconnectedGroupMove(IntPtr manager, int tribe, short x, short y, short patrol, int newOrder);
         private readonly UnconnectedGroupMove nativeGroupMove;
         private readonly DetourHandle<MouseTarget> target = new DetourHandle<MouseTarget>();
         private readonly DetourHandle<Dispatch> dispatch = new DetourHandle<Dispatch>();
         private readonly DetourHandle<Connected> connected = new DetourHandle<Connected>();
+        private readonly DetourHandle<GroundRoute> groundRoute = new DetourHandle<GroundRoute>();
+        private readonly HookHandle<X64InlineHook> terrainValidity = new HookHandle<X64InlineHook>();
         private readonly MouseTarget targetCallback;
         private readonly Dispatch dispatchCallback;
         private readonly Connected connectedCallback;
+        private readonly GroundRoute groundCallback;
+        private readonly SeaOccupant seaOccupantCallback;
         private readonly HookTransaction transaction;
         private readonly ScanRegion region;
         private readonly ShipController controller;
@@ -41,10 +52,13 @@ namespace ByzantineNaval
         [ThreadStatic] private static int inputDepth;
         [ThreadStatic] private static bool? reachable;
         internal int PressCount, ReleaseCount, ConnectivityChecks;
+        internal int GroundRouteChecks;
+        internal int TerrainDomainChecks;
         internal int DestinationMarkerFrames;
         internal bool ObserveTestMarkers;
         private int cachedX, cachedY, cachedTick, cachedAt, cachedSelection;
         private bool cachedResult, cacheValid, forcePreview;
+        private string cachedReason;
         internal int LastCursorFile, LastCursorFrame, LastError, LastX, LastY;
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
@@ -54,7 +68,11 @@ namespace ByzantineNaval
             Verify(0x459D0, "40 53 55 48 83 EC 48 33 ED 48 8B D9 48 89 69 70");
             Verify(0x8C5F0, "44 88 4C 24 20 44 88 44 24 18 88 54 24 10 89 4C");
             Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
+            Verify(0xDB650, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57");
+            Verify(0x182EE6, "66 41 39 AC 46 90 C6 0E 05 0F 85 94 01 00 00");
             targetCallback = ResolveTarget; dispatchCallback = RunInput; connectedCallback = Reachable;
+            groundCallback = ResolveGroundRoute;
+            seaOccupantCallback = IsValidSeaOccupant;
             region = ScanRegion.FromModule(module, "CrusaderDE.dll (navigation domain)");
             transaction = new HookTransaction(region, null, new HookTransactionOptions {
                 FailureMode = TransactionFailureMode.RollbackAndThrow,
@@ -62,6 +80,33 @@ namespace ByzantineNaval
             transaction.AddDetour(target, HookTarget.FromRva(0x459D0), targetCallback);
             transaction.AddDetour(dispatch, HookTarget.FromRva(0x8C5F0), dispatchCallback);
             transaction.AddDetour(connected, HookTarget.FromRva(0xE2610), connectedCallback);
+            transaction.AddDetour(groundRoute, HookTarget.FromRva(0xDB650), groundCallback);
+            transaction.AddInline(terrainValidity, HookTarget.FromRva(0x182EE6), (asm, original, returnAddress) =>
+            {
+                // The bundled ContextAssemblyGenerator changes flags before saving and
+                // after restoring them. Use an explicit Windows x64 call boundary here.
+                // Preserve flags, volatile GPRs and XMM0-5; the ABI preserves nonvolatiles.
+                var native = asm.CreateLabel();
+                asm.pushfq();
+                asm.push(rax); asm.push(rcx); asm.push(rdx); asm.push(r8);
+                asm.push(r9); asm.push(r10); asm.push(r11);
+                asm.mov(rax, rsp); asm.and(rsp, -16); asm.sub(rsp, 0xA0);
+                asm.mov(__qword_ptr[rsp + 0x20], rax);
+                asm.movdqu(__xmmword_ptr[rsp + 0x30], xmm0);
+                asm.movdqu(__xmmword_ptr[rsp + 0x40], xmm1);
+                asm.movdqu(__xmmword_ptr[rsp + 0x50], xmm2);
+                asm.movdqu(__xmmword_ptr[rsp + 0x60], xmm3);
+                asm.movdqu(__xmmword_ptr[rsp + 0x70], xmm4);
+                asm.movdqu(__xmmword_ptr[rsp + 0x80], xmm5);
+                asm.mov(rcx, rbx); // native manager; EDX already holds unit ID
+                asm.mov(rax, (ulong)Marshal.GetFunctionPointerForDelegate(seaOccupantCallback).ToInt64());
+                asm.call(rax); asm.test(eax, eax); asm.jz(native);
+                RestoreTerrainRegisters(asm);
+                asm.jmp((ulong)IntPtr.Add(image, 0x183089).ToInt64()); // existing valid-terrain branch
+                asm.Label(ref native);
+                RestoreTerrainRegisters(asm);
+                asm.AddInstructions(original.ToArray()); // untouched CMP + JNE for every other unit
+            });
             try
             {
                 if (!transaction.Commit().IsCompleteSuccess) throw new InvalidOperationException("Navigation extension failed");
@@ -76,6 +121,31 @@ namespace ByzantineNaval
             byte[] expected = hex.Split(' ').Select(s => Convert.ToByte(s, 16)).ToArray(), bytes = new byte[expected.Length];
             Marshal.Copy(IntPtr.Add(image, rva), bytes, 0, bytes.Length);
             if (!bytes.SequenceEqual(expected)) throw new InvalidOperationException($"Conflicting native hook at {rva:X}; refused");
+        }
+        private static void RestoreTerrainRegisters(Assembler asm)
+        {
+            asm.movdqu(xmm0, __xmmword_ptr[rsp + 0x30]);
+            asm.movdqu(xmm1, __xmmword_ptr[rsp + 0x40]);
+            asm.movdqu(xmm2, __xmmword_ptr[rsp + 0x50]);
+            asm.movdqu(xmm3, __xmmword_ptr[rsp + 0x60]);
+            asm.movdqu(xmm4, __xmmword_ptr[rsp + 0x70]);
+            asm.movdqu(xmm5, __xmmword_ptr[rsp + 0x80]);
+            asm.mov(rsp, __qword_ptr[rsp + 0x20]);
+            asm.pop(r11); asm.pop(r10); asm.pop(r9); asm.pop(r8);
+            asm.pop(rdx); asm.pop(rcx); asm.pop(rax); asm.popfq();
+        }
+        private int IsValidSeaOccupant(IntPtr manager, int id)
+        {
+            try
+            {
+                if (manager != IntPtr.Add(image, 0x67E8400) || controller.Registry.Count == 0 || GameNetworkAPI.IsMultiplayerGame()) return 0;
+                GameUnit* u = NativeUnit.Alive(id);
+                if (u == null || !NativeUnit.IsCarrier(u) || !controller.Registry.IsShip(NativeUnit.Global(u)) ||
+                    !WaterMap.IsWater(NativeUnit.TileX(u), NativeUnit.TileY(u))) return 0;
+                if (Marshal.ReadInt16(image, 0x50EC690 + (int)u->r_CurrentPositionTileId * 2) == 0) TerrainDomainChecks++;
+                return 1;
+            }
+            catch (Exception ex) { NavalLog.Once("terrain-domain", "Native terrain validation retained after error: " + ex, true); return 0; }
         }
         private int Read(int rva) => Marshal.ReadInt32(image, rva);
         internal void ProbeHoverForTest(int x, int y)
@@ -149,7 +219,7 @@ namespace ByzantineNaval
                     if (classic == 0 ? up != 0 : mouse == 3)
                     {
                         ReleaseCount++;
-                        NavalLog.Info($"native input release #{ReleaseCount}: target={LastX},{LastY} cursor={LastCursorFile}/{LastCursorFrame} error={LastError} seaReachable={reachable}");
+                        NavalLog.Info($"native input release #{ReleaseCount}: target={LastX},{LastY} cursor={LastCursorFile}/{LastCursorFrame} error={LastError} seaReachable={reachable} reason={cachedReason}; groundChecks={GroundRouteChecks}");
                     }
                 }
                 return result;
@@ -175,7 +245,7 @@ namespace ByzantineNaval
                             reachable = cachedResult;
                         else
                         {
-                            reachable = controller.CanSelectedShipsReach(x, y);
+                            reachable = controller.CanSelectedShipsReach(x, y, out cachedReason);
                             cachedResult = reachable.Value; cachedX = x; cachedY = y; cachedSelection = selection;
                             cachedTick = NavalLog.Tick; cachedAt = Environment.TickCount; cacheValid = true;
                         }
@@ -185,6 +255,19 @@ namespace ByzantineNaval
                 catch (Exception ex) { NavalLog.Once("reachability-domain", "Sea reachability failed closed: " + ex, true); return 0; }
             }
             return connected.Original(manager, owner, from, to, mode);
+        }
+        private long ResolveGroundRoute(IntPtr manager, int fromX, int fromY, int toX, int toY, int budget)
+        {
+            // 0x8C5F0 performs a SECOND, ground-edge BFS for a siege-only selection after
+            // the PCL connectivity check. On actual sea the ground edges are absent.
+            // Supply the naval domain answer only for this input-scope cursor destination;
+            // execution, combat, unrelated probes and every ordinary selection stay native.
+            if (inputDepth > 0 && toX == Read(0x3A11E2C) && toY == Read(0x3A11E30))
+            {
+                GroundRouteChecks++;
+                return Reachable(manager, 0, 0, 0, 0);
+            }
+            return groundRoute.Original(manager, fromX, fromY, toX, toY, budget);
         }
         public void Dispose() { controller.NativeGroupMove = null; transaction?.Dispose(); region?.Dispose(); }
     }
@@ -205,9 +288,17 @@ namespace ByzantineNaval
             }
             return true;
         }
-        internal bool CanSelectedShipsReach(int x, int y)
+        internal bool CanSelectedShipsReach(int x, int y) => CanSelectedShipsReach(x, y, out _);
+        internal bool CanSelectedShipsReach(int x, int y, out string reason)
         {
-            if (!HasOnlyOwnedShipsSelected() || !ShipFootprint.Fits(x, y, WaterMap.IsWater)) return false;
+            reason = "clear sea route";
+            if (!HasOnlyOwnedShipsSelected()) { reason = "selection contains non-ship or unowned units"; return false; }
+            foreach (var c in ShipFootprint.Cells)
+                if (!WaterMap.IsWater(x + c.x, y + c.y))
+                {
+                    reason = $"destination hull contains non-sea at {x + c.x},{y + c.y}";
+                    return false;
+                }
             // Same planner and clearance as execution; never claim success solely because the
             // clicked tile is sea. Preview reserves each proposed berth within this query.
             var proposed = new HashSet<long>();
@@ -218,8 +309,11 @@ namespace ByzantineNaval
                 blocked.UnionWith(proposed);
                 var clearance = new ShipClearance(blocked);
                 ShipMovementState.PlanningStart(u, out int sx, out int sy);
-                if (!clearance.Fits(sx, sy) || !WaterMap.Nearest(x, y, 18, clearance.Fits, out int tx, out int ty) ||
-                    !WaterMap.TryFindPath(sx, sy, tx, ty, NavalConfig.MaxPathNodes, out _, out _, clearance.Fits)) return false;
+                if (!clearance.Fits(sx, sy)) { reason = $"ship {entry.UnitId} start hull obstructed at {sx},{sy}"; return false; }
+                if (!WaterMap.Nearest(x, y, 18, clearance.Fits, out int tx, out int ty))
+                { reason = $"ship {entry.UnitId} has no free destination berth"; return false; }
+                if (!WaterMap.TryFindPath(sx, sy, tx, ty, NavalConfig.MaxPathNodes, out _, out int expanded, clearance.Fits))
+                { reason = $"ship {entry.UnitId} no hull-clear route {sx},{sy}->{tx},{ty} after {expanded} nodes"; return false; }
                 ShipFootprint.Add(proposed, tx, ty);
             }
             return true;

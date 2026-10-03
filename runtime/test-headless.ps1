@@ -9,6 +9,9 @@ $run = Join-Path $PSScriptRoot ('test-output\' + (Get-Date -Format 'yyyyMMdd-HHm
 New-Item -ItemType Directory -Path $run -Force | Out-Null
 $run = [IO.Path]::GetFullPath($run)
 $result = Join-Path $run 'result.txt'
+$plugin = Join-Path $game 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.dll'
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'installed.json') -Destination (Join-Path $run 'installed.json')
+(Get-FileHash -LiteralPath $plugin -Algorithm SHA256).Hash | Set-Content -LiteralPath (Join-Path $run 'plugin.sha256')
 foreach ($log in @('BepInEx\LogOutput.log', 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.log')) {
     $source = Join-Path $game $log
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $run ('before-' + [IO.Path]::GetFileName($source))) }

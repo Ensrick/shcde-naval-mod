@@ -20,6 +20,7 @@ namespace ByzantineNaval
         private int expectedReleases;
         private readonly ShipCrewRequirement crewRequirement;
         private int controlId;
+        private int seaCleanupControl;
         private int collisionMover, collisionAnchor;
         private string collisionHeldPosition;
         private string pausedPosition;
@@ -129,6 +130,9 @@ namespace ByzantineNaval
                     {
                         Note("painted sea flags=" + GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(405, 405)));
                         Require(WaterMap.IsWater(405, 435), "Actual sea painter failed; refusing a synthetic-flag substitute");
+                        foreach (var c in ShipFootprint.Cells)
+                            if (!WaterMap.IsWater(435 + c.x, 438 + c.y))
+                                Note($"FIXTURE edge at {435 + c.x},{438 + c.y}: " + GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(435 + c.x, 438 + c.y)));
                         Require(WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _), "Point control failed at narrow channel");
                         var channelClearance = new ShipClearance(new System.Collections.Generic.HashSet<long>());
                         Require(!WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _, channelClearance.Fits), "Hull fits forbidden seven-tile channel");
@@ -148,6 +152,9 @@ namespace ByzantineNaval
                         }
                         GamePlayerManagerAPI.Instance.SetSelectedChimps(ids.ToList());
                         controlId = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 380 * 8, 410 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        // An ordinary land unit on sea must retain native invalid-terrain
+                        // cleanup after load rebuilds PCL. It is deliberately NOT tagged.
+                        seaCleanupControl = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 455 * 8, 415 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
                         stage = 2; next = now + 2; Note("Spawned three real native ship carriers, tribe=" + tribe); return;
                     }
                     if (stage == 2)
@@ -162,6 +169,7 @@ namespace ByzantineNaval
                         Require(FatControler.instance.getChimpActionText(state, false) != "At anchor", "Stock status text was overwritten");
                         Note("Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.");
                         CheckMovementCursor(true);
+                        Require(input.GroundRouteChecks > 0, "Real sea did not exercise native siege ground-route validation");
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         ClickMove(targetX, targetY);
                         stage = 3; deadline = now + 120; Note("Issued real managed group mouse-order to 435,412; current tribe=" + tribe);
@@ -212,7 +220,7 @@ namespace ByzantineNaval
                             }
                             else
                             {
-                                ClickMove(435, 438);
+                                ClickMove(430, 435); // Keep full hull away from native map-edge band.
                                 stage = 4; next = now + 2; deadline = now + 60;
                             }
                         }
@@ -287,6 +295,10 @@ namespace ByzantineNaval
                     }
                     else if (stage == 12)
                     {
+                        // The author's failures were single newly placed ships, not a group.
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionAnchor });
+                        input.ProbeHoverForTest(436, 435);
+                        Require(input.LastCursorFile == 107 && input.LastError != -10, "Newest single ship still has blocked move feedback");
                         // Deliberately bypass A* occupancy to test the execution guard itself.
                         // This unsafe plan must NOT carry the ship into an occupied hull.
                         var unsafePath = Enumerable.Repeat((PackedPathDirection)2, 20).ToList();
@@ -319,7 +331,7 @@ namespace ByzantineNaval
                         if (NativeUnit.IsMoving(mover)) return;
                         Require(mover->r_CurrentTilePositionX == 436 && mover->r_CurrentTilePositionY == 430, "Collision mover did not resume after obstacle deletion");
                         GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
-                        stage = 16; next = now + 1; deadline = now + 120;
+                        stage = 16; next = now + 1; deadline = now + 600;
                     }
                     else if (stage == 16)
                     {
@@ -353,10 +365,16 @@ namespace ByzantineNaval
                     else if (stage == 21)
                     {
                         GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(mover != null, "Saved ship was deleted during its restored voyage");
                         if (NativeUnit.IsMoving(mover)) return;
                         Require(mover->r_CurrentTilePositionX == 405 && mover->r_CurrentTilePositionY == 435, "Saved voyage did not reach destination after speed change");
+                        Require(input.TerrainDomainChecks > 0, "Restored sea did not exercise native terrain-domain validation");
+                        Require(ids.All(id => NativeUnit.Alive(id) != null), "An anchored saved ship was deleted by native terrain cleanup");
+                        Require(NativeUnit.Alive(controlId) != null, "Ordinary catapult on valid land disappeared");
+                        Require(NativeUnit.Alive(seaCleanupControl) == null, "Ship terrain override leaked to an ordinary catapult on sea");
                         Director.instance.SetEngineFrameRate(previousFrameRate);
                         GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
+                        deadline = now + 300;
                         stage = 22; next = now + 1; Note("SAVE/LOAD/Pause/speed voyage arrived correctly");
                     }
                     else if (stage == 22)

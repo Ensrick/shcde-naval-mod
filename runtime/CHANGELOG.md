@@ -3,6 +3,15 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.1.6 - 2026-10-03 (native movement integration)
+
+- Retain complete native input cycles, move acknowledgment and destination markers. Remove gameplay mouse diversion and cursor-art substitution.
+- Extend native cursor target resolution and both land-connectivity checks for owned ship movement, using the same full-hull sea planner as execution. The second siege-only ground BFS was the cause of the author's latest blocked orders.
+- Invoke the existing native outside-land-component group mover for ship-only tribes, preserving waypoint records and initializing uncrewed carriers correctly.
+- Restore sailing state from native saved paths; do not discard active interpolation at load.
+- Extend the native terrain-validity branch for ships on sea, preventing the stock outside-land-navigation despawn after PCL rebuilding. Ordinary land units retain the original cleanup.
+- Replace synthetic-sea acceptance fixtures with actual native terrain painting. Record modern/classic input, speech, markers, hull collision, save/load and queued-waypoint outcomes in `docs/NATIVE_MOVEMENT_INTEGRATION.md`. Historical synthetic-fixture passes are not proof of real-sea functionality.
+
 ## 0.1.5 - 2026-10-02 (fixed round multi-tile hull)
 
 - Use a radius-four disk rasterized to 69 cells in a 9x9 box, unchanged by heading. Keep current art.

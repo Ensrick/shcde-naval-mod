@@ -1,0 +1,37 @@
+{
+  "version": "0.1.6",
+  "result": "PASS",
+  "run": "runtime/test-output/20261003-173526",
+  "completedLocal": "2026-10-03T17:40:29-05:00",
+  "pluginSha256": "9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6",
+  "nativeDllSha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+  "scriptExtender": "2.12.0",
+  "terrain": "Native editor paint commands, followed by real native save/load rebuilding PCL",
+  "desktopInput": false,
+  "visibleGameWindow": false,
+  "hullChecks": 1479,
+  "collisionWaits": 22,
+  "passed": [
+    "Dromon, Dhow and Cog group movement with modern and classic native input",
+    "Native valid/blocked cursor, accepted acknowledgment and destination marker",
+    "Distinct group berths, island detour, retarget and Stop",
+    "Full-hull shoreline rejection, narrow-channel rejection, land and river rejection",
+    "Newest single ship hover and single-ship commands",
+    "Swept collision prevents overlap and resumes after native obstacle deletion",
+    "Actual save/load restores sailing and preserves native interpolation",
+    "Native PCL-zero ship validity predicate exercised; anchored and moving ships survive",
+    "Unregistered catapult on sea still receives native cleanup; land catapult survives",
+    "Pause holds position; resumed voyage arrives at increased simulation speed",
+    "Shift queue retains and visits both destinations in order",
+    "Stock and mixed-selection hover match original native behavior",
+    "Ships require zero engineers; ordinary catapult requires two"
+  ],
+  "notAccepted": [
+    "Author visual QA of this exact build",
+    "Coordinated mixed ship/land orders",
+    "Indefinite patrol",
+    "Heavy-traffic deadlock recovery",
+    "Multiplayer",
+    "Transport, naval combat and AI control"
+  ]
+}
