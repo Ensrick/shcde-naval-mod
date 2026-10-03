@@ -260,7 +260,29 @@ namespace ByzantineNaval
                 if (NavalConfig.EnableExperimentalBoarding && otherMembers.Count > 0) TryBoardOrder(args);
                 return;
             }
-            HandleShipOrder(args);
+            // Keep native tribe destination, waypoints and per-unit command initialization.
+            // Explicitly select the native fallback at 0x118E00, which initializes native
+            // unit commands and calls OnUnitMoveHere without the land formation/crew gate.
+            if (!ShipFootprint.Fits(args.TileX, args.TileY, WaterMap.IsWater))
+            {
+                if (otherMembers.Count == 0) { args.SkipOriginalFunction = true; args.ReturnValue = 0; }
+                return;
+            }
+            foreach (var entry in shipMembers) entry.ship.NativeReplans = 0;
+            NavalLog.Info($"native tribe order: {args.TribeId} -> {args.TileX},{args.TileY}; ships={shipMembers.Count}; patrol={args.IsPatrolPath}; new={args.IsNewOrder}");
+            if (otherMembers.Count == 0 && NativeGroupMove != null)
+            {
+                // Explicitly choose the engine's unconnected-region route. A sea painter or
+                // map editor can leave a stale land PCL; never enter land formation/crew code.
+                args.SkipOriginalFunction = true;
+                args.ReturnValue = NativeGroupMove(args.TribeId, args.TileX, args.TileY, args.IsPatrolPath, args.IsNewOrder);
+                foreach (var entry in shipMembers)
+                {
+                    GameUnit* moved = NativeUnit.Alive(entry.unitId);
+                    if (moved != null && NativeUnit.IsMoving(moved) && args.MoveType != TribeMoveType.NoChange)
+                        NativeUnit.WriteU16(moved, 0x78, 16); // native MoveHere's destination pulse; see 0x1222A0
+                }
+            }
         }
 
         /// <summary>Troops ordered onto (or next to) an own ship walk to the shore beside it and board when they arrive.</summary>
@@ -311,47 +333,6 @@ namespace ByzantineNaval
                 $"move target redirected from {args.TileX},{args.TileY} to shore {lx},{ly}; timeout {NavalConfig.BoardTimeoutTicks} ticks");
             args.TileX = lx;
             args.TileY = ly;
-        }
-
-        /// <summary>A tribe with ships: plan a water path per ship (unload on a land target), move the rest natively.</summary>
-        private void HandleShipOrder(TribeIssueOrderMoveHereEventArgs args)
-        {
-            int serial = ++orderSerial;
-            int tx = args.TileX, ty = args.TileY;
-            bool targetWater = WaterMap.IsWater(tx, ty);
-            NavalLog.Info($"order #{serial}: tribe {args.TribeId} -> {tx},{ty} ({(targetWater ? "water" : "land")}), ships {shipMembers.Count}, other units {otherMembers.Count}, " +
-                $"patrol={args.IsPatrolPath} new={args.IsNewOrder} moveType={args.MoveType}");
-            foreach ((int unitId, ShipRecord ship) in shipMembers)
-            {
-                GameUnit* unit = NativeUnit.Alive(unitId);
-                if (unit == null) continue;
-                int destX = tx, destY = ty;
-                bool unload = false;
-                int unloadX = tx, unloadY = ty;
-                if (!targetWater)
-                {
-                    if (!NavalConfig.EnableExperimentalBoarding)
-                    {
-                        StopShip(ship, unit, unitId, $"order #{serial} rejected: destination {tx},{ty} is not clear sea");
-                        continue;
-                    }
-                    if (!WaterMap.NearestWater(tx, ty, 3, out destX, out destY))
-                    {
-                        NavalLog.Info($"order #{serial}: {ship.Kind.Key}#{ship.GlobalId} rejected: no water within 3 tiles of {tx},{ty}");
-                        StopShip(ship, unit, unitId, "invalid destination");
-                        continue;
-                    }
-                    unload = true;
-                    if (!WaterMap.IsWalkableLand(tx, ty) && !WaterMap.Nearest(tx, ty, 2, WaterMap.IsWalkableLand, out unloadX, out unloadY))
-                    {
-                        unloadX = tx; unloadY = ty;
-                    }
-                }
-                Sail(ship, unit, unitId, destX, destY, unload, unloadX, unloadY, serial, "tribe order");
-            }
-            foreach (int id in otherMembers) GameUnitManagerAPI.Instance.MoveToTile(id, tx, ty);
-            args.SkipOriginalFunction = true;
-            args.ReturnValue = 1;
         }
 
         /// <summary>The game (a state machine, or the executor re-planning a blocked step) asks a ship to move.</summary>
@@ -454,6 +435,10 @@ namespace ByzantineNaval
             unit->r_PreviousPositionTileId = curId;
             unit->r_TargetTilePositionX2 = (ushort)destX;
             unit->r_TargetTilePositionY2 = (ushort)destY;
+            // Native destination overlays (0x1222A0) use the formation target, which must
+            // agree with the berth assigned to this hull rather than the group's centre.
+            unit->r_AttackMoveToTargetTileX = (ushort)destX;
+            unit->r_AttackMoveToTargetTileY = (ushort)destY;
             unit->r_SelectedConnectionRecordId = 0;
             unit->r_InitialNextOrTargetPCLId = 0;
             NativeUnit.WriteU16(unit, NativeUnit.BlockedWaitOffset, 0);
@@ -730,7 +715,22 @@ namespace ByzantineNaval
                     continue;
                 }
                 ApplyShipFields(unit);
-                StopShip(ship, unit, unitId, "session " + reason + ": old sailing orders are not restored");
+                // The native save contains the packed route, interpolation and tribe waypoints.
+                // Restore our bookkeeping from that authoritative state; do not cancel it.
+                if (NativeUnit.IsMoving(unit) && WaterMap.IsWater(unit->r_TargetTilePositionX, unit->r_TargetTilePositionY))
+                {
+                    ship.HasOrder = true;
+                    ship.TargetX = unit->r_TargetTilePositionX;
+                    ship.TargetY = unit->r_TargetTilePositionY;
+                    ship.Progress = new MovementProgress();
+                    ship.NativeReplans = 0;
+                    ship.StuckLogged = false;
+                    // Initialize progress on the first restored simulation tick. The load
+                    // callback resets our log tick to zero, but saved ticks may be far ahead.
+                    NavalLog.Info($"session {reason}: restored native voyage for {ship.Kind.Key}#{ship.GlobalId} to {ship.TargetX},{ship.TargetY}");
+                }
+                else if (NativeUnit.IsMoving(unit)) StopShip(ship, unit, unitId, "saved destination is no longer valid sea");
+                else ship.HasOrder = false;
                 if (!new ShipClearance(OccupiedHullCells(ship.GlobalId)).Fits(NativeUnit.TileX(unit), NativeUnit.TileY(unit)))
                     NavalLog.Warn($"{ship.Kind.Key}#{ship.GlobalId}: saved hull overlaps shore or another ship under the new clearance rules; retained in place, sailing requires a clear hull");
                 ship.Pending.Clear();

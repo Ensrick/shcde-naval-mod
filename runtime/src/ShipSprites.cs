@@ -198,15 +198,6 @@ namespace ByzantineNaval
         private static void SetBodySpriteHook(SpriteRenderer renderer, int file, int image, int colour,
             bool alternateFrame, int chopFeet, int transparency)
         {
-            try
-            {
-                // Only the primary map cursor; never unit sprites, the secondary cursor layer,
-                // placement ghosts, UI icons or attack cursors. Let the stock renderer draw it.
-                if (renderer != null && ShipMovementCursor.IsMovementFrame(file, image) &&
-                    IsEditorCursor(renderer) && renderer == cursorRenderer)
-                    ShipMovementCursor.Resolve(controller, ref file, ref image);
-            }
-            catch (Exception ex) { NavalLog.Once("cursor-error", "ship cursor kept native: " + ex, true); }
             original(renderer, file, image, colour, alternateFrame, chopFeet, transparency);
             Binding binding = null;
             if (!ReferenceEquals(renderer, null) && bindings.TryGetValue(renderer, out binding))

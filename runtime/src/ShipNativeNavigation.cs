@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using RedBird.Abstractions.Hooks;
+using RedBird.Abstractions.Hooks.Transaction;
+using RedBird.Backends.NativeX64;
+using RedBird.Core.Memory;
+using RedBird.X64.Hooks;
+using RedBird.X64.Hooks.Transaction;
+using SHCDESE.API;
+using SHCDESE.Interop;
+
+namespace ByzantineNaval
+{
+    // Navigation extension for the audited native build. Input, dispatch, acknowledgments,
+    // destination records and execution remain native. No mouse events or cursor art are replaced.
+    // The context-scoped connectivity override must NEVER run during native land pathfinding:
+    // 0xE2610 normally returns a PCL ID, not a boolean. Only the input dispatcher uses it as bool.
+    internal sealed unsafe class ShipNativeNavigation : IDisposable
+    {
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void MouseTarget(IntPtr cursor, int x, int y);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate long Dispatch(int mouse, byte down, byte shift, byte classic, byte up, byte ctrl, byte alt);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate long Connected(IntPtr manager, int owner, int from, int to, int mode);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate long UnconnectedGroupMove(IntPtr manager, int tribe, short x, short y, short patrol, int newOrder);
+        private readonly UnconnectedGroupMove nativeGroupMove;
+        private readonly DetourHandle<MouseTarget> target = new DetourHandle<MouseTarget>();
+        private readonly DetourHandle<Dispatch> dispatch = new DetourHandle<Dispatch>();
+        private readonly DetourHandle<Connected> connected = new DetourHandle<Connected>();
+        private readonly MouseTarget targetCallback;
+        private readonly Dispatch dispatchCallback;
+        private readonly Connected connectedCallback;
+        private readonly HookTransaction transaction;
+        private readonly ScanRegion region;
+        private readonly ShipController controller;
+        private readonly IntPtr image;
+        [ThreadStatic] private static int inputDepth;
+        [ThreadStatic] private static bool? reachable;
+        internal int PressCount, ReleaseCount, ConnectivityChecks;
+        internal int DestinationMarkerFrames;
+        internal bool ObserveTestMarkers;
+        private int cachedX, cachedY, cachedTick, cachedAt, cachedSelection;
+        private bool cachedResult, cacheValid, forcePreview;
+        internal int LastCursorFile, LastCursorFrame, LastError, LastX, LastY;
+
+        internal ShipNativeNavigation(ShipController ships, IntPtr module)
+        {
+            controller = ships; image = module;
+            nativeGroupMove = Marshal.GetDelegateForFunctionPointer<UnconnectedGroupMove>(IntPtr.Add(module, 0x118E00));
+            Verify(0x459D0, "40 53 55 48 83 EC 48 33 ED 48 8B D9 48 89 69 70");
+            Verify(0x8C5F0, "44 88 4C 24 20 44 88 44 24 18 88 54 24 10 89 4C");
+            Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
+            targetCallback = ResolveTarget; dispatchCallback = RunInput; connectedCallback = Reachable;
+            region = ScanRegion.FromModule(module, "CrusaderDE.dll (navigation domain)");
+            transaction = new HookTransaction(region, null, new HookTransactionOptions {
+                FailureMode = TransactionFailureMode.RollbackAndThrow,
+                Backend = new NativeDetourBackend(new NativeDetourOptions { SuspendThreadsDuringPatch = false }), OwnsHooks = true });
+            transaction.AddDetour(target, HookTarget.FromRva(0x459D0), targetCallback);
+            transaction.AddDetour(dispatch, HookTarget.FromRva(0x8C5F0), dispatchCallback);
+            transaction.AddDetour(connected, HookTarget.FromRva(0xE2610), connectedCallback);
+            try
+            {
+                if (!transaction.Commit().IsCompleteSuccess) throw new InvalidOperationException("Navigation extension failed");
+            }
+            catch { transaction.Dispose(); region.Dispose(); throw; }
+            controller.NativeGroupMove = (tribe, x, y, patrol, newOrder) =>
+                nativeGroupMove(IntPtr.Add(image, 0x7CC6720), tribe, (short)x, (short)y, patrol, newOrder ? 1 : 0);
+            NavalLog.Info("native navigation extension: cursor target + scoped sea reachability; original input dispatcher retained");
+        }
+        private void Verify(int rva, string hex)
+        {
+            byte[] expected = hex.Split(' ').Select(s => Convert.ToByte(s, 16)).ToArray(), bytes = new byte[expected.Length];
+            Marshal.Copy(IntPtr.Add(image, rva), bytes, 0, bytes.Length);
+            if (!bytes.SequenceEqual(expected)) throw new InvalidOperationException($"Conflicting native hook at {rva:X}; refused");
+        }
+        private int Read(int rva) => Marshal.ReadInt32(image, rva);
+        internal void ProbeHoverForTest(int x, int y)
+        {
+            Marshal.GetDelegateForFunctionPointer<MouseTarget>(IntPtr.Add(image, 0x459D0))(IntPtr.Add(image, 0x3A11DC0), x, y);
+            Marshal.GetDelegateForFunctionPointer<Dispatch>(IntPtr.Add(image, 0x8C5F0))(0, 0, 0, 0, 0, 0, 0);
+            LastCursorFile = Read(0x60AD54C); LastCursorFrame = Read(0x60AD548); LastError = Read(0x60AD560);
+        }
+        internal void ProbeOriginalHoverForTest(int x, int y)
+        {
+            target.Original(IntPtr.Add(image, 0x3A11DC0), x, y);
+            dispatch.Original(0, 0, 0, 0, 0, 0, 0);
+            LastCursorFile = Read(0x60AD54C); LastCursorFrame = Read(0x60AD548); LastError = Read(0x60AD560);
+        }
+        private void ObserveDestinationMarkers()
+        {
+            int count = Read(0x4034008); // cursor +0x622248, native overlay count
+            if (count < 1 || count > 250) return;
+            foreach (var entry in GamePlayerManagerAPI.Instance.GetSelectedChimps())
+            {
+                GameUnit* u = NativeUnit.Alive(entry.UnitId);
+                if (u == null || !WaterMap.TryTileId(u->r_TargetTilePositionX, u->r_TargetTilePositionY, out int tile)) continue;
+                for (int i = 1; i < count; i++)
+                {
+                    int record = 0x40324B0 + i * 0x1C; // cursor +0x6206F0
+                    if (Read(record + 4) != 107 || Read(record) < 82 || Read(record) > 106 || Read(record + 16) != tile) continue;
+                    DestinationMarkerFrames++;
+                    if (DestinationMarkerFrames == 1) NavalLog.Info($"native destination marker observed: GM107/{Read(record)} tile={tile}");
+                    return;
+                }
+            }
+        }
+        internal string TribeDestinationForTest(int tribe)
+        {
+            IntPtr record = IntPtr.Add(image, 0x7CC6720 + tribe * 0x688);
+            return Marshal.ReadInt16(record, 0x5B8) + "," + Marshal.ReadInt16(record, 0x5BA);
+        }
+        private void ResolveTarget(IntPtr cursor, int x, int y)
+        {
+            target.Original(cursor, x, y);
+            try
+            {
+                if (cursor != IntPtr.Add(image, 0x3A11DC0) || !controller.HasOnlyOwnedShipsSelected() ||
+                    !WaterMap.TryTileId(x, y, out int tile)) return;
+                // Native resolver maps PCL 0 (sea) to tile 0. Preserve the actual surface hit
+                // for ships; subsequent reachability decides acceptance, including on land.
+                Marshal.WriteInt32(cursor, 0x68, tile);
+                Marshal.WriteInt32(cursor, 0x6C, x);
+                Marshal.WriteInt32(cursor, 0x70, y);
+                Marshal.WriteInt32(cursor, 0x74, 0); // ships never use a wall-top target
+            }
+            catch (Exception ex) { NavalLog.Once("target-domain", "Native target resolution failed: " + ex, true); }
+        }
+        private long RunInput(int mouse, byte down, byte shift, byte classic, byte up, byte ctrl, byte alt)
+        {
+            bool owned = controller.HasOnlyOwnedShipsSelected();
+            bool active = owned && Read(0x67E8410) == 1;
+            bool? old = reachable;
+            bool oldForce = forcePreview;
+            forcePreview = down != 0 || up != 0 || mouse == 1 || mouse == 3;
+            if (active) { inputDepth++; reachable = null; }
+            try
+            {
+                long result = dispatch.Original(mouse, down, shift, classic, up, ctrl, alt);
+                if (owned)
+                {
+                    if (ObserveTestMarkers) ObserveDestinationMarkers();
+                    LastX = Read(0x3A11E2C); LastY = Read(0x3A11E30);
+                    LastError = Read(0x60AD560); LastCursorFile = Read(0x60AD54C); LastCursorFrame = Read(0x60AD548);
+                    if (classic == 0 ? down != 0 : mouse == 1) PressCount++;
+                    if (classic == 0 ? up != 0 : mouse == 3)
+                    {
+                        ReleaseCount++;
+                        NavalLog.Info($"native input release #{ReleaseCount}: target={LastX},{LastY} cursor={LastCursorFile}/{LastCursorFrame} error={LastError} seaReachable={reachable}");
+                    }
+                }
+                return result;
+            }
+            finally { forcePreview = oldForce; if (active) { inputDepth--; reachable = old; } }
+        }
+        private long Reachable(IntPtr manager, int owner, int from, int to, int mode)
+        {
+            if (inputDepth > 0)
+            {
+                try
+                {
+                    if (!reachable.HasValue)
+                    {
+                        ConnectivityChecks++;
+                        int x = Read(0x3A11E2C), y = Read(0x3A11E30), selection = 17;
+                        foreach (var e in GamePlayerManagerAPI.Instance.GetSelectedChimps()) selection = unchecked(selection * 31 + e.UnitId);
+                        // Cursor-only cache is bounded to 100 ms / four simulation ticks.
+                        // Both press and release always revalidate the current world.
+                        if (!forcePreview && cacheValid && x == cachedX && y == cachedY && selection == cachedSelection &&
+                            NavalLog.Tick >= cachedTick && NavalLog.Tick - cachedTick < 4 &&
+                            unchecked(Environment.TickCount - cachedAt) >= 0 && unchecked(Environment.TickCount - cachedAt) < 100)
+                            reachable = cachedResult;
+                        else
+                        {
+                            reachable = controller.CanSelectedShipsReach(x, y);
+                            cachedResult = reachable.Value; cachedX = x; cachedY = y; cachedSelection = selection;
+                            cachedTick = NavalLog.Tick; cachedAt = Environment.TickCount; cacheValid = true;
+                        }
+                    }
+                    return reachable.Value ? 1 : 0;
+                }
+                catch (Exception ex) { NavalLog.Once("reachability-domain", "Sea reachability failed closed: " + ex, true); return 0; }
+            }
+            return connected.Original(manager, owner, from, to, mode);
+        }
+        public void Dispose() { controller.NativeGroupMove = null; transaction?.Dispose(); region?.Dispose(); }
+    }
+
+    internal sealed unsafe partial class ShipController
+    {
+        internal Func<int, int, int, short, bool, long> NativeGroupMove;
+        internal bool HasOnlyOwnedShipsSelected()
+        {
+            if (registry.Count == 0 || GameNetworkAPI.IsMultiplayerGame()) return false;
+            int owner = GamePlayerManagerAPI.Instance.GetLocalPlayerId();
+            var selected = GamePlayerManagerAPI.Instance.GetSelectedChimps();
+            if (selected.Length == 0) return false;
+            foreach (var entry in selected)
+            {
+                GameUnit* u = NativeUnit.Alive(entry.UnitId);
+                if (!TryGetShip(u, out _) || NativeUnit.Owner(u) != owner) return false;
+            }
+            return true;
+        }
+        internal bool CanSelectedShipsReach(int x, int y)
+        {
+            if (!HasOnlyOwnedShipsSelected() || !ShipFootprint.Fits(x, y, WaterMap.IsWater)) return false;
+            // Same planner and clearance as execution; never claim success solely because the
+            // clicked tile is sea. Preview reserves each proposed berth within this query.
+            var proposed = new HashSet<long>();
+            foreach (var entry in GamePlayerManagerAPI.Instance.GetSelectedChimps())
+            {
+                GameUnit* u = NativeUnit.Alive(entry.UnitId);
+                var blocked = OccupiedHullCells(NativeUnit.Global(u), true);
+                blocked.UnionWith(proposed);
+                var clearance = new ShipClearance(blocked);
+                ShipMovementState.PlanningStart(u, out int sx, out int sy);
+                if (!clearance.Fits(sx, sy) || !WaterMap.Nearest(x, y, 18, clearance.Fits, out int tx, out int ty) ||
+                    !WaterMap.TryFindPath(sx, sy, tx, ty, NavalConfig.MaxPathNodes, out _, out _, clearance.Fits)) return false;
+                ShipFootprint.Add(proposed, tx, ty);
+            }
+            return true;
+        }
+    }
+}

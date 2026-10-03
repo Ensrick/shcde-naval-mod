@@ -20,8 +20,8 @@ namespace ByzantineNaval
         internal ShipKind Kind;
         internal readonly List<int> Passengers = new List<int>();
         internal readonly List<PendingBoarder> Pending = new List<PendingBoarder>();
-        // Live sailing order (not saved): the water tile the plan ends at, and an optional shore
-        // tile to unload on when the ship gets there.
+        // Live sailing order, restored from the native saved path. Optional unload metadata
+        // is persisted in our payload.
         internal bool HasOrder;
         internal int TargetX, TargetY;
         internal bool UnloadOnArrival;
@@ -41,7 +41,7 @@ namespace ByzantineNaval
     /// Ships and their passengers by global unit ID (native unit slots are recycled; the global ID is
     /// the only stable identity, as ByzantineUnits' UnitIdentities). Saved through ModSaveDataAPI:
     /// "NAVL", version 1, count, then per ship (global ID, kind key, unload flag + tile, passenger
-    /// count, passenger global IDs). Orders and pending boarders are not saved; a loaded ship is idle.
+    /// count, passenger global IDs). Routes/waypoints are saved natively; pending boarders are not.
     /// </summary>
     internal sealed class ShipRegistry
     {

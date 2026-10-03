@@ -10,15 +10,23 @@ using UnityEngine;
 
 namespace ByzantineNaval
 {
-    // Explicit opt-in, disposable in-memory map, no saves, no interactive input.
+    // Explicit opt-in, disposable map and save inside the test output directory; no desktop input.
     internal sealed unsafe class HeadlessMovementTest
     {
         private readonly ShipController controller;
-        private readonly ShipInput input;
+        private readonly ShipNativeNavigation input;
+        private readonly HeadlessOrderInput orderInput;
+        private readonly HeadlessSpeechObserver speech;
+        private int expectedReleases;
         private readonly ShipCrewRequirement crewRequirement;
         private int controlId;
         private int collisionMover, collisionAnchor;
         private string collisionHeldPosition;
+        private string pausedPosition;
+        private bool sawQueuedCorner;
+        private int previousFrameRate;
+        private readonly System.Collections.Generic.Queue<(int mapper, int x, int y)> fixturePaint =
+            new System.Collections.Generic.Queue<(int, int, int)>();
         private readonly string result;
         private int stage, tribe;
         private int targetX = 435, targetY = 412, pass;
@@ -27,7 +35,7 @@ namespace ByzantineNaval
         private float next, deadline;
         private bool done;
         private Type counterType;
-        internal static HeadlessMovementTest Create(ShipController controller, ShipInput input, ShipCrewRequirement crew)
+        internal static HeadlessMovementTest Create(ShipController controller, ShipNativeNavigation input, ShipCrewRequirement crew)
         {
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-naval-test-result");
@@ -36,10 +44,13 @@ namespace ByzantineNaval
                 throw new InvalidOperationException("Naval test requires batch mode and an explicit result path.");
             return new HeadlessMovementTest(controller, input, crew, args[index + 1]);
         }
-        private HeadlessMovementTest(ShipController ships, ShipInput mouseInput, ShipCrewRequirement crew, string path)
+        private HeadlessMovementTest(ShipController ships, ShipNativeNavigation mouseInput, ShipCrewRequirement crew, string path)
         {
             controller = ships; input = mouseInput; crewRequirement = crew; result = Path.GetFullPath(path); deadline = Time.realtimeSinceStartup + 200;
-            Note("START batch-mode native integration test");
+            input.ObserveTestMarkers = true;
+            orderInput = new HeadlessOrderInput();
+            speech = new HeadlessSpeechObserver(controller);
+            Note("START batch-mode native integration test (complete native input cycle)");
         }
         private void Note(string text) { NavalLog.Info("NATIVE_TEST " + text); File.AppendAllText(result + ".trace", text + Environment.NewLine); }
         private static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
@@ -66,33 +77,61 @@ namespace ByzantineNaval
                     EditorDirector.instance.createNewMap(160, Enums.GameModes.BUILD, false, false);
                     stage = 1; next = now + 2; Note("Created disposable editor map"); return;
                 }
+                if (stage == 17)
+                {
+                    // SaveSaveGame obtains the engine lock itself, after waiting for outstanding
+                    // ticks. Do not hold that lock while its SafeToSave drain is running.
+                    string save = Path.Combine(Path.GetDirectoryName(result), "moving-ship.sav");
+                    Require(EngineInterface.SaveSaveGame(save, 405, 435, 405, 435), "Native save failed");
+                    lock (controller.EngineLock)
+                    {
+                        Require(GameTribeManagerAPI.Instance.Stop(NativeUnit.Alive(collisionMover)->r_TribeId), "Pre-load Stop failed");
+                        EngineInterface.LoadSaveFile(save);
+                    }
+                    Director.instance.ClearWaitCursor();
+                    stage = 18; next = now + 2; Note("Saved a moving ship, stopped it, and loaded the actual native save file"); return;
+                }
                 lock (controller.EngineLock)
                 {
+                    if (orderInput.Pending) return;
+                    Require(input.ReleaseCount >= expectedReleases, "Native release was not processed");
                     if (stage == 1)
                     {
                         if (!vm.IsMapEditorMode || !Director.instance.SimRunning) return;
                         // Use the real editor's sea painter, keeping its native navigation layers consistent.
                         int sea = (int)Enum.Parse(typeof(Enums.eMappers), "MAPPER_SEA");
-                        EngineInterface.StartMapperItem(sea);
-                        for (int y = 390; y <= 440; y += 3) for (int x = 390; x <= 440; x += 3)
-                            EngineInterface.PlaceMapperItem(sea, x, y, 5, 1, false, false, 3);
+                        // Mouse state 1 paints; state 3 is only the release. Use real terrain,
+                        // not derived logic flags that the native loader reconstructs on load.
+                        for (int y = 385; y <= 460; y++) for (int x = 385; x <= 460; x++)
+                            if (WaterMap.InBounds(x, y)) fixturePaint.Enqueue((sea, x, y));
+                        int land = (int)Enums.eMappers.MAPPER_LAND;
+                        for (int y = 385; y <= 460; y++) if ((y < 418 || y > 424) && WaterMap.InBounds(450, y))
+                            fixturePaint.Enqueue((land, 450, y));
+                        for (int y = 407; y <= 416; y++) for (int x = 418; x <= 423; x++)
+                            fixturePaint.Enqueue((land, x, y));
+                        stage = 101; deadline = now + 180; return;
+                    }
+                    if (stage == 101)
+                    {
+                        // MapAction enqueues packets; let the native queue drain between small
+                        // batches. Thousands of clicks in one locked tick overflow that queue.
+                        for (int n = 0; n < 32 && fixturePaint.Count > 0; n++)
+                        {
+                            var p = fixturePaint.Dequeue();
+                            EngineInterface.StartMapperItem(p.mapper);
+                            EngineInterface.PlaceMapperItem(p.mapper, p.x, p.y, 1, 1, false, false, 1);
+                        }
+                        if (fixturePaint.Count != 0) return;
                         MainControls.instance.StopAllPlacement();
                         stage = 10; next = now + 2; return;
                     }
                     if (stage == 10)
                     {
                         Note("painted sea flags=" + GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(405, 405)));
-                        // A deterministic sea fixture also exercises the native blocked-land grid:
-                        // only terrain flags are changed here; native edges remain blocked to stock troops.
-                        for (int y = 385; y <= 460; y++) for (int x = 385; x <= 460; x++)
-                            GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y), TilePropertyFlag.Sea);
-                        for (int y = 385; y <= 460; y++) if (y < 418 || y > 424)
-                            GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(450, y), TilePropertyFlag.IsLand);
+                        Require(WaterMap.IsWater(405, 435), "Actual sea painter failed; refusing a synthetic-flag substitute");
                         Require(WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _), "Point control failed at narrow channel");
                         var channelClearance = new ShipClearance(new System.Collections.Generic.HashSet<long>());
                         Require(!WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _, channelClearance.Fits), "Hull fits forbidden seven-tile channel");
-                        for (int y = 407; y <= 416; y++) for (int x = 418; x <= 423; x++)
-                            GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y), TilePropertyFlag.IsLand);
                         Require(WaterMap.IsWater(387, 400) && !controller.CanPlaceShip(387, 400), "Shoreline placement accepted water centre with land under hull");
                         Note("HULL planner: seven-tile channel rejected (point control succeeds); shoreline placement rejected; island prepared");
                         tribe = (int)GameTribeManagerAPI.Instance.Create(1);
@@ -126,9 +165,12 @@ namespace ByzantineNaval
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         ClickMove(targetX, targetY);
                         stage = 3; deadline = now + 120; Note("Issued real managed group mouse-order to 435,412; current tribe=" + tribe);
+                        return;
                     }
                     if (stage == 3)
                     {
+                        Require(speech.Accepted > 0 && speech.Refused == 0, "Valid native move did not generate acceptance speech, or generated refusal");
+                        Note("NATIVE tribe destination=" + input.TribeDestinationForTest(tribe));
                         bool reached = true;
                         CheckHullSeparation();
                         for (int i = 0; i < ids.Length; i++)
@@ -158,11 +200,14 @@ namespace ByzantineNaval
                                 Require(occupant == 0 && occupants.Contains(shipId), "Native tile occupant chain lost a ship");
                             }
                             Require(controller.HullChecks > 0, "Native pre-step hull hook was never called");
+                            Require(input.DestinationMarkerFrames > 0, "No native destination-marker output was observed");
                             Note("ARRIVED leg=" + pass + " three separate berths near " + targetX + "," + targetY + "; hullChecks=" + controller.HullChecks + " waits=" + controller.HullWaits);
                             if (pass++ == 0)
                             {
                                 targetX = 401; targetY = 401;
-                                Require(GameTribeManagerAPI.Instance.IssueMoveHereCommand(tribe, targetX, targetY), "Native tribe move rejected");
+                                expectedReleases++;
+                                orderInput.Click(targetX, targetY, true);
+                                Note("Returning through a complete CLASSIC left-click cycle");
                                 deadline = now + 120;
                             }
                             else
@@ -273,7 +318,72 @@ namespace ByzantineNaval
                         Require(mover != null, "Collision mover disappeared");
                         if (NativeUnit.IsMoving(mover)) return;
                         Require(mover->r_CurrentTilePositionX == 436 && mover->r_CurrentTilePositionY == 430, "Collision mover did not resume after obstacle deletion");
-                        Finish(true, "Dromon/Dhow/Cog: 69-cell hull; shoreline/repeated placement rejection; seven-tile channel rejection with point-path control; island detour; separate group berths; full swept-hull terrain and ship separation. Forced unsafe point path was blocked before hitting an anchored ship, held without creeping, then resumed to destination after native obstacle deletion. Native mouse/tribe orders, mid-route retarget, Stop, land/river rejection and zero engineers passed. Native cursor sea/shore/river and stock/mixed/UI/placement/attack/non-cursor controls passed. Stock Catapult still needs 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
+                        stage = 16; next = now + 1; deadline = now + 120;
+                    }
+                    else if (stage == 16)
+                    {
+                        ClickMove(405, 435);
+                        stage = 17; next = now + 3;
+                    }
+                    else if (stage == 18)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(mover != null && NativeUnit.IsMoving(mover), "Native saved voyage did not resume");
+                        Require(controller.Registry.TryGet(NativeUnit.Global(mover), out ShipRecord restored) && restored.HasOrder &&
+                            restored.TargetX == 405 && restored.TargetY == 435, "Restored ship bookkeeping disagrees with saved native route");
+                        Director.instance.SetPausedState(true);
+                        stage = 19; next = now + 1;
+                    }
+                    else if (stage == 19)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        pausedPosition = $"{mover->r_CurrentWorldPositionX},{mover->r_CurrentWorldPositionY}";
+                        stage = 20; next = now + 1;
+                    }
+                    else if (stage == 20)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(pausedPosition == $"{mover->r_CurrentWorldPositionX},{mover->r_CurrentWorldPositionY}", "Ship moved while game paused");
+                        previousFrameRate = Director.instance.EngineFrameRate;
+                        Director.instance.SetEngineFrameRate(80);
+                        Director.instance.SetPausedState(false);
+                        stage = 21; Note("Native pause held position; resumed at 80 simulation ticks per second");
+                    }
+                    else if (stage == 21)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        if (NativeUnit.IsMoving(mover)) return;
+                        Require(mover->r_CurrentTilePositionX == 405 && mover->r_CurrentTilePositionY == 435, "Saved voyage did not reach destination after speed change");
+                        Director.instance.SetEngineFrameRate(previousFrameRate);
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
+                        stage = 22; next = now + 1; Note("SAVE/LOAD/Pause/speed voyage arrived correctly");
+                    }
+                    else if (stage == 22)
+                    {
+                        ClickMove(405, 425);
+                        stage = 23; next = now + 1;
+                    }
+                    else if (stage == 23)
+                    {
+                        expectedReleases++;
+                        orderInput.Click(438, 425, queue: true);
+                        stage = 24;
+                    }
+                    else if (stage == 24)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        var points = GameTribeManagerAPI.Instance.GetPatrolPath(mover->r_TribeId);
+                        Require(points.Any(p => p.X == 405 && p.Y == 425) && points.Any(p => p.X == 438 && p.Y == 425), "Shift-click did not retain both native waypoints");
+                        stage = 25; Note("Native Shift-click retained both queued destinations");
+                    }
+                    else if (stage == 25)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        if (NativeUnit.Chebyshev(mover->r_CurrentTilePositionX, mover->r_CurrentTilePositionY, 405, 425) <= 1) sawQueuedCorner = true;
+                        if (NativeUnit.IsMoving(mover) || mover->r_CurrentTilePositionX != 438 || mover->r_CurrentTilePositionY != 425) return;
+                        Require(sawQueuedCorner, "Queued move skipped its first waypoint");
+                        Finish(true, "Dromon/Dhow/Cog: full modern and classic native clicks, accepted native speech (no refusal on valid orders), native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
                     }
                 }
             }
@@ -306,85 +416,33 @@ namespace ByzantineNaval
         }
         private void ClickMove(int x, int y)
         {
-            int before = input.AcceptedMouseOrders;
-            WithMouseAt(x, y, () => EngineInterface.TroopSelection(0, true, false, Array.Empty<int>(), false, false, Array.Empty<int>(), 100, 100, false, Array.Empty<int>()));
-            Require(input.AcceptedMouseOrders == before + 1, "Actual managed mouse-order hook failed to accept selection");
+            expectedReleases++;
+            orderInput.Click(x, y);
         }
         private void CheckMovementCursor(bool ships)
         {
-            GameObject cursor = (GameObject)typeof(GameMap).GetField("mouseCursorGO", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(GameMap.instance);
-            Require(cursor != null, "No native map cursor renderer");
-            SpriteRenderer renderer = cursor.GetComponent<SpriteRenderer>();
-            int oldAction = MainControls.instance.CurrentAction;
-            Sprite oldSprite = renderer.sprite;
-            var control = new GameObject("NavalCursorTestControl");
-            SpriteRenderer unrelated = control.AddComponent<SpriteRenderer>();
-            Action<SpriteRenderer, int, int, int, int> check = (target, file, image, expectedFile, expectedImage) =>
+            foreach (var target in new[] { (435, 412, ships), (380, 410, false), (387, 400, false) })
             {
-                Sprite expected = spriteLoader.instance.GetGMSprite((Enums.GM)expectedFile, expectedImage - 1, false);
-                Require(expected != null, "Missing native cursor art");
-                SpriteMapping.SetBodySprite(target, file, image, 0, false, 0, 0);
-                Require(ReferenceEquals(target.sprite, expected), $"Cursor mismatch ships={ships}: {file}/{image} expected {expectedFile}/{expectedImage}");
-            };
-            try
-            {
-                MainControls.instance.CurrentAction = 0;
-                WithMouseAt(430, 412, () =>
+                if (!ships)
                 {
-                    for (int f = 65; f <= 80; f++) check(renderer, 172, f, ships ? 107 : 172, ships ? f - 64 : f);
-                    check(unrelated, 172, 65, 172, 65);
-                    check(renderer, 107, 33, 107, 33); // Native attack frame.
-                    MainControls.instance.overGUI = true;
-                    check(renderer, 172, 65, 172, 65);
-                    MainControls.instance.overGUI = false;
-                    MainControls.instance.CurrentAction = 7;
-                    check(renderer, 172, 65, 172, 65);
-                    MainControls.instance.CurrentAction = 9;
-                    check(renderer, 172, 65, 172, 65);
-                    MainControls.instance.CurrentAction = 0;
-                });
-                WithMouseAt(380, 410, () => check(renderer, 107, 1, ships ? 172 : 107, ships ? 65 : 1));
-                WithMouseAt(387, 400, () => check(renderer, 107, 1, ships ? 172 : 107, ships ? 65 : 1));
-                int river = GameTileManagerAPI.Instance.GetTileId(430, 401);
-                TilePropertyFlag oldFlags = GameTileManagerAPI.Instance.GetTilePropertyFlag(river);
-                try
-                {
-                    GameTileManagerAPI.Instance.SetTilePropertyFlag(river, TilePropertyFlag.Sea | TilePropertyFlag.River);
-                    WithMouseAt(430, 401, () => check(renderer, 107, 16, ships ? 172 : 107, ships ? 80 : 16));
+                    input.ProbeOriginalHoverForTest(target.Item1, target.Item2);
+                    int baselineFile = input.LastCursorFile, baselineError = input.LastError;
+                    int before = input.ConnectivityChecks;
+                    input.ProbeHoverForTest(target.Item1, target.Item2);
+                    Require(input.LastCursorFile == baselineFile && input.LastError == baselineError && input.ConnectivityChecks == before,
+                        "Native stock/mixed cursor or connectivity was overridden");
+                    Note($"NATIVE CURSOR control unchanged at {target.Item1},{target.Item2}: {baselineFile} error={baselineError}");
+                    continue;
                 }
-                finally { GameTileManagerAPI.Instance.SetTilePropertyFlag(river, oldFlags); }
-                Note("CURSOR PASS ships=" + ships + ": real SpriteMapping hook and native sprite identity; 16 sea frames, land, river, UI, placement, attack, unrelated renderer");
+                input.ProbeHoverForTest(target.Item1, target.Item2);
+                Note($"NATIVE CURSOR ships={ships} at {target.Item1},{target.Item2}: {input.LastCursorFile}/{input.LastCursorFrame} error={input.LastError}");
+                Require(target.Item3 ? input.LastError != -10 && input.LastCursorFile == 107 : input.LastCursorFile == 172,
+                    "Native cursor validity disagrees with route availability");
             }
-            finally
-            {
-                MainControls.instance.CurrentAction = oldAction;
-                renderer.sprite = oldSprite;
-                UnityEngine.Object.Destroy(control);
-            }
-        }
-        private void WithMouseAt(int x, int y, Action action)
-        {
-            int localX = -1, localY = -1;
-            for (int ty = 0; ty < 800 && localX < 0; ty++) for (int tx = 0; tx < 800; tx++)
-            {
-                GameMapTile candidate = GameMap.instance.getMapTile(tx, ty);
-                if (candidate != null && candidate.gameMapX == x && candidate.gameMapY == y) { localX = tx; localY = ty; break; }
-            }
-            Require(localX >= 0, "No displayed map tile for mouse-order test target");
-            FieldInfo mouse = typeof(MainControls).GetField("mouseTileMapVector", BindingFlags.NonPublic | BindingFlags.Instance);
-            object prior = mouse.GetValue(MainControls.instance);
-            bool oldGui = MainControls.instance.overGUI;
-            try
-            {
-                mouse.SetValue(MainControls.instance, new Vector3Int(localX, localY, 0));
-                MainControls.instance.overGUI = false;
-                action();
-            }
-            finally { mouse.SetValue(MainControls.instance, prior); MainControls.instance.overGUI = oldGui; }
         }
         private void Finish(bool passed, string details)
         {
-            done = true; Note((passed ? "PASS " : "FAIL ") + details);
+            done = true; orderInput.Dispose(); speech.Dispose(); Note((passed ? "PASS " : "FAIL ") + details);
             File.WriteAllText(result, (passed ? "PASS" : "FAIL") + Environment.NewLine + details);
             Application.Quit();
         }

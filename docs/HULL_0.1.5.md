@@ -1,5 +1,7 @@
 # Fixed round ship footprints — 0.1.5
 
+**Superseded on 2026-10-03:** author testing exposed native input/feedback failures despite the hull tests below passing. This historical report does not certify complete movement. See [native movement integration](NATIVE_MOVEMENT_INTEGRATION.md) for the defect, replacement and actual input-cycle evidence.
+
 2026-10-02. **Installed, final native test PASS, ready for author visual QA.** The author requested a round cluster of square tiles that stays the same when a ship turns. All three existing ship types now use 69 navigation cells in a 9x9 bounding box, conservatively covering their 3x6 artwork in every facing. No art change or shared land-pathing patch.
 
 ## Behaviour

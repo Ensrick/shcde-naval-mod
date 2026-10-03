@@ -46,7 +46,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.5";
+        public const string Version = "0.1.6";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -58,6 +58,7 @@ namespace ByzantineNaval
         private static ShipInput shipInput;
         private static ShipCrewRequirement crewRequirement;
         private static ShipStepGuard stepGuard;
+        private static ShipNativeNavigation navigation;
 
         private void Awake()
         {
@@ -158,6 +159,7 @@ namespace ByzantineNaval
                 controller = new ShipController();
                 stepGuard = new ShipStepGuard(controller, nativeModule);
                 controller.Install();
+                navigation = new ShipNativeNavigation(controller, nativeModule);
                 placement = new ShipPlacement(controller);
                 try { placement.Install(mapper); }
                 catch { placement = null; controller.Dispose(); controller = null; throw; }
@@ -170,6 +172,8 @@ namespace ByzantineNaval
             }
             catch (Exception ex)
             {
+                navigation?.Dispose();
+                navigation = null;
                 stepGuard?.Dispose();
                 stepGuard = null;
                 crewRequirement?.Dispose();
@@ -186,7 +190,7 @@ namespace ByzantineNaval
             try
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
-                HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, shipInput, crewRequirement);
+                HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
