@@ -33,6 +33,8 @@ namespace ByzantineNaval
         internal MovementProgress Progress = new MovementProgress();
         internal int LastDiagnosticTick;
         internal int NativeReplans;
+        internal bool HullWaiting;
+        internal int HullWaitStart, HullRetryTick;
     }
 
     /// <summary>

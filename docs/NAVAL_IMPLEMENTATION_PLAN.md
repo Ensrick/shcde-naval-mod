@@ -4,7 +4,7 @@ Updated 2026-10-02. Research and planning only: no runtime changes, installation
 
 Follow-up implementation: [Version 0.1.3](MOVEMENT_0.1.3.md) replaces the staged 0.1.2 candidate.
 Actual headless runs have now demonstrated all three ships sailing and returning with no engineers.
-Read its validation record for the exact deployed build and coverage. The evidence table below is the earlier audit snapshot, not the current installation state. Transport, hull clearance, combat and naval AI remain open.
+Read its validation record for the exact deployed build and coverage. Version 0.1.5 adds a fixed round multi-tile navigation hull; see [its validation record](HULL_0.1.5.md). The evidence table below is the earlier audit snapshot, not the current installation state. Transport, combat and naval AI remain open.
 
 ## Author's current direction
 

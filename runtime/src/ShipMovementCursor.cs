@@ -45,7 +45,7 @@ namespace ByzantineNaval
                     GameUnit* unit = NativeUnit.Alive(entry.UnitId);
                     if (!TryGetShip(unit, out _) || NativeUnit.Owner(unit) != owner) return false;
                 }
-                sea = WaterMap.IsWater(x, y);
+                sea = ShipFootprint.Fits(x, y, WaterMap.IsWater);
                 return true;
             }
         }

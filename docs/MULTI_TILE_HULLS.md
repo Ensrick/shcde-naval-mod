@@ -1,12 +1,12 @@
 # Moving ships with multi-tile hulls
 
-2026-10-02. **Design researched; not implemented or installed.** The author wants ships to occupy more than one tile while retaining movement. The working 0.1.4 runtime remains unchanged. A game session is active; do not interrupt it for testing.
+2026-10-02. **Implemented in 0.1.5; native validation in progress.** The author requested more than six occupied tiles, then chose a fixed rounded group of square tiles so turning does not change clearance. This supersedes the initial proposal for a heading-dependent oval. Preserve the current ship artwork. See `HULL_0.1.5.md` for the final validation record when available.
 
 ## Starting dimensions
 
-All three current placeholder models were designed as a **3 by 6 tile class**, including the Dromon's oars. This is already recorded in `art/sprite_config.json` (`footprint_tiles`) and `art/models/ships.py`. That metadata currently affects art and previews, **not runtime collision**. Runtime `WaterMap.TryFindPath` only checks the ship's centre tile and diagonal neighbours.
+All three current placeholder models were designed as a **3 by 6 tile class**, including the Dromon's oars. This is recorded in `art/sprite_config.json` (`footprint_tiles`) and `art/models/ships.py`. Runtime now uses a conservative disk of radius **4 tiles**, rasterized into **69 cells within a 9 by 9 box**. The same cells apply to all facings and all three kinds. The art envelope's half-diagonal is about 3.35 tiles, inside that disk.
 
-Proposed initial scope: match the current artwork, then tune dimensions against a visible tile overlay. A question about also enlarging the artwork is pending. Keep beam, length, hull pivot and any extra oar clearance explicit per ship kind. Do not infer ground footprint from the full sprite rectangle: sails, masts and shadows inflate it. The 3 by 6 dimensions are a continuous world-space envelope; rasterization can cover more than 18 tiles when rotated or centred between grid boundaries.
+The footprint includes every tile whose interior intersects the radius-four disk. Trimmed corners make it rounder than a full square; the conservative raster can reject a gap a continuous circle might just fit through. This first version intentionally needs about nine clear tiles across a straight channel, even when a thin hull points lengthwise. Artwork size, native selection bounds and collision size remain separate. Do not infer hull size from sails/masts/shadows in the full sprite rectangle.
 
 ## Keep one native unit, add a mod-owned collision grid
 
@@ -18,9 +18,9 @@ Native evidence is specific to CrusaderDE.dll SHA-256 `FBCB93195FC7EFCA9BDAC5204
 
 ## Navigation and turning
 
-1. Precompute conservative covered-cell masks for each hull and all eight **map-relative** headings. Use the existing sea/structure predicate for every covered tile. Rendering facing is camera-relative (`NativeUnit.Facing`); do not use it directly as map heading. Verify the conversion after all four camera rotations.
-2. Plan over `(x, y, heading)`, so a ship can fit lengthwise down a channel without being allowed to turn sideways there. Existing A* only indexes by tile and cannot make that distinction.
-3. Validate the complete swept area between poses, including the bow/stern during a turn. Merely checking the old and new rectangles misses corner collisions. A conservative circular turning envelope is acceptable for the first prototype but can reject otherwise feasible turns; document that tradeoff. A fixed large square for every pose would unnecessarily reject narrow straight channels.
+1. `ShipFootprint` supplies a constant 69-cell mask; use the existing sea/structure predicate for every covered tile. Camera rotation and drawing facing cannot change that mask.
+2. Keep two-dimensional A*: every anchor has the same clearance requirement. An optional cached clearance predicate lets offline tests retain the old point planner as a control.
+3. Validate the complete swept area between positions. Reserve the union of the start/end masks, plus both orthogonal anchor masks for diagonal moves. This conservatively covers fractional native interpolation. Native map-relative movement direction is at `GameUnit +0x2B0`; it is distinct from camera-relative drawing facing.
 4. Continue to supply native packed movement directions. Preserve native interpolation and mid-step retargeting; keep an in-flight sweep reserved until the tile transition finishes. Do not reset world coordinates to the tile centre to resolve a collision.
 5. Use the same footprint checks for placement and destination cursor feedback. A sea centre with part of the hull on shore must be rejected. Cursor terrain clearance is distinct from proving an entire route exists.
 
@@ -30,7 +30,9 @@ A heading-aware path does not itself add smooth turning graphics, inertia or rea
 
 Maintain a private grid keyed by ship global ID. Include stationary hulls and current in-flight swept reservations for every ship, irrespective of faction. Planning may use a snapshot, but execution must recheck before reserving the next step.
 
-The inspected Script Extender implementation raises `UnitR3EventHooks.OnUnitMovement` before the native movement handler and honours `SkipOriginalFunction`. This is the candidate gate for validating/reserving movement; it is not yet a tested multi-tile collision hook. It must remain scoped to registered ships and preserve unrelated mods' skip decisions. Verify the installed handler's step timing before relying on substep boundaries.
+**Correction to the earlier research:** SE calls its event `OnUnitMovement`, but its signature resolves to **RVA 0x180230**, the registration routine called *after* world coordinates advance. Skipping it could leave spatial links inconsistent. The implementation instead hooks the actual step executor **RVA 0x1855A0**, with native SHA and entry-byte guards and exact tagged-carrier/manager checks. Stock units call the original unchanged.
+
+The executor advances `extraSteps + signed WORD(+0x3CE) + 1` world substeps. Its substep increments before reading the next direction at 8, then resets to 0; at substep 7 it has completed eight world advances and is at the destination centre. The guard previews all directions that the call could consume (maximum audited budget 64), checking their sweeps before calling the original. A blocked ship returns success without advancing, so its carrier FSM does not replace the route with a land route. It can replan at a tile centre, with a 4,000-node budget every 32 ticks, and the existing 512-tick stall limit cancels an unresolved order.
 
 - Reserve an immediate sweep atomically before native movement advances; never let two crossing ships reserve the same space.
 - Release the previous reservation only after the transition completes. Pausing midway must retain it.
@@ -43,10 +45,10 @@ The inspected Script Extender implementation raises `UnitR3EventHooks.OnUnitMove
 
 | Code | Required change |
 |---|---|
-| `ShipCatalog.cs` | Explicit per-kind hull dimensions and pivot, separate from passenger capacity and sprite size |
-| `WaterMap.cs` / new hull planner | Heading-aware clearance, swept turns and bounded search; preserve point planner for comparison |
+| `ShipFootprint.cs` | Fixed mask, swept union and per-query cached terrain/occupancy clearance |
+| `WaterMap.cs` | Optional whole-hull clearance predicate; bounded A*, point planner retained for comparison |
 | `ShipController.Sail`, native move hook | Plan and validate the hull route; retain current interpolation when retargeting |
-| New pre-movement gate | Reserve/check the next sweep before the engine advances |
+| `ShipStepGuard.cs`, `ShipCollision.cs` | Check current/in-flight hulls and next sweeps before native execution |
 | `ShipPlacement.cs` | Whole-hull sea clearance and overlap rejection before spawning |
 | `ShipMovementCursor.cs` | Whole-hull destination feedback using the same policy |
 | `ShipRegistry.cs` / map lifecycle | Stable identity; rebuild transient occupancy/reservations, do not alter native tile lists |
@@ -61,7 +63,7 @@ First use offline geometry/planner tests, then the isolated headless game, then 
 
 - A complete hull moves across open sea in all eight headings; its native position actually advances.
 - A one-tile passage that the old point planner accepts is rejected.
-- A straight channel wide enough for the beam is usable, while an undersized turning basin is rejected.
+- A nine-tile straight channel is usable; a seven-tile channel is rejected even though the point planner accepts it.
 - Diagonal movement and a 90-degree turn near an island never sweep over land, rivers, walls or structures.
 - Two ships crossing or meeting head-on cannot overlap; waiting/replanning is bounded and recorded.
 - Group orders arrive at separate positions; Stop and mid-step retarget preserve reservations and interpolation.

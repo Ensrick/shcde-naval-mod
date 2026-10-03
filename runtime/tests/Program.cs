@@ -76,6 +76,7 @@ static unsafe class Program
             }
         }
         Console.WriteLine("PASS: 150 randomized maps against an independent Dijkstra solver; repeatability");
+        TestHulls();
 
         GameUnit unit = new GameUnit { r_CurrentTilePositionX=20, r_CurrentTilePositionY=20,
             r_CurrentPositionTileId=420, r_NextTilePositionX2=500, r_NextTilePositionY2=500 };
@@ -102,6 +103,60 @@ static unsafe class Program
         Check(!progress.Observe(10,1,1,9,8,0,1),"tick reset not handled");
         Console.WriteLine("PASS: idle start, mid-step retarget, stop, empty route, slow movement and stall detection");
         Console.WriteLine($"PASS: {checks} assertions. OFFLINE ONLY: native execution and UI remain unverified.");
+    }
+    static void TestHulls()
+    {
+        Check(ShipFootprint.Cells.Length == 69, "unexpected round footprint size");
+        var mask = new HashSet<(int,int)>(ShipFootprint.Cells);
+        foreach (var c in ShipFootprint.Cells)
+            Check(mask.Contains((-c.x,c.y)) && mask.Contains((c.y,c.x)), "footprint changes under reflection/rotation");
+        Check(!mask.Contains((4,4)) && mask.Contains((4,0)), "footprint should trim square corners");
+        Check(WaterMap.Key(-1,0) != WaterMap.Key(-1,1), "negative coordinate hash aliases");
+        Map.Reset(60,60,TilePropertyFlag.Sea);
+        var blocked = new HashSet<long>();
+        var free = new ShipClearance(blocked);
+        Check(free.Fits(4,4) && !free.Fits(3,4), "full hull must respect map boundary");
+        ShipFootprint.Add(blocked,30,30);
+        free = new ShipClearance(blocked);
+        Check(!free.Fits(38,30) && free.Fits(39,30), "adjacent hulls overlap or leave unintended extra tile gap");
+        Check(WaterMap.TryFindPath(10,30,50,30,60000,out var route,out _,free.Fits), "no detour around anchored ship");
+        ValidateHullRoute(route,10,30,50,30,blocked);
+        for(int y=0;y<60;y++) if(y<26 || y>32) Set(30,y,TilePropertyFlag.IsLand);
+        Check(Path(10,29,50,29,out _), "point control should fit seven-tile channel");
+        free = new ShipClearance(new HashSet<long>());
+        Check(!WaterMap.TryFindPath(10,29,50,29,60000,out _,out _,free.Fits), "large hull squeezed through seven-tile channel");
+        Set(30,25,TilePropertyFlag.Sea); Set(30,33,TilePropertyFlag.Sea);
+        free = new ShipClearance(new HashSet<long>());
+        Check(WaterMap.TryFindPath(10,29,50,29,60000,out route,out _,free.Fits), "nine-tile channel should admit round hull");
+        ValidateHullRoute(route,10,29,50,29,new HashSet<long>());
+        Map.Structures[Map.GetTileId(30,25)]=42;
+        free = new ShipClearance(new HashSet<long>());
+        Check(!WaterMap.TryFindPath(10,29,50,29,60000,out _,out _,free.Fits), "hull edge passed through structure");
+        // Independent continuous disk/cell-intersection check at fractional positions.
+        for(int d=0;d<8;d++)
+        {
+            var swept = new HashSet<long>();
+            ShipFootprint.AddSweep(swept,20,20,20+WaterMap.Dx[d],20+WaterMap.Dy[d]);
+            for(int f=0;f<=32;f++) for(int y=14;y<=26;y++) for(int x=14;x<=26;x++)
+            {
+                double cx=20+WaterMap.Dx[d]*f/32.0,cy=20+WaterMap.Dy[d]*f/32.0;
+                double dx=Math.Max(0,Math.Abs(x-cx)-0.5),dy=Math.Max(0,Math.Abs(y-cy)-0.5);
+                if(dx*dx+dy*dy<16) Check(swept.Contains(WaterMap.Key(x,y)), "sweep missed fractional hull area");
+            }
+        }
+        Console.WriteLine("PASS: 69-cell round hull, all facings, occupied berths, ship detour, narrow channel, map/structure clearance, fractional swept coverage");
+    }
+    static void ValidateHullRoute(List<PackedPathDirection> route,int x,int y,int gx,int gy,HashSet<long> blocked)
+    {
+        foreach(var direction in route)
+        {
+            int d=(int)direction,nx=x+WaterMap.Dx[d],ny=y+WaterMap.Dy[d];
+            var sweep=new HashSet<long>(); ShipFootprint.AddSweep(sweep,x,y,nx,ny);
+            foreach(long key in sweep)
+                Check(WaterMap.IsWater(unchecked((int)key),(int)(key>>32)) && !blocked.Contains(key), "planned swept hull hits obstacle");
+            x=nx;y=ny;
+        }
+        Check(x==gx&&y==gy,"wrong hull destination");
     }
     static int Validate(List<PackedPathDirection> route,int x,int y,int gx,int gy)
     {

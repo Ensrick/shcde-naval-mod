@@ -108,19 +108,21 @@ namespace ByzantineNaval
         internal static bool NearestFreeLand(int x, int y, int radius, HashSet<long> exclude, out int outX, out int outY) =>
             Nearest(x, y, radius, (tx, ty) => IsFreeLand(tx, ty) && (exclude == null || !exclude.Contains(Key(tx, ty))), out outX, out outY);
 
-        internal static long Key(int x, int y) => ((long)y << 20) | (uint)x;
+        internal static long Key(int x, int y) => ((long)y << 32) | (uint)x;
 
         /// <summary>
         /// A* over water tiles from (sx, sy) to (gx, gy) with 8-way moves; a diagonal step needs both
         /// orthogonal neighbours to be water so the ship never cuts a land corner. Deterministic:
         /// ties break on the lower tile ID. Returns the direction list the executor consumes.
         /// </summary>
-        internal static bool TryFindPath(int sx, int sy, int gx, int gy, int maxNodes, out List<PackedPathDirection> path, out int expanded)
+        internal static bool TryFindPath(int sx, int sy, int gx, int gy, int maxNodes, out List<PackedPathDirection> path, out int expanded,
+            Func<int, int, bool> clearance = null)
         {
             path = null;
             expanded = 0;
             if (!TryTileId(sx, sy, out int start) || !TryTileId(gx, gy, out int goal)) return false;
             if (!IsWater(sx, sy) || !IsWater(gx, gy)) return false;
+            if (clearance != null && (!clearance(sx, sy) || !clearance(gx, gy))) return false;
             if (start == goal) { path = new List<PackedPathDirection>(); return true; }
             EnsureBuffers();
             GameTileManagerAPI tiles = GameTileManagerAPI.Instance;
@@ -148,10 +150,12 @@ namespace ByzantineNaval
                     int n = tiles.GetTileId(nx, ny);
                     if (!tiles.IsValidTileId(n) || n < 0 || n >= Capacity || closed[n] != 0) continue;
                     if (!IsWaterFlags((TilePropertyFlag)logic[n]) || tiles.GetStructureLayer()[n] != 0) continue;
+                    if (clearance != null && !clearance(nx, ny)) continue;
                     if ((d & 1) != 0)
                     {
                         // Diagonal: both orthogonal neighbours must be water.
                         if (!WaterAt(tiles, logic, cx + Dx[d], cy) || !WaterAt(tiles, logic, cx, cy + Dy[d])) continue;
+                        if (clearance != null && (!clearance(cx + Dx[d], cy) || !clearance(cx, cy + Dy[d]))) continue;
                     }
                     int tentative = g + ((d & 1) != 0 ? 14 : 10);
                     if (cameFrom[n] == 0 && gScore[n] == 0 && n != start) { touched.Add(n); gScore[n] = int.MaxValue; }

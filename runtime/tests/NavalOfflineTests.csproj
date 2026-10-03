@@ -11,6 +11,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="EngineDoubles.cs" />
     <Compile Include="../src/WaterMap.cs" Link="Production/WaterMap.cs" />
+    <Compile Include="../src/ShipFootprint.cs" Link="Production/ShipFootprint.cs" />
     <Compile Include="../src/MovementProgress.cs" Link="Production/MovementProgress.cs" />
     <Compile Include="../src/ShipMovementState.cs" Link="Production/ShipMovementState.cs" />
     <Compile Include="../../../shcde-script-extender/src/SHCDESE.BepInEx/Interop/Enums/TileProperty.cs" Link="SE/TileProperty.cs" />

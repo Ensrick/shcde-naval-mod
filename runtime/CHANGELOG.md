@@ -3,6 +3,14 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.1.5 - 2026-10-02 (fixed round multi-tile hull)
+
+- Use a radius-four disk rasterized to 69 cells in a 9x9 box, unchanged by heading. Keep current art.
+- Validate the full hull for placement, route search and shoreline cursor feedback; plan groups into separate berths.
+- Check native movement at RVA 0x1855A0 before it advances, including the swept area of diagonal moves and other ships' in-flight reservations. Preserve native tile linked lists and ordinary units.
+- Wait/replan under congestion, bounded by the existing stall limit. Reject incompatible old arrangements safely; no automatic teleport/deletion.
+- Add offline continuous sweep coverage, narrow-channel and ship detour tests; expand the real headless fixture. See `docs/HULL_0.1.5.md` for verified deployment and remaining limits.
+
 ## 0.1.4 - 2026-10-02 (sea movement cursor)
 
 - For a selection containing only owned tagged ships, the primary map cursor uses the native movement frames over clear sea and the blocked frames over land/river.

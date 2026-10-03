@@ -179,9 +179,9 @@ namespace ByzantineNaval
                 NavalLog.Info($"{kind.DisplayName}: tile {x},{y} is outside the map; not placed ({source})");
                 return;
             }
-            if (!WaterMap.IsWater(x, y))
+            if (!controller.CanPlaceShip(x, y))
             {
-                NavalLog.Info($"{kind.DisplayName}: tile {x},{y} is not clear sea (flags {GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y))}); not placed ({source})");
+                NavalLog.Info($"{kind.DisplayName}: full hull at {x},{y} overlaps shore, a structure, or another ship; not placed ({source})");
                 return;
             }
             if (player < 1 || player > 8) player = Math.Max(1, GamePlayerManagerAPI.Instance.GetLocalPlayerId());

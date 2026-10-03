@@ -17,9 +17,11 @@ namespace ByzantineNaval
         private readonly ShipInput input;
         private readonly ShipCrewRequirement crewRequirement;
         private int controlId;
+        private int collisionMover, collisionAnchor;
+        private string collisionHeldPosition;
         private readonly string result;
         private int stage, tribe;
-        private int targetX = 430, targetY = 412, pass;
+        private int targetX = 435, targetY = 412, pass;
         private string stoppedPositions;
         private readonly int[] ids = new int[3];
         private float next, deadline;
@@ -82,16 +84,27 @@ namespace ByzantineNaval
                         Note("painted sea flags=" + GameTileManagerAPI.Instance.GetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(405, 405)));
                         // A deterministic sea fixture also exercises the native blocked-land grid:
                         // only terrain flags are changed here; native edges remain blocked to stock troops.
-                        for (int y = 395; y <= 440; y++) for (int x = 395; x <= 440; x++)
+                        for (int y = 385; y <= 460; y++) for (int x = 385; x <= 460; x++)
                             GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y), TilePropertyFlag.Sea);
+                        for (int y = 385; y <= 460; y++) if (y < 418 || y > 424)
+                            GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(450, y), TilePropertyFlag.IsLand);
+                        Require(WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _), "Point control failed at narrow channel");
+                        var channelClearance = new ShipClearance(new System.Collections.Generic.HashSet<long>());
+                        Require(!WaterMap.TryFindPath(435, 421, 455, 421, 60000, out _, out _, channelClearance.Fits), "Hull fits forbidden seven-tile channel");
+                        for (int y = 407; y <= 416; y++) for (int x = 418; x <= 423; x++)
+                            GameTileManagerAPI.Instance.SetTilePropertyFlag(GameTileManagerAPI.Instance.GetTileId(x, y), TilePropertyFlag.IsLand);
+                        Require(WaterMap.IsWater(387, 400) && !controller.CanPlaceShip(387, 400), "Shoreline placement accepted water centre with land under hull");
+                        Note("HULL planner: seven-tile channel rejected (point control succeeds); shoreline placement rejected; island prepared");
                         tribe = (int)GameTribeManagerAPI.Instance.Create(1);
                         Require(tribe > 0, "No native tribe");
                         for (int i = 0; i < ids.Length; i++)
                         {
-                            int x = 405, y = 405 + i * 7;
+                            int x = 405, y = 400 + i * 12;
+                            Require(controller.CanPlaceShip(x, y), "Clear placement blocked");
                             Require(WaterMap.IsWater(x, y) && WaterMap.IsWater(430, y), "Sea painter did not create clear sea");
                             ids[i] = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, x * 8, y * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
                             Require(controller.TagShip(ids[i], ShipCatalog.Kinds[i], "native test") != null, "Tag failed");
+                            Require(!controller.CanPlaceShip(x, y), "Repeated placement overlaps a newly created ship");
                             Require(GameTribeManagerAPI.Instance.AssignUnit(tribe, ids[i]), "Tribe assignment failed");
                         }
                         GamePlayerManagerAPI.Instance.SetSelectedChimps(ids.ToList());
@@ -112,56 +125,69 @@ namespace ByzantineNaval
                         CheckMovementCursor(true);
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         ClickMove(targetX, targetY);
-                        stage = 3; deadline = now + 40; Note("Issued real managed mouse-order call to 430,412; current tribe=" + tribe);
+                        stage = 3; deadline = now + 120; Note("Issued real managed group mouse-order to 435,412; current tribe=" + tribe);
                     }
                     if (stage == 3)
                     {
                         bool reached = true;
+                        CheckHullSeparation();
                         for (int i = 0; i < ids.Length; i++)
                         {
                             GameUnit* u = NativeUnit.Alive(ids[i]); Require(u != null, "Ship died");
                             Require(u->r_AssignedEngineer1 == 0 && u->r_AssignedEngineer2 == 0, "Unexpected crew");
                             Require(WaterMap.IsWater(u->r_CurrentTilePositionX, u->r_CurrentTilePositionY), "Ship left sea");
                             Note($"ship={ids[i]} tick={Director.instance.getSimTickCount()} tile={u->r_CurrentTilePositionX},{u->r_CurrentTilePositionY} world={u->r_CurrentWorldPositionX},{u->r_CurrentWorldPositionY} path={u->r_PathPlanStateBitFlags} sub={u->r_MovementSubstep} index={u->r_CurrentPathPlanIndex}/{u->r_PathPlanLength} ai={u->r_AIState} frozen={NativeUnit.ReadU16(u, NativeUnit.FrozenOffset)} unavailable={NativeUnit.ReadU16(u, NativeUnit.UnavailableOffset)}");
-                            reached &= u->r_CurrentTilePositionX == targetX && u->r_CurrentTilePositionY == targetY && u->r_PathPlanStateBitFlags == 0;
+                            reached &= u->r_CurrentTilePositionX == u->r_TargetTilePositionX && u->r_CurrentTilePositionY == u->r_TargetTilePositionY && u->r_PathPlanStateBitFlags == 0;
                         }
                         if (reached)
                         {
-                            int occupant = GameTileManagerAPI.Instance.GetTileUnitId(GameTileManagerAPI.Instance.GetTileId(targetX, targetY));
-                            var occupants = new System.Collections.Generic.HashSet<int>();
-                            while (occupant != 0 && occupants.Add(occupant) && occupants.Count < 20)
+                            Require(NativeUnit.Alive(ids[0])->r_CurrentTilePositionX == targetX &&
+                                NativeUnit.Alive(ids[0])->r_CurrentTilePositionY == targetY, "Lead ship did not reach requested group destination");
+                            foreach (int shipId in ids)
                             {
-                                GameUnit* other = NativeUnit.Alive(occupant); Require(other != null, "Broken native tile occupant chain");
-                                occupant = NativeUnit.ReadU16(other, 0x29E);
+                                GameUnit* parked = NativeUnit.Alive(shipId);
+                                Require(NativeUnit.Chebyshev(parked->r_CurrentTilePositionX, parked->r_CurrentTilePositionY, targetX, targetY) <= 18,
+                                    "Group ship did not reach a berth near the requested destination");
+                                int occupant = GameTileManagerAPI.Instance.GetTileUnitId((int)parked->r_CurrentPositionTileId);
+                                var occupants = new System.Collections.Generic.HashSet<int>();
+                                while (occupant != 0 && occupants.Add(occupant) && occupants.Count < 20)
+                                {
+                                    GameUnit* other = NativeUnit.Alive(occupant); Require(other != null, "Broken native tile occupant chain");
+                                    occupant = NativeUnit.ReadU16(other, 0x29E);
+                                }
+                                Require(occupant == 0 && occupants.Contains(shipId), "Native tile occupant chain lost a ship");
                             }
-                            Require(occupant == 0 && ids.All(occupants.Contains), "Native tile occupant chain lost a ship");
-                            Note("ARRIVED leg=" + pass + " all three ships at " + targetX + "," + targetY);
+                            Require(controller.HullChecks > 0, "Native pre-step hull hook was never called");
+                            Note("ARRIVED leg=" + pass + " three separate berths near " + targetX + "," + targetY + "; hullChecks=" + controller.HullChecks + " waits=" + controller.HullWaits);
                             if (pass++ == 0)
                             {
                                 targetX = 401; targetY = 401;
                                 Require(GameTribeManagerAPI.Instance.IssueMoveHereCommand(tribe, targetX, targetY), "Native tribe move rejected");
-                                deadline = now + 40;
+                                deadline = now + 120;
                             }
                             else
                             {
-                                ClickMove(432, 430);
-                                stage = 4; next = now + 2; deadline = now + 25;
+                                ClickMove(435, 438);
+                                stage = 4; next = now + 2; deadline = now + 60;
                             }
                         }
                     }
                     else if (stage == 4)
                     {
+                        CheckHullSeparation();
                         Require(ids.All(id => NativeUnit.IsMoving(NativeUnit.Alive(id))), "Ships did not start the stop-test voyage");
                         ClickMove(430, 405); // Retarget during native interpolation.
                         stage = 5; next = now + 2; Note("Retargeted all three ships while moving");
                     }
                     else if (stage == 5)
                     {
+                        CheckHullSeparation();
                         Require(GameTribeManagerAPI.Instance.Stop(NativeUnit.Alive(ids[0])->r_TribeId), "Native Stop failed");
                         stage = 6; next = now + 2;
                     }
                     else if (stage == 6)
                     {
+                        CheckHullSeparation();
                         Require(ids.All(id => !NativeUnit.IsMoving(NativeUnit.Alive(id))), "Ships did not stop");
                         foreach (int id in ids)
                         {
@@ -205,13 +231,77 @@ namespace ByzantineNaval
                     {
                         Require(GamePlayerManagerAPI.Instance.GetSelectedChimps().Length == 2, "Mixed cursor control selection failed");
                         CheckMovementCursor(false);
-                        Finish(true, "Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Ship cursor uses native move art on sea, blocked art on land/river; stock/mixed selection, UI, placement, attack and non-cursor sprites preserved. Stock Catapult still needs 2 engineers and did not move.");
+                        Require(controller.CanPlaceShip(416, 440) && controller.CanPlaceShip(436, 440), "No room for native collision challenge");
+                        collisionMover = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 416 * 8, 440 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        collisionAnchor = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 436 * 8, 440 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        Require(controller.TagShip(collisionMover, ShipCatalog.Kinds[0], "collision challenge") != null &&
+                            controller.TagShip(collisionAnchor, ShipCatalog.Kinds[1], "collision challenge") != null, "Collision challenge tag failed");
+                        stage = 12; next = now + 2; deadline = now + 70;
+                    }
+                    else if (stage == 12)
+                    {
+                        // Deliberately bypass A* occupancy to test the execution guard itself.
+                        // This unsafe plan must NOT carry the ship into an occupied hull.
+                        var unsafePath = Enumerable.Repeat((PackedPathDirection)2, 20).ToList();
+                        Require(ShipController.WritePlan(NativeUnit.Alive(collisionMover), collisionMover, unsafePath, 436, 440), "Could not seed collision challenge");
+                        stage = 13; Note("HULL challenge: deliberately seeded a point path straight into an anchored ship");
+                    }
+                    else if (stage == 13)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(controller.Registry.TryGet(NativeUnit.Global(mover), out ShipRecord record), "Collision ship lost identity");
+                        CheckCollisionPair();
+                        if (!record.HullWaiting) return;
+                        Require(mover->r_CurrentTilePositionX > 416 && mover->r_CurrentTilePositionX < 436, "Guard stopped without demonstrating approach");
+                        collisionHeldPosition = $"{mover->r_CurrentWorldPositionX},{mover->r_CurrentWorldPositionY}";
+                        stage = 14; next = now + 2;
+                    }
+                    else if (stage == 14)
+                    {
+                        CheckCollisionPair();
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(collisionHeldPosition == $"{mover->r_CurrentWorldPositionX},{mover->r_CurrentWorldPositionY}", "Blocked ship crept into occupied hull");
+                        Require(controller.HullWaits > 0, "No native collision block recorded");
+                        Require(GameUnitManagerAPI.Instance.DeleteUnitSafe(collisionAnchor), "Could not remove test obstacle through native delete");
+                        stage = 15; Note("HULL collision blocked safely at " + collisionHeldPosition + "; obstacle deleted natively, testing reservation release");
+                    }
+                    else if (stage == 15)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Require(mover != null, "Collision mover disappeared");
+                        if (NativeUnit.IsMoving(mover)) return;
+                        Require(mover->r_CurrentTilePositionX == 436 && mover->r_CurrentTilePositionY == 440, "Collision mover did not resume after obstacle deletion");
+                        Finish(true, "Dromon/Dhow/Cog: 69-cell hull; shoreline/repeated placement rejection; seven-tile channel rejection with point-path control; island detour; separate group berths; full swept-hull terrain and ship separation. Forced unsafe point path was blocked before hitting an anchored ship, held without creeping, then resumed to destination after native obstacle deletion. Native mouse/tribe orders, mid-route retarget, Stop, land/river rejection and zero engineers passed. Native cursor sea/shore/river and stock/mixed/UI/placement/attack/non-cursor controls passed. Stock Catapult still needs 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
                     }
                 }
             }
             catch (Exception ex) { Finish(false, ex.ToString()); }
         }
         private string Positions() => string.Join(";", ids.Select(id => { GameUnit* u = NativeUnit.Alive(id); Require(u != null, "Ship vanished"); return $"{id}:{u->r_CurrentWorldPositionX},{u->r_CurrentWorldPositionY}"; }));
+        private void CheckHullSeparation()
+        {
+            var all = new System.Collections.Generic.HashSet<long>();
+            foreach (int id in ids)
+            {
+                GameUnit* u = NativeUnit.Alive(id); Require(u != null, "Ship vanished during hull check");
+                var hull = new System.Collections.Generic.HashSet<long>();
+                ShipController.AddCurrentHull(hull, u);
+                foreach (long cell in hull)
+                {
+                    Require(WaterMap.IsWater(unchecked((int)cell), (int)(cell >> 32)), "Swept hull touches non-sea");
+                    Require(all.Add(cell), "Ship hull reservations overlap");
+                }
+            }
+        }
+        private void CheckCollisionPair()
+        {
+            var occupied = new System.Collections.Generic.HashSet<long>();
+            ShipController.AddCurrentHull(occupied, NativeUnit.Alive(collisionAnchor));
+            var moving = new System.Collections.Generic.HashSet<long>();
+            ShipController.AddCurrentHull(moving, NativeUnit.Alive(collisionMover));
+            Require(!occupied.Overlaps(moving), "Native collision challenge overlapped hulls");
+            foreach (long key in moving) Require(WaterMap.IsWater(unchecked((int)key), (int)(key >> 32)), "Collision challenge left sea");
+        }
         private void ClickMove(int x, int y)
         {
             int before = input.AcceptedMouseOrders;
@@ -252,6 +342,7 @@ namespace ByzantineNaval
                     MainControls.instance.CurrentAction = 0;
                 });
                 WithMouseAt(380, 410, () => check(renderer, 107, 1, ships ? 172 : 107, ships ? 65 : 1));
+                WithMouseAt(387, 400, () => check(renderer, 107, 1, ships ? 172 : 107, ships ? 65 : 1));
                 int river = GameTileManagerAPI.Instance.GetTileId(430, 401);
                 TilePropertyFlag oldFlags = GameTileManagerAPI.Instance.GetTilePropertyFlag(river);
                 try

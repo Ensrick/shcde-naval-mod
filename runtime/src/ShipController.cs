@@ -393,7 +393,21 @@ namespace ByzantineNaval
                 StopShip(ship, unit, unitId, "carrier is outside clear sea; not rerouted through land");
                 return false;
             }
-            if (!WaterMap.TryFindPath(sx, sy, destX, destY, NavalConfig.MaxPathNodes, out List<PackedPathDirection> path, out int expanded))
+            ShipClearance clearance = NavigationClearance(ship.GlobalId);
+            if (!clearance.Fits(sx, sy))
+            {
+                StopShip(ship, unit, unitId, "existing hull overlaps shore, a structure, or another ship; no automatic relocation");
+                return false;
+            }
+            // Reject a shoreline click even when its centre tile is water. Only an occupied
+            // clear-sea destination may fan out into separate nearby berths for a group.
+            if (!ShipFootprint.Fits(destX, destY, WaterMap.IsWater) ||
+                !WaterMap.Nearest(destX, destY, 18, clearance.Fits, out destX, out destY))
+            {
+                StopShip(ship, unit, unitId, "destination cannot fit the full ship footprint");
+                return false;
+            }
+            if (!WaterMap.TryFindPath(sx, sy, destX, destY, NavalConfig.MaxPathNodes, out List<PackedPathDirection> path, out int expanded, clearance.Fits))
             {
                 NavalLog.Info($"order #{serial}: {ship.Kind.Key}#{ship.GlobalId} no water path from {sx},{sy} to {destX},{destY} (expanded {expanded} tiles); {source}");
                 StopShip(ship, unit, unitId, "no valid sea path");
@@ -407,6 +421,7 @@ namespace ByzantineNaval
                 return false;
             }
             ship.HasOrder = true;
+            ship.HullWaiting = false;
             ship.TargetX = destX; ship.TargetY = destY;
             ship.UnloadOnArrival = unload;
             ship.UnloadX = unloadX; ship.UnloadY = unloadY;
@@ -421,7 +436,7 @@ namespace ByzantineNaval
         }
 
         /// <summary>Mirror c_game_unit_issueorder_movehere's success path (0x196280) for a plan we built ourselves.</summary>
-        private static bool WritePlan(GameUnit* unit, int unitId, List<PackedPathDirection> path, int destX, int destY)
+        internal static bool WritePlan(GameUnit* unit, int unitId, List<PackedPathDirection> path, int destX, int destY)
         {
             if (!WaterMap.TryTileId(destX, destY, out int destId)) return false;
             if (!GamePathingManagerAPI.Instance.ReplaceUnitPathPlan(unitId, path.ToArray(), 0)) return false;
@@ -471,6 +486,7 @@ namespace ByzantineNaval
         private void TickShip(ShipRecord ship, GameUnit* unit, int unitId, int tick)
         {
             int sx = NativeUnit.TileX(unit), sy = NativeUnit.TileY(unit);
+            RetryHullWait(ship, unit, unitId, tick);
             if ((tick & 63) == 0) ApplyShipFields(unit); // cheap insurance against anything resetting the fields
             if (ship.HasOrder && !NativeUnit.IsMoving(unit))
             {
@@ -715,6 +731,8 @@ namespace ByzantineNaval
                 }
                 ApplyShipFields(unit);
                 StopShip(ship, unit, unitId, "session " + reason + ": old sailing orders are not restored");
+                if (!new ShipClearance(OccupiedHullCells(ship.GlobalId)).Fits(NativeUnit.TileX(unit), NativeUnit.TileY(unit)))
+                    NavalLog.Warn($"{ship.Kind.Key}#{ship.GlobalId}: saved hull overlaps shore or another ship under the new clearance rules; retained in place, sailing requires a clear hull");
                 ship.Pending.Clear();
                 ship.LastParkX = ship.LastParkY = -1;
                 ships++;

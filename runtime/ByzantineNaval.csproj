@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>ByzantineNaval</AssemblyName>
     <RootNamespace>ByzantineNaval</RootNamespace>
-    <Version>0.1.4</Version>
+    <Version>0.1.5</Version>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningLevel>4</WarningLevel>

@@ -46,7 +46,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.4";
+        public const string Version = "0.1.5";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -57,6 +57,7 @@ namespace ByzantineNaval
         private static EditorButtons buttons;
         private static ShipInput shipInput;
         private static ShipCrewRequirement crewRequirement;
+        private static ShipStepGuard stepGuard;
 
         private void Awake()
         {
@@ -155,6 +156,7 @@ namespace ByzantineNaval
                     return;
                 }
                 controller = new ShipController();
+                stepGuard = new ShipStepGuard(controller, nativeModule);
                 controller.Install();
                 placement = new ShipPlacement(controller);
                 try { placement.Install(mapper); }
@@ -168,6 +170,8 @@ namespace ByzantineNaval
             }
             catch (Exception ex)
             {
+                stepGuard?.Dispose();
+                stepGuard = null;
                 crewRequirement?.Dispose();
                 crewRequirement = null;
                 shipInput?.Dispose();

@@ -69,6 +69,7 @@ namespace ByzantineNaval
             if (unit->r_PathPlanStateBitFlags == 5 && unit->r_MovementSubstep < 8)
                 unit->r_PathPlanStateBitFlags = 2;
             ship.HasOrder = false;
+            ship.HullWaiting = false;
             ship.UnloadOnArrival = false;
             ShipMovementState.TrimAfterCurrentTransition(unit);
             NavalLog.Info($"stop: {ship.Kind.Key}#{ship.GlobalId} unit {id}: {reason}");
