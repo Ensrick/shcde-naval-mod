@@ -10,7 +10,7 @@ The old `docs/TEST_PLAN_M1.md` describes prototype behaviour and must be revised
 The author requested deployment and evidence after reporting immobile ships and an engineer requirement.
 Use only the isolated headless test; never launch a visible game or replace a running user session.
 
-Current source: **0.1.3**. Read [the fix and native validation guide](../docs/MOVEMENT_0.1.3.md).
+Current source: **0.1.4**. Read [the cursor fix](../docs/CURSOR_0.1.4.md) and [the movement fix and native validation guide](../docs/MOVEMENT_0.1.3.md).
 It fixes the engineer query, map-order routing and native tile-link preservation. Passenger boarding remains off by default.
 `installed.json` records the actual installed DLL hash; the runtime fixture writes a separate PASS/FAIL and position trace.
 

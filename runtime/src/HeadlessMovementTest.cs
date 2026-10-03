@@ -109,6 +109,7 @@ namespace ByzantineNaval
                         state.in_chimp = controlId;
                         Require(FatControler.instance.getChimpActionText(state, false) != "At anchor", "Stock status text was overwritten");
                         Note("Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.");
+                        CheckMovementCursor(true);
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         ClickMove(targetX, targetY);
                         stage = 3; deadline = now + 40; Note("Issued real managed mouse-order call to 430,412; current tribe=" + tribe);
@@ -190,7 +191,21 @@ namespace ByzantineNaval
                             Require(u != null && WaterMap.IsWater(u->r_CurrentTilePositionX, u->r_CurrentTilePositionY), "Ship left sea");
                             Require(u->r_AssignedEngineer1 == 0 && u->r_AssignedEngineer2 == 0 && u->r_AssignedEngineer3 == 0 && u->r_AssignedEngineer4 == 0, "Crew fabricated");
                         }
-                        Finish(true, "Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Stock Catapult still needs 2 engineers and did not move.");
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { controlId });
+                        stage = 9; next = now + 2;
+                    }
+                    else if (stage == 9)
+                    {
+                        Require(GamePlayerManagerAPI.Instance.GetSelectedChimps().Single().UnitId == controlId, "Stock cursor control selection failed");
+                        CheckMovementCursor(false);
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { controlId, ids[0] });
+                        stage = 11; next = now + 2;
+                    }
+                    else if (stage == 11)
+                    {
+                        Require(GamePlayerManagerAPI.Instance.GetSelectedChimps().Length == 2, "Mixed cursor control selection failed");
+                        CheckMovementCursor(false);
+                        Finish(true, "Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Ship cursor uses native move art on sea, blocked art on land/river; stock/mixed selection, UI, placement, attack and non-cursor sprites preserved. Stock Catapult still needs 2 engineers and did not move.");
                     }
                 }
             }
@@ -200,6 +215,62 @@ namespace ByzantineNaval
         private void ClickMove(int x, int y)
         {
             int before = input.AcceptedMouseOrders;
+            WithMouseAt(x, y, () => EngineInterface.TroopSelection(0, true, false, Array.Empty<int>(), false, false, Array.Empty<int>(), 100, 100, false, Array.Empty<int>()));
+            Require(input.AcceptedMouseOrders == before + 1, "Actual managed mouse-order hook failed to accept selection");
+        }
+        private void CheckMovementCursor(bool ships)
+        {
+            GameObject cursor = (GameObject)typeof(GameMap).GetField("mouseCursorGO", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(GameMap.instance);
+            Require(cursor != null, "No native map cursor renderer");
+            SpriteRenderer renderer = cursor.GetComponent<SpriteRenderer>();
+            int oldAction = MainControls.instance.CurrentAction;
+            Sprite oldSprite = renderer.sprite;
+            var control = new GameObject("NavalCursorTestControl");
+            SpriteRenderer unrelated = control.AddComponent<SpriteRenderer>();
+            Action<SpriteRenderer, int, int, int, int> check = (target, file, image, expectedFile, expectedImage) =>
+            {
+                Sprite expected = spriteLoader.instance.GetGMSprite((Enums.GM)expectedFile, expectedImage - 1, false);
+                Require(expected != null, "Missing native cursor art");
+                SpriteMapping.SetBodySprite(target, file, image, 0, false, 0, 0);
+                Require(ReferenceEquals(target.sprite, expected), $"Cursor mismatch ships={ships}: {file}/{image} expected {expectedFile}/{expectedImage}");
+            };
+            try
+            {
+                MainControls.instance.CurrentAction = 0;
+                WithMouseAt(430, 412, () =>
+                {
+                    for (int f = 65; f <= 80; f++) check(renderer, 172, f, ships ? 107 : 172, ships ? f - 64 : f);
+                    check(unrelated, 172, 65, 172, 65);
+                    check(renderer, 107, 33, 107, 33); // Native attack frame.
+                    MainControls.instance.overGUI = true;
+                    check(renderer, 172, 65, 172, 65);
+                    MainControls.instance.overGUI = false;
+                    MainControls.instance.CurrentAction = 7;
+                    check(renderer, 172, 65, 172, 65);
+                    MainControls.instance.CurrentAction = 9;
+                    check(renderer, 172, 65, 172, 65);
+                    MainControls.instance.CurrentAction = 0;
+                });
+                WithMouseAt(380, 410, () => check(renderer, 107, 1, ships ? 172 : 107, ships ? 65 : 1));
+                int river = GameTileManagerAPI.Instance.GetTileId(430, 401);
+                TilePropertyFlag oldFlags = GameTileManagerAPI.Instance.GetTilePropertyFlag(river);
+                try
+                {
+                    GameTileManagerAPI.Instance.SetTilePropertyFlag(river, TilePropertyFlag.Sea | TilePropertyFlag.River);
+                    WithMouseAt(430, 401, () => check(renderer, 107, 16, ships ? 172 : 107, ships ? 80 : 16));
+                }
+                finally { GameTileManagerAPI.Instance.SetTilePropertyFlag(river, oldFlags); }
+                Note("CURSOR PASS ships=" + ships + ": real SpriteMapping hook and native sprite identity; 16 sea frames, land, river, UI, placement, attack, unrelated renderer");
+            }
+            finally
+            {
+                MainControls.instance.CurrentAction = oldAction;
+                renderer.sprite = oldSprite;
+                UnityEngine.Object.Destroy(control);
+            }
+        }
+        private void WithMouseAt(int x, int y, Action action)
+        {
             int localX = -1, localY = -1;
             for (int ty = 0; ty < 800 && localX < 0; ty++) for (int tx = 0; tx < 800; tx++)
             {
@@ -214,10 +285,9 @@ namespace ByzantineNaval
             {
                 mouse.SetValue(MainControls.instance, new Vector3Int(localX, localY, 0));
                 MainControls.instance.overGUI = false;
-                EngineInterface.TroopSelection(0, true, false, Array.Empty<int>(), false, false, Array.Empty<int>(), 100, 100, false, Array.Empty<int>());
+                action();
             }
             finally { mouse.SetValue(MainControls.instance, prior); MainControls.instance.overGUI = oldGui; }
-            Require(input.AcceptedMouseOrders == before + 1, "Actual managed mouse-order hook failed to accept selection");
         }
         private void Finish(bool passed, string details)
         {

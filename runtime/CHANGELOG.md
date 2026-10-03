@@ -3,6 +3,12 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.1.4 - 2026-10-02 (sea movement cursor)
+
+- For a selection containing only owned tagged ships, the primary map cursor uses the native movement frames over clear sea and the blocked frames over land/river.
+- Reuse the existing sprite hook; do not change native land navigation, global cursor state, attack/placement cursors, mixed selections or ordinary troops.
+- Extend the headless fixture to inspect the actual cursor renderer's native sprite identity, including all 16 animation frames and preservation controls. See `docs/CURSOR_0.1.4.md` for validation/deployment status.
+
 ## 0.1.3 - 2026-10-02 (engineer gate and native movement validation)
 
 - Tagged-ship mouse-order handling, native missing-engineer query override and ship status text. Ordinary Catapults keep their native crew requirement.

@@ -3,6 +3,6 @@
   "Author": "Local preview",
   "Name": "Byzantine naval (milestone 1)",
   "Description": "Sea-only ship movement candidate with command diagnostics and native build guard. Passenger boarding remains experimental and disabled by default. Single player only.",
-  "Version": "0.1.3",
+  "Version": "0.1.4",
   "Manifest": 1
 }
