@@ -231,9 +231,11 @@ namespace ByzantineNaval
                     {
                         Require(GamePlayerManagerAPI.Instance.GetSelectedChimps().Length == 2, "Mixed cursor control selection failed");
                         CheckMovementCursor(false);
-                        Require(controller.CanPlaceShip(416, 440) && controller.CanPlaceShip(436, 440), "No room for native collision challenge");
-                        collisionMover = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 416 * 8, 440 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
-                        collisionAnchor = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 436 * 8, 440 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        // Keep the complete hull inside the diamond-shaped map, not just
+                        // inside the rectangular sea fixture's coordinate range.
+                        Require(controller.CanPlaceShip(416, 430) && controller.CanPlaceShip(436, 430), "No room for native collision challenge");
+                        collisionMover = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 416 * 8, 430 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        collisionAnchor = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 436 * 8, 430 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
                         Require(controller.TagShip(collisionMover, ShipCatalog.Kinds[0], "collision challenge") != null &&
                             controller.TagShip(collisionAnchor, ShipCatalog.Kinds[1], "collision challenge") != null, "Collision challenge tag failed");
                         stage = 12; next = now + 2; deadline = now + 70;
@@ -243,7 +245,7 @@ namespace ByzantineNaval
                         // Deliberately bypass A* occupancy to test the execution guard itself.
                         // This unsafe plan must NOT carry the ship into an occupied hull.
                         var unsafePath = Enumerable.Repeat((PackedPathDirection)2, 20).ToList();
-                        Require(ShipController.WritePlan(NativeUnit.Alive(collisionMover), collisionMover, unsafePath, 436, 440), "Could not seed collision challenge");
+                        Require(ShipController.WritePlan(NativeUnit.Alive(collisionMover), collisionMover, unsafePath, 436, 430), "Could not seed collision challenge");
                         stage = 13; Note("HULL challenge: deliberately seeded a point path straight into an anchored ship");
                     }
                     else if (stage == 13)
@@ -270,7 +272,7 @@ namespace ByzantineNaval
                         GameUnit* mover = NativeUnit.Alive(collisionMover);
                         Require(mover != null, "Collision mover disappeared");
                         if (NativeUnit.IsMoving(mover)) return;
-                        Require(mover->r_CurrentTilePositionX == 436 && mover->r_CurrentTilePositionY == 440, "Collision mover did not resume after obstacle deletion");
+                        Require(mover->r_CurrentTilePositionX == 436 && mover->r_CurrentTilePositionY == 430, "Collision mover did not resume after obstacle deletion");
                         Finish(true, "Dromon/Dhow/Cog: 69-cell hull; shoreline/repeated placement rejection; seven-tile channel rejection with point-path control; island detour; separate group berths; full swept-hull terrain and ship separation. Forced unsafe point path was blocked before hitting an anchored ship, held without creeping, then resumed to destination after native obstacle deletion. Native mouse/tribe orders, mid-route retarget, Stop, land/river rejection and zero engineers passed. Native cursor sea/shore/river and stock/mixed/UI/placement/attack/non-cursor controls passed. Stock Catapult still needs 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
                     }
                 }
