@@ -1,0 +1,31 @@
+{
+  "nativeAssertions": "PASS",
+  "runnerExit": "TIMEOUT at the 400-second process limit after the fixture wrote PASS and requested Application.Quit; owned process stopped",
+  "version": "0.1.4",
+  "sourceCommit": "46f1aa35c76ed333e3cf9e5236c5a6081e603431",
+  "testedAndInstalledDllSha256": "53E8334E521C5768D0211F34898B1829E7F058A21A9433B4DE0DA0E9C81C2627",
+  "nativeDllSha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+  "scriptExtender": "2.12.0",
+  "run": "20261002-192553",
+  "fixtureCompletedAt": "2026-10-02T19:32:33-05:00",
+  "method": "Actual batch-mode game; real SpriteMapping hook and native sprite identity with controlled mouse-map position and cursor requests; synthetic unsaved sea map",
+  "cursorCoverage": [
+    "All 16 blocked cursor frames become native movement frames on sea for the three selected ships",
+    "Land and sea-plus-river use blocked frames",
+    "UI hover, placement, explicit attack action, attack frame, unrelated sprite renderer preserved",
+    "Ordinary Catapult selection and mixed ship/Catapult selection preserve native sprites"
+  ],
+  "movementCoverage": "Dromon/Dhow/Cog: native selection, mouse-order sailing, arrival, native tribe return order, mid-route retarget, native Stop, land/river rejection, zero real engineers, zero required engineers, ship status. Stock Catapult still needs 2 engineers and did not move.",
+  "nativeSamples": [
+    "CURSOR PASS ships=True: real SpriteMapping hook and native sprite identity; 16 sea frames, land, river, UI, placement, attack, unrelated renderer",
+    "ARRIVED leg=0 all three ships at 430,412",
+    "ARRIVED leg=1 all three ships at 401,401",
+    "CURSOR PASS ships=False: real SpriteMapping hook and native sprite identity; 16 sea frames, land, river, UI, placement, attack, unrelated renderer"
+  ],
+  "otherPluginAndConfigFilesUnchangedByInstall": 1833,
+  "limitations": [
+    "Wrapper timed out at shutdown; do not report a clean process-exit test",
+    "Physical desktop input and visual review were not performed",
+    "Cursor checks destination terrain, not reachability across disconnected seas"
+  ]
+}

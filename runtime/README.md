@@ -1,8 +1,8 @@
 # ByzantineNaval (milestone 1 plugin)
 
-Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Version 0.1.1 was installed
-on 2026-09-27 against Script Extender 2.12.0; see `installed.json`. Its presence does not establish
-working movement or transport. On 2026-10-02 the author reported that the ships cannot move.
+Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Native headless checks and
+author testing confirmed sailing in 0.1.3. Version 0.1.4 corrects the blocked indicator over sea.
+Transport remains experimental and disabled; `installed.json` records the deployed version and hashes.
 
 Start with [the current implementation plan](../docs/NAVAL_IMPLEMENTATION_PLAN.md), including the
 sea-only requirement and transport audit. Earlier native evidence: `docs/NAVAL_FEASIBILITY.md`.

@@ -2,11 +2,11 @@
     "schema":  "byzantine_naval_installed/1",
     "installed":  true,
     "name":  "Byzantine naval (milestone 1)",
-    "version":  "0.1.3",
-    "installedAt":  "2026-10-02T16:58:47-05:00",
+    "version":  "0.1.4",
+    "installedAt":  "2026-10-02T19:25:53-05:00",
     "game":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition",
     "scriptExtender":  "2.12.0",
-    "sourceCommit":  "5676d51a84360c4f257fdd401508f6d878ff9293",
+    "sourceCommit":  "46f1aa35c76ed333e3cf9e5236c5a6081e603431",
     "workingTreeChanges":  [
 
                            ],
@@ -14,12 +14,12 @@
     "files":  [
                   {
                       "path":  "ByzantineNaval.dll",
-                      "sha256":  "5B66D8EC0673944757FAD11517C0B4C85A5FFA9B16A1CD04B56B0B73A8CACAF2",
-                      "bytes":  110592
+                      "sha256":  "53E8334E521C5768D0211F34898B1829E7F058A21A9433B4DE0DA0E9C81C2627",
+                      "bytes":  114176
                   },
                   {
                       "path":  "info.json",
-                      "sha256":  "A21557C1A79FC666C2760BCB391BFBA4892D44961359726CEA6B72D3DF1148E7",
+                      "sha256":  "6E794685FBFD36F23F9F06D9A021A9B1D5C1B521EF9071FADF0049F83951C766",
                       "bytes":  329
                   },
                   {
@@ -106,10 +106,10 @@
                    "existedBeforeFirstInstall":  false
                },
     "replacedEarlierInstall":  true,
-    "earlierInstallMovedTo":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.3-install-20261002-165846",
+    "earlierInstallMovedTo":  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.3-install-20261002-192551",
     "validation":  {
                        "build":  "0 warnings, 0 errors (--no-incremental)",
-                       "otherFilesCompared":  1804,
+                       "otherFilesCompared":  1833,
                        "otherFilesChanged":  [
 
                                              ]

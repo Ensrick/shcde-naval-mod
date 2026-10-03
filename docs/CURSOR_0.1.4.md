@@ -20,6 +20,8 @@ Audited native DLL SHA-256: `FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D
 
 ## Verification and deployment
 
-Build passed with zero warnings/errors. Native check and deployment are pending until recorded below; `runtime/installed.json` remains authoritative for deployment.
+Installed and checked on 2026-10-02. Build passed with zero warnings/errors; all native fixture assertions passed. `runtime/installed.json` records the deployment and backup. Exact evidence is in [CURSOR_0.1.4_VALIDATION.json](CURSOR_0.1.4_VALIDATION.json).
+
+The wrapper reached its 400-second process deadline just as the fixture wrote PASS and requested `Application.Quit`; it returned a timeout and stopped its own windowless process. All cursor and movement assertions finished successfully, but this was not a clean-exit wrapper pass. No user game session was interrupted. Physical mouse/visual review remains the author's QA.
 
 The opt-in `runtime/test-headless.ps1` fixture now calls the actual installed sprite hook with the real map cursor renderer and compares its sprite identity with native atlas frames. It checks all 16 clear-sea frames, land, river, UI, placement, attack and unrelated-renderer preservation, then repeats with ordinary Catapult and mixed native selections. It also retains the 0.1.3 actual native sailing, retarget, Stop, terrain rejection and engineer checks. This uses an unsaved synthetic sea map, not physical desktop input or visual review.
