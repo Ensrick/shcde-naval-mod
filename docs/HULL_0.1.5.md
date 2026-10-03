@@ -1,6 +1,6 @@
 # Fixed round ship footprints — 0.1.5
 
-2026-10-02. The author requested a round cluster of square tiles that stays the same when a ship turns. All three existing ship types now use 69 navigation cells in a 9x9 bounding box, conservatively covering their 3x6 artwork in every facing. No art change or shared land-pathing patch.
+2026-10-02. **Installed, final native test PASS, ready for author visual QA.** The author requested a round cluster of square tiles that stays the same when a ship turns. All three existing ship types now use 69 navigation cells in a 9x9 bounding box, conservatively covering their 3x6 artwork in every facing. No art change or shared land-pathing patch.
 
 ## Behaviour
 
@@ -16,7 +16,21 @@ Implementation and native offsets: [MULTI_TILE_HULLS.md](MULTI_TILE_HULLS.md).
 
 Offline production-code tests passed **31,722 assertions**, including a 7-tile channel rejection/9-tile channel acceptance, anchored-ship detour, structure/map-edge clearance, mask symmetry and independent continuous disk intersection samples through all eight directions. Existing point-planner randomized Dijkstra comparisons and movement-state tests still pass. Release build: zero warnings/errors against installed SE 2.12.0.
 
-First native run: `runtime/test-output/20261002-230718`, PASS with clean runner exit. It demonstrated all three ship kinds navigating around an island, two group voyages into separate berths, continuously sampled full swept-hull separation, native linked-list membership at arrival, retarget/Stop, shore/river rejection, actual cursor sprite identities and ordinary Catapult controls. DLL `555026780AB5ADA0E2441D801766D9336F99E084E521D17EBFD74FC29A67AF91`. This was an intermediate candidate; the final source adds explicit arrival assertions, old-placement diagnostics, and a forced unsafe-route collision challenge. Final native validation is pending.
+Final deployed source: `0b1cfe8770df1b9ba5f97c3c5c42c41db7f58b81`. Installed DLL SHA-256 **`FA4D0CEBCD8B326B555ED5F4908D23C4F89E1C09280184494646CC3013B372FB`**, matching the Release output and `runtime/installed.json`. Installer compared **1,936** other plugin/config files: none changed. Previous naval installs are backed up outside the plugin scan directory.
+
+Final native run: **`runtime/test-output/20261002-232722` — PASS, clean runner exit**. Owned windowless PID 10316; no user game session replaced. Unsaved disposable editor map. Native DLL SHA `FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2`.
+
+- All three ships traversed an island detour and returned on a native tribe order. Each group order ended in three separate berths. Native occupant linked lists retained each carrier.
+- Full swept hulls were checked for terrain clearance and separation at 0.25-second fixture samples, with **2,094 pre-execution guard calls** over the run.
+- Deliberately bypassed the planner with a straight eastward point path from `(416,430)` into an anchored ship at `(436,430)`. The guard held the mover at tile `(427,430)`, world `(3420,3444)`, with **20 blocked calls**. It did not creep during the two-second hold. Native deletion removed the obstruction; the mover resumed and reached `(436,430)`.
+- Mid-route retarget and native Stop preserved interpolation and ended at tile centres. Full shoreline and repeated-placement rejection, seven-tile channel rejection with a successful point-path control, sea/land/river cursor frames, ordinary/mixed/UI/attack/placement sprite controls passed. Ordinary Catapult still required two engineers and did not move; ships required zero and had no fabricated crew.
+
+First native run: `runtime/test-output/20261002-230718`, PASS with clean runner exit. It demonstrated the same sailing/clearance/control checks before adding the forced unsafe-route challenge. Intermediate DLL `555026780AB5ADA0E2441D801766D9336F99E084E521D17EBFD74FC29A67AF91`; superseded by the tested final build above.
+
+Retained unsuccessful runs:
+
+- `20261002-231541`: process exited with code 1 during startup, before creating a test map. No fixture result, crash explanation or relevant Windows crash/resource event was found. It is not counted as a pass; cause remains unclassified.
+- `20261002-231958`: sailing/arrival/Stop/cursor checks passed, then the new collision fixture rejected its own starting position at `(436,440)`. The complete radius-four hull crossed the diamond-shaped map boundary even though its centre lay in the rectangular sea fixture. The fixture was corrected to use `y=430`; the production collision code was unchanged by that correction.
 
 ## Review in the game
 

@@ -1,6 +1,6 @@
 # Moving ships with multi-tile hulls
 
-2026-10-02. **Implemented in 0.1.5; native validation in progress.** The author requested more than six occupied tiles, then chose a fixed rounded group of square tiles so turning does not change clearance. This supersedes the initial proposal for a heading-dependent oval. Preserve the current ship artwork. See `HULL_0.1.5.md` for the final validation record when available.
+2026-10-02. **Implemented, installed, and native fixture PASS in 0.1.5; awaiting author visual QA.** The author requested more than six occupied tiles, then chose a fixed rounded group of square tiles so turning does not change clearance. This supersedes the initial proposal for a heading-dependent oval. Preserve the current ship artwork. See `HULL_0.1.5.md` for the exact build, test record and remaining limits.
 
 ## Starting dimensions
 
