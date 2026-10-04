@@ -21,6 +21,7 @@ namespace ByzantineNaval
         public string MenuIcon => "menu_" + Key + ".png";
         /// <summary>Boarding limit, set from the config at start-up.</summary>
         public int Capacity { get; internal set; } = 10;
+        public bool Civilian => Key == "fishing";
     }
 
     /// <summary>
@@ -50,7 +51,8 @@ namespace ByzantineNaval
         {
             new ShipKind(0, "dromon", "Dromon", "ship_dromon"),
             new ShipKind(1, "dhow", "Dhow", "ship_dhow"),
-            new ShipKind(2, "cog", "Cog", "ship_cog")
+            new ShipKind(2, "cog", "Cog", "ship_cog"),
+            new ShipKind(3, "fishing", "Fishing boat", "ship_fishing")
         };
 
         public static bool TryFind(string key, out ShipKind kind)

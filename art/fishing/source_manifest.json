@@ -1,0 +1,134 @@
+{
+  "boat_archive": "C:\\Users\\danjo\\Downloads\\boat-iolla.zip",
+  "boat_sha256": "9f51dd62f5bde167f63aee511a17cda71433d45d300f8d87e1508e5dd8e02218",
+  "boat_license": "CC-BY-4.0, Satellitm, https://sketchfab.com/3d-models/boat-iolla-ff1cc34bdff94517abc7b521234606c8",
+  "quaternius_source": "C:\\Users\\danjo\\source\\repos\\shcde-byzantine-mod\\art\\shared_humanoid\\assets",
+  "quaternius_license": "CC0-1.0",
+  "files": [
+    {
+      "sha256": "490D4F812E3DAE0381260AC5B3D8E89F15E4E22FDC4C5F1F0FC88C4D5E9BEA20",
+      "bytes": 438624,
+      "path": "assets/iolla/source/Iolla.fbx"
+    },
+    {
+      "sha256": "19AF4E6B800A98160747A8585F518455CCD202938C93E0AEBD0F103A71E48B8E",
+      "bytes": 2597940,
+      "path": "assets/iolla/textures/AO.png"
+    },
+    {
+      "sha256": "61525847B24659620653FCC68204219E3CF2E2D9D7546E11442DC60AE04A83A6",
+      "bytes": 3323882,
+      "path": "assets/iolla/textures/lambert1_Base_color.png"
+    },
+    {
+      "sha256": "65109BF3586AAC722CB956284C2F148273657646D92C6B29D795D88A52B2C515",
+      "bytes": 994302,
+      "path": "assets/iolla/textures/lambert1_Metallic.png"
+    },
+    {
+      "sha256": "124030A99A14E538F9E78673F7759B08919BBE80622AF66D73363384A3FB8254",
+      "bytes": 6606531,
+      "path": "assets/iolla/textures/lambert1_Normal_OpenGL.png"
+    },
+    {
+      "sha256": "DC596B7B065309B124EFF0F4406C952DDE1CD12D23E9B35BC12B7E4D1F0E5BB2",
+      "bytes": 9306,
+      "path": "assets/iolla/textures/lambert1_Opacity.png"
+    },
+    {
+      "sha256": "AE0B14F13BAB98E408AC574136AF3BA8BE54579481D09A39E46966A41168FA0F",
+      "bytes": 2028616,
+      "path": "assets/iolla/textures/lambert1_Roughness.png"
+    },
+    {
+      "sha256": "7D2E0A7E8DF9E277C194E7EF1891C44DDC6C5075F5171479D612C24B3605AD31",
+      "bytes": 329,
+      "path": "assets/quaternius/LICENSE_AnimationLibrary.txt"
+    },
+    {
+      "sha256": "6D01F55C6E4C49A2C9963E147E561945AE2C83958C8CA667D90A6BFFDBFAC061",
+      "bytes": 332,
+      "path": "assets/quaternius/LICENSE_AnimationLibrary2.txt"
+    },
+    {
+      "sha256": "0BC71D258F128E00DF7605A2D68B0D633292ACED4EC4B44B12BBECFAFF4731D1",
+      "bytes": 804,
+      "path": "assets/quaternius/LICENSE_BaseCharacters.txt"
+    },
+    {
+      "sha256": "DFEDAFF6029BE8ABE8E86EF65A9BCEC52F315E1CF96419F5D2E4ACDAE88DF280",
+      "bytes": 725,
+      "path": "assets/quaternius/LICENSE_Outfits.txt"
+    },
+    {
+      "sha256": "E46BDE795F7B69B351D322D7A5628E07131CFB48ED0AFE366293F1B3F530433C",
+      "bytes": 674764,
+      "path": "assets/quaternius/Male_Peasant.bin"
+    },
+    {
+      "sha256": "8F5A6CF6C1CF96E0A0F8E1A861B4245D42B7F88D44E5076DA3D48F3FC52F4E76",
+      "bytes": 32681,
+      "path": "assets/quaternius/Male_Peasant.gltf"
+    },
+    {
+      "sha256": "459003F9745853AE562A85506A2B94DD56515C1F37728F9FA3D2CE1A3E4CD92F",
+      "bytes": 720076,
+      "path": "assets/quaternius/Superhero_Male_FullBody.bin"
+    },
+    {
+      "sha256": "AB01480E2B027DD615F5E52ECAA5E95B8D840AC99F986A232F201E22818DB2F0",
+      "bytes": 20961,
+      "path": "assets/quaternius/Superhero_Male_FullBody.gltf"
+    },
+    {
+      "sha256": "D08E3356A83211BC6CA21FE3A8E39F4B5C1A3B8F85457FC2C0FB57BE09935025",
+      "bytes": 35958,
+      "path": "assets/quaternius/T_Eye_Brown.png"
+    },
+    {
+      "sha256": "404460677F67B0D1056F02F0D5E30111F54D431825F7EA007C9C61AA8782EA7B",
+      "bytes": 655637,
+      "path": "assets/quaternius/T_Peasant_BaseColor.png"
+    },
+    {
+      "sha256": "E821600A279520CB6C6F68ED66011608038DDD94D101DBEB92FE94ECC99F9339",
+      "bytes": 890240,
+      "path": "assets/quaternius/T_Peasant_Normal.png"
+    },
+    {
+      "sha256": "97E11D88919A5FC4258B2809EC2EE2364F469687E6010BF14F14C55233ED972E",
+      "bytes": 648791,
+      "path": "assets/quaternius/T_Peasant_ORM.png"
+    },
+    {
+      "sha256": "5FA68220CB2BB859EB8603C305D4D839D00FC40CA464D1F4969D380FA363E555",
+      "bytes": 446943,
+      "path": "assets/quaternius/T_Regular_Male_Dark_BaseColor.png"
+    },
+    {
+      "sha256": "48944A7DDE890137C352FC3515FB164EA2A22F2A6AF8BEBCF816F82C4D1EBABF",
+      "bytes": 952537,
+      "path": "assets/quaternius/T_Regular_Male_Normal.png"
+    },
+    {
+      "sha256": "EB84EBFC35A66A7851B41E174006DCFA771AB8B57596A0F7FC52D23C0FE91474",
+      "bytes": 654518,
+      "path": "assets/quaternius/T_Regular_Male_Roughness.png"
+    },
+    {
+      "sha256": "DF680CBC1967A61E85998BFAFB8F7BC0A36DD604BB3266486C4B06B1A184BB45",
+      "bytes": 1384380,
+      "path": "assets/quaternius/T_Superhero_Male_Dark.png"
+    },
+    {
+      "sha256": "69591853D817488EDAA8FD9BF8FC1D821EAEAF789F8627B3CD23B41C4ED67997",
+      "bytes": 7618436,
+      "path": "assets/quaternius/UAL1_Standard.glb"
+    },
+    {
+      "sha256": "8CEE20AB1BC55130092447E810E26DF22DD2803ECCC54F52137A7D54D7AB88A8",
+      "bytes": 8091444,
+      "path": "assets/quaternius/UAL2_Standard.glb"
+    }
+  ]
+}

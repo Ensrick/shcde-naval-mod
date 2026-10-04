@@ -191,9 +191,11 @@ namespace ByzantineNaval
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
+                HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, nativeModule);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
+                    fishingTest?.Tick();
                     buttons?.Update();
                     ShipSprites.Refresh();
                 });

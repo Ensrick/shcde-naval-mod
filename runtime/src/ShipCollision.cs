@@ -12,12 +12,14 @@ namespace ByzantineNaval
 
         // Native units have only ONE next-occupant pointer (+0x29E). These extra cells
         // are exclusively mod-owned: never insert a carrier into several native tile lists.
-        internal HashSet<long> OccupiedHullCells(int exceptGlobal = 0, bool destinations = false)
+        internal HashSet<long> OccupiedHullCells(int exceptGlobal = 0, bool destinations = false, bool civilian = false)
         {
+            if (registry.TryGet(exceptGlobal, out ShipRecord moving)) civilian = moving.Kind.Civilian;
             var occupied = new HashSet<long>();
             foreach (ShipRecord other in registry.Snapshot())
             {
                 if (other.GlobalId == exceptGlobal) continue;
+                if (!ShipTraffic.Blocks(civilian, other.Kind.Civilian)) continue;
                 int id = GameUnitManagerAPI.Instance.GetByGlobalId(other.GlobalId);
                 if (id <= 0 || !GameUnitManagerAPI.Instance.TryGetUnitById(id, out GameUnit* u) || u == null ||
                     NativeUnit.Global(u) != other.GlobalId || !NativeUnit.IsCarrier(u) ||
@@ -45,6 +47,7 @@ namespace ByzantineNaval
         }
 
         internal bool CanPlaceShip(int x, int y) => new ShipClearance(OccupiedHullCells()).Fits(x, y);
+        internal bool CanPlaceFishingBoat(int x, int y) => new ShipClearance(OccupiedHullCells(0, false, true)).Fits(x, y);
 
         private ShipClearance NavigationClearance(int global) => new ShipClearance(OccupiedHullCells(global, true));
 

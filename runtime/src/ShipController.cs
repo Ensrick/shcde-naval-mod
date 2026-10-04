@@ -355,6 +355,13 @@ namespace ByzantineNaval
             args.ReturnValue = Sail(ship, unit, args.UnitId, args.TileX, args.TileY, unload, ship.UnloadX, ship.UnloadY, ++orderSerial, "unit move request", true) ? 1 : 0;
         }
 
+        internal bool SailAutomatic(int global, int x, int y)
+        {
+            GameUnit* unit = NativeUnit.AliveByGlobal(global, out int id);
+            return unit != null && registry.TryGet(global, out ShipRecord ship) && NavigationClearance(global).Fits(x,y) &&
+                Sail(ship, unit, id, x, y, false, 0, 0, ++orderSerial, "fishery");
+        }
+
         private bool Sail(ShipRecord ship, GameUnit* unit, int unitId, int destX, int destY, bool unload, int unloadX, int unloadY, int serial, string source, bool nativeRequest = false)
         {
             if (GameNetworkAPI.IsMultiplayerGame()) return false;

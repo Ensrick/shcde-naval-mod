@@ -1,0 +1,37 @@
+using System;
+using System.Linq;
+using ByzantineNaval;
+
+internal static class FishingTests
+{
+    internal static void Run(Action<bool,string> check)
+    {
+        for(int d=0;d<4;d++)
+        {
+            int direction=d;
+            bool Sea(int x,int y) => direction==0?y<0:direction==1?x>=3:direction==2?y>=3:x<0;
+            check(FishingSite.TryFind(0,0,(x,y)=>!Sea(x,y),Sea,out var s),"Valid coast facing "+d);
+            check(s.Direction==d,"Wrong dock direction "+d);
+            check(ShipFootprint.Fits(s.BerthX,s.BerthY,Sea),"Berth hull crosses coast");
+        }
+        check(!FishingSite.TryFind(0,0,(x,y)=>true,(x,y)=>false,out _),"Inland dock accepted");
+        check(!FishingSite.TryFind(0,0,(x,y)=>y>=0,(x,y)=>y==-1,out _),"One tile water strip accepted");
+        check(!FishingSite.TryFind(0,0,(x,y)=>y>=0 && y<3,(x,y)=>y<0,out _),"Dock without land approach accepted");
+        check(ShipTraffic.Blocks(false,false) && ShipTraffic.Blocks(true,true),"Within-class traffic broken");
+        check(!ShipTraffic.Blocks(true,false) && !ShipTraffic.Blocks(false,true),"Civilian/military exception asymmetric");
+        var store=new FishingStore();
+        check(store.Deposit(100,12,5)==5 && store.Fish[100]==5,"Overflow catch lost or duplicated");
+        check(store.Deposit(100,7,0)==0 && store.Fish[100]==5,"Full granary accepted catch");
+        check(store.Deposit(101,7,100)==7 && store.Fish[100]==5 && store.Fish[101]==7,"Different granaries pooled incorrectly");
+        var dock=new FishingDock{Global=13,Owner=1,Boat=18,Site=new FishingSite{X=3,Y=7,Direction=2,BerthX=4,BerthY=14},Phase=FishingPhase.Fishing,Remaining=450,Cargo=0,RandomState=70};
+        dock.Crew.AddRange(new[]{20,21,22,23,24});dock.Aboard.UnionWith(dock.Crew);store.Docks.Add(dock);
+        byte[] bytes=store.Save();var copy=new FishingStore();copy.Load(bytes);
+        check(copy.Save().SequenceEqual(bytes),"Full Fish save differs after roundtrip");
+        for(int i=0;i<100;i++)check(dock.Next(49)==copy.Docks[0].Next(49),"Reload changed trip random stream");
+        byte[] before=copy.Save();
+        try{copy.Load(bytes.Take(bytes.Length-1).ToArray());check(false,"Truncated data accepted");}catch(System.IO.IOException){}
+        check(before.SequenceEqual(copy.Save()),"Failed load partially mutated live stock");
+        try{copy.Load(bytes.Concat(new byte[]{1}).ToArray());check(false,"Trailing data accepted");}catch(System.IO.InvalidDataException){}
+        check(before.SequenceEqual(copy.Save()),"Trailing data partially mutated live stock");
+    }
+}

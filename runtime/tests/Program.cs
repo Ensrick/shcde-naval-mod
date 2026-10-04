@@ -19,6 +19,7 @@ static unsafe class Program
     static void Set(int x, int y, TilePropertyFlag flag) => Map.Logic[Map.GetTileId(x,y)] = (int)flag;
     static void Main()
     {
+        FishingTests.Run(Check);
         Check(WaterMap.IsWaterFlags(TilePropertyFlag.Sea), "clear sea rejected");
         foreach (var bad in new[] { TilePropertyFlag.River, TilePropertyFlag.Ford, TilePropertyFlag.IsLand,
             TilePropertyFlag.IsMoat, TilePropertyFlag.IsSwamp, TilePropertyFlag.IsBuilding, TilePropertyFlag.IsWall,

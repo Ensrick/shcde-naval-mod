@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([int]$TimeoutSeconds = 400)
+param([int]$TimeoutSeconds = 400, [ValidateSet('movement','fishing')][string]$Scenario='movement')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 Assert-GameClosed
@@ -20,7 +20,7 @@ $oldApp = $env:SteamAppId
 $oldGame = $env:SteamGameId
 try {
     $env:SteamAppId = '3024040'; $env:SteamGameId = '3024040'
-    $arguments = '-batchmode -nosound -silent-crashes -naval-movement-test -naval-test-result "' + $result + '" -logFile "' + (Join-Path $run 'Unity.log') + '"'
+    $arguments = '-batchmode -nosound -silent-crashes -naval-' + $Scenario + '-test -naval-test-result "' + $result + '" -logFile "' + (Join-Path $run 'Unity.log') + '"'
     $process = Start-Process -FilePath $exe -WorkingDirectory $game -ArgumentList $arguments -WindowStyle Hidden -PassThru
 } finally { $env:SteamAppId = $oldApp; $env:SteamGameId = $oldGame }
 $ownedId = $process.Id

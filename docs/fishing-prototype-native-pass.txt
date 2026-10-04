@@ -1,0 +1,17 @@
+START fishing prototype native test
+Prefab mapper=60 result=10 at 378,384
+Prefab mapper=78 result=10 at 402,403
+Prefab mapper=80 result=10 at 380,399
+Prefab mapper=78 result=10 at 377,410
+Fixture peasant unit=1
+Fixture peasant unit=2
+Fixture peasant unit=3
+Fixture peasant unit=4
+Fixture peasant unit=5
+Fixture peasant unit=6
+Fixture peasant unit=7
+Dock 10 at 402,403, berth 409,404; granary 11; seven native idle peasants
+Five assigned peasants safely removed from occupancy; civilian/military ignore verified in both directions; military collision preserved
+Native crew gathered/boarded, boat sailed/fished/returned, carrier walked to granary, twelve Fish deposited, native meat unchanged
+Saved and loaded actual native fishing session
+PASS Two native fishing deliveries and actual save/load; prototype Fish ledger only, no food consumption/UI yet

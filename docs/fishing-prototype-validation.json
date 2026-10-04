@@ -1,0 +1,23 @@
+{
+  "status": "native prototype PASS; not deployed",
+  "finishedLocal": "2026-10-03T23:28:00-05:00",
+  "sourceSha256": "124DD997F963C3B4109DF601B12D20332E0894433961D045FCF38760FD4CF122",
+  "installedRestoredSha256": "9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6",
+  "nativeSha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+  "scriptExtender": "2.12.0",
+  "run": "runtime/test-output/20261003-232232",
+  "crew": 5,
+  "deliveries": 2,
+  "fishDelivered": 24,
+  "actualNativeSaveLoad": true,
+  "nativeMeatUnchanged": true,
+  "militaryReservationControlPassed": true,
+  "offlineAssertions": 31845,
+  "limitations": [
+    "Only explicit headless fishing test enables new workforce hooks",
+    "No ordinary build menu or game artwork deployed",
+    "Fish ledger is not yet edible/tradable native food",
+    "Crew loss, destruction/capture, inaccessible/full granary, and disable/unload still require release validation",
+    "Military movement regression required before any ordinary deployment"
+  ]
+}

@@ -1,8 +1,14 @@
 # Coastal docks, troop boarding and fishing
 
 Updated 2026-10-03. Current design and implementation queue. This supersedes the
-September building recommendations where they conflict. **Design/research only;
-none of the buildings, fishing or new-food features below is deployed.**
+September building recommendations where they conflict. **None of the buildings,
+fishing or new-food features below is deployed.**
+
+The isolated fishing prototype now passes five-person staffing/boarding, two
+native sea trips and granary deliveries, and actual save/load. See
+[Fishing prototype](FISHING_PROTOTYPE.md) for the evidence and limits. Fish
+remains a separate test ledger; the normal build menu, game artwork and native
+food consumption remain release gates.
 
 The author reports that movement now works on the installed 0.1.6 build. Preserve
 that baseline. This feedback does not establish transport, combat, mixed land/ship

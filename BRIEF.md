@@ -3,6 +3,14 @@
 STATUS (2026-10-03): Version 0.1.6 is installed and passed the real native movement suite in runtime/test-output/20261003-173526; DLL SHA-256 9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6. All three ships passed modern/classic input, native cursor/acknowledgment/markers, group voyages, retarget/Stop, hull collision, actual save/load, pause/speed and Shift waypoints. Normal catapults retained crew and terrain rules. The author now reports "All seems to work!" and moves on to coastal structures. Record movement as author-accepted; this is not separate confirmation of every automated case. Mixed-domain group orders, indefinite patrol and heavy traffic remain unaccepted. Read docs/NATIVE_MOVEMENT_INTEGRATION.md for exact evidence and earlier rejected candidates. Genuine sea requires two scoped native input probes plus a native terrain-validity extension; synthetic flags had hidden these land-only assumptions. The 69-cell hull remains. runtime/installed.json pins deployment. Never launch a visible game, control the desktop or replace a running user session. Native extensions live in this plugin; no SE replacement or sibling mod edits.
 
 ## Current direction (2026-10-03)
+An isolated fishing implementation passed two native deliveries and actual save/load
+in `runtime/test-output/20261003-232232`. Read
+[Fishing prototype](docs/FISHING_PROTOTYPE.md) for the current executable,
+native worker contracts, art sources, actual test results and remaining gates.
+It is enabled only by the headless test flag; ordinary game deployment remains
+the accepted sailing build. Do not mistake the Fish test ledger for completed
+native food consumption.
+
 Read [Coastal structures and Fish](docs/COASTAL_STRUCTURES_AND_FISH.md) first, then [the naval implementation plan](docs/NAVAL_IMPLEMENTATION_PLAN.md) for transport risks. Next: coast-only docks with full-hull berths and reachable land entrances, followed by safe dock-to-dock boarding. Track a separate Fishing Wharf with autonomous boats sailing to varied spots and visibly casting nets, and **Fish as a distinct food** with granary/rations/UI/trade integration. These are designs, not deployed features. The old fish-as-meat and timer-only recommendations are superseded. Native dock type 109 forces neutral ownership in the audited creation function, so carrier selection needs investigation. Preserve accepted 0.1.6 sailing on **sea water only**. Transport remains unverified and disabled; naval combat and AI follow. The downloaded Dromon model is reserved for later art work.
 
 ## Author request (2026-09-27)

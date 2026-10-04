@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace ByzantineNaval
+{
+    internal enum FishingPhase { Staffing, Outbound, Fishing, Returning, Delivery, ReturnCarrier, Blocked }
+
+    internal sealed class FishingSite
+    {
+        internal int X, Y, Direction, BerthX, BerthY;
+        // A land-only 3x3 workplace with a full clear-water berth along one edge.
+        // The carrier's own building tiles are allowed by the caller on revalidation.
+        internal static bool TryFind(int x, int y, Func<int,int,bool> land, Func<int,int,bool> sea, out FishingSite site)
+        {
+            site = null;
+            for (int j=0;j<3;j++) for(int i=0;i<3;i++) if(!land(x+i,y+j)) return false;
+            int[] dx={0,1,0,-1}, dy={-1,0,1,0};
+            for(int d=0;d<4;d++)
+            {
+                int edgeX=x+1+dx[d]*2, edgeY=y+1+dy[d]*2;
+                if(!sea(edgeX,edgeY)) continue;
+                int bx=edgeX+dx[d]*ShipFootprint.Radius, by=edgeY+dy[d]*ShipFootprint.Radius;
+                if(!ShipFootprint.Fits(bx,by,sea)) continue;
+                // A land approach behind the workplace is mandatory.
+                if(!land(x+1-dx[d]*2,y+1-dy[d]*2)) continue;
+                site=new FishingSite {X=x,Y=y,Direction=d,BerthX=bx,BerthY=by};return true;
+            }
+            return false;
+        }
+    }
+
+    internal sealed class FishingDock
+    {
+        internal int Global, Owner, Boat, Cargo, Granary, TargetX, TargetY, Remaining;
+        internal FishingSite Site;
+        internal FishingPhase Phase;
+        internal uint RandomState;
+        internal int Trips, Delivered;
+        internal readonly List<int> Crew = new List<int>();
+        internal readonly HashSet<int> Aboard = new HashSet<int>();
+        internal int Next(int bound)
+        {
+            if(bound<=0) throw new ArgumentOutOfRangeException(nameof(bound));
+            uint x=RandomState==0 ? 0x9E3779B9u : RandomState;
+            x^=x<<13;x^=x>>17;x^=x<<5;RandomState=x;
+            return (int)(x%(uint)bound);
+        }
+    }
+
+    internal sealed class FishingStore
+    {
+        internal readonly List<FishingDock> Docks = new List<FishingDock>();
+        // Distinct Fish stock by stable GRANARY identity, never native meat.
+        internal readonly Dictionary<int,int> Fish = new Dictionary<int,int>();
+        internal int Deposit(int granary, int cargo, int freeCapacity)
+        {
+            if(granary<=0 || cargo<0 || freeCapacity<0) throw new ArgumentOutOfRangeException();
+            int amount=Math.Min(cargo,freeCapacity);
+            Fish.TryGetValue(granary,out int stock); Fish[granary]=checked(stock+amount);return amount;
+        }
+        internal byte[] Save()
+        {
+            using(var m=new MemoryStream()) using(var w=new BinaryWriter(m))
+            {
+                w.Write(0x46495348);w.Write(1);w.Write(Docks.Count);
+                foreach(var d in Docks)
+                {
+                    foreach(int v in new[]{d.Global,d.Owner,d.Boat,d.Cargo,d.Granary,d.TargetX,d.TargetY,d.Remaining,(int)d.Phase,d.Trips,d.Delivered,
+                        d.Site.X,d.Site.Y,d.Site.Direction,d.Site.BerthX,d.Site.BerthY}) w.Write(v);
+                    w.Write(d.RandomState);w.Write(d.Crew.Count);
+                    foreach(int g in d.Crew){w.Write(g);w.Write(d.Aboard.Contains(g));}
+                }
+                w.Write(Fish.Count);foreach(var f in Fish){w.Write(f.Key);w.Write(f.Value);}return m.ToArray();
+            }
+        }
+        internal void Load(byte[] bytes)
+        {
+            var loaded=new FishingStore();var identities=new HashSet<int>();var crew=new HashSet<int>();
+            using(var m=new MemoryStream(bytes,false)) using(var r=new BinaryReader(m))
+            {
+                if(r.ReadInt32()!=0x46495348 || r.ReadInt32()!=1) throw new InvalidDataException("Unknown Fish data");
+                int count=Count(r,256);
+                for(int i=0;i<count;i++)
+                {
+                    var d=new FishingDock {Global=r.ReadInt32(),Owner=r.ReadInt32(),Boat=r.ReadInt32(),Cargo=r.ReadInt32(),Granary=r.ReadInt32(),
+                        TargetX=r.ReadInt32(),TargetY=r.ReadInt32(),Remaining=r.ReadInt32(),Phase=(FishingPhase)r.ReadInt32(),Trips=r.ReadInt32(),Delivered=r.ReadInt32(),
+                        Site=new FishingSite {X=r.ReadInt32(),Y=r.ReadInt32(),Direction=r.ReadInt32(),BerthX=r.ReadInt32(),BerthY=r.ReadInt32()},RandomState=r.ReadUInt32()};
+                    if(d.Global<=0 || !identities.Add(d.Global) || d.Owner<1 || d.Owner>8 || d.Cargo<0 || d.Cargo>12 || d.Remaining<0 || d.Remaining>100000 ||
+                        !Enum.IsDefined(typeof(FishingPhase),d.Phase) || d.Site.Direction<0 || d.Site.Direction>3) throw new InvalidDataException("Invalid fishing dock");
+                    int n=Count(r,5);
+                    for(int j=0;j<n;j++){int g=r.ReadInt32();bool aboard=r.ReadBoolean();if(g<=0 || !crew.Add(g)) throw new InvalidDataException("Duplicate/invalid crew");d.Crew.Add(g);if(aboard)d.Aboard.Add(g);}
+                    loaded.Docks.Add(d);
+                }
+                count=Count(r,2000);
+                for(int i=0;i<count;i++){int g=r.ReadInt32(),stock=r.ReadInt32();if(g<=0 || stock<0 || stock>100000 || loaded.Fish.ContainsKey(g))throw new InvalidDataException("Invalid Fish stock");loaded.Fish.Add(g,stock);}
+                if(m.Position!=m.Length)throw new InvalidDataException("Trailing Fish data");
+            }
+            Docks.Clear();Docks.AddRange(loaded.Docks);Fish.Clear();foreach(var f in loaded.Fish)Fish.Add(f.Key,f.Value);
+        }
+        private static int Count(BinaryReader r,int max){int n=r.ReadInt32();if(n<0||n>max)throw new InvalidDataException("Invalid count");return n;}
+    }
+}

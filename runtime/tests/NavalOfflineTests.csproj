@@ -9,6 +9,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="FishingTests.cs" />
+    <Compile Include="../src/FishingModel.cs" Link="Production/FishingModel.cs" />
+    <Compile Include="../src/ShipTraffic.cs" Link="Production/ShipTraffic.cs" />
     <Compile Include="EngineDoubles.cs" />
     <Compile Include="../src/WaterMap.cs" Link="Production/WaterMap.cs" />
     <Compile Include="../src/ShipFootprint.cs" Link="Production/ShipFootprint.cs" />
