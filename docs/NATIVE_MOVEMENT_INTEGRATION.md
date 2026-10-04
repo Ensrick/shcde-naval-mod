@@ -1,6 +1,6 @@
 # Naval movement integration — 2026-10-03
 
-Status: **0.1.6 installed; native acceptance suite passed at 17:40 on October 3.** Tested and installed DLL SHA-256: `9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6`. Evidence: `runtime/test-output/20261003-173526/{result.txt,result.txt.trace,ByzantineNaval.log,LogOutput.log,Unity.log,installed.json,plugin.sha256}`. Author visual QA remains pending. Mixed-domain orders, indefinite patrol and heavy traffic remain outside accepted coverage below. Earlier candidates are superseded; do not treat their fixture passes as equivalent.
+Status: **0.1.6 installed; native acceptance suite passed at 17:40 on October 3; author subsequently reports "All seems to work!"** Tested and installed DLL SHA-256: `9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6`. Evidence: `runtime/test-output/20261003-173526/{result.txt,result.txt.trace,ByzantineNaval.log,LogOutput.log,Unity.log,installed.json,plugin.sha256}`. Movement is author-accepted; the report does not separately enumerate every automated case. Mixed-domain orders, indefinite patrol and heavy traffic remain outside accepted coverage below. Earlier candidates are superseded; do not treat their fixture passes as equivalent. Next work is [coastal docks, boarding and Fish](COASTAL_STRUCTURES_AND_FISH.md); it is not deployed.
 
 ## Observed failure, not speculation
 

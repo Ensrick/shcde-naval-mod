@@ -1,6 +1,6 @@
 # Naval expansion: implementation plan and audit
 
-Updated 2026-10-02. Research and planning only: no runtime changes, installation, game launch, or art replacement in this pass. This document is the current starting point; the September feasibility document supplies native research, not proof of a working transport system.
+Original audit 2026-10-02; status/tracking updated 2026-10-03. **Current starting point: [Coastal structures and Fish](COASTAL_STRUCTURES_AND_FISH.md).** The author accepts installed 0.1.6 movement ("All seems to work!") and asks for coastal docks, boarding berths, autonomous fishing boats and a separate Fish food. Next gate is N-08a coastal placement/berths, then docking and safe transport. This update changes documentation only. The audit snapshot below explains earlier defects; it is not the installed movement status.
 
 Follow-up implementation: [Version 0.1.3](MOVEMENT_0.1.3.md) replaces the staged 0.1.2 candidate.
 Actual headless runs have now demonstrated all three ships sailing and returning with no engineers.
@@ -16,7 +16,7 @@ Read its validation record for the exact deployed build and coverage. Version 0.
 - Add naval combat and AI-controlled fleets/transport on naval maps.
 - A downloaded Byzantine vessel is reserved for later model work: `C:/Users/danjo/Downloads/dromon-medieval-ship.zip` (53,323,748 bytes, downloaded 2026-10-01). It was located, not modified or imported. Inspect its contents, licence, dimensions and rig when art work begins.
 
-## Finding: a promising route, not an established working feature
+## October 2 audit snapshot (superseded for movement, transport findings still open)
 
 The project already implements ship identity, a water pathfinder, move-order interception, placeholder rendering, a passenger manifest and save data. Reuse those pieces selectively. The immediate problem is establishing that orders reach a tagged ship and that its native movement executor consumes our path. This has not been demonstrated by the evidence available today.
 
@@ -141,15 +141,18 @@ These are local tracking IDs, not published GitHub issues. None is marked comple
 
 | ID | Deliverable | Gate / status |
 |---|---|---|
-| N-01 | Order/executor diagnostic and one reliably moving ship | First implementation task; blocked only on completing the movement proof, not on art. |
-| N-02 | Sea-only terrain policy and valid start/destination checks | Required before accepting any sailing build. |
-| N-03 | Large hull clearance, turning, ship reservations | Required before enlarging ships for normal play. |
+| N-01 | Native ship orders and reliable movement | 0.1.6 native suite PASS; author reports movement works October 3. Mixed-domain orders and indefinite patrol remain unaccepted. |
+| N-02 | Sea-only terrain policy and valid start/destination checks | 0.1.6 suite passes real-sea sailing and land/river rejection. |
+| N-03 | Large hull clearance, turning, ship reservations | 69-cell hull, swept collision and distinct destinations pass the suite. Heavy-traffic recovery remains open; new art needs clearance review. |
 | N-04 | Passenger lifecycle and native spatial registration | Required before trusting transport. |
 | N-05 | Capacity, UI, saves, sinking and recovery | Required for transport QA at intended scale. |
 | N-06 | Isolated naval targeting, damage and attacks | After N-01 through N-05; test without replacing native troops. |
 | N-07 | One complete AI crossing | Uses the same orders as the player; explicit naval map profile first. |
-| N-08 | Coastal dock production and repeatable AI operations | Dedicated follow-up; native dock functionality unverified. |
+| N-08a | Coastal dock placement, ownership and berth geometry | **Next.** Native dock 109 forces neutral ownership at creation; audit/select carrier. Full-hull sea berth and reachable land entrance required. |
+| N-08b | Dock/undock and ship production queue | After N-08a; blocked berths wait; payments/spawns and reservations survive saves. |
 | N-09 | Downloaded vessel, bigger graphics and deck crew | Preserve download now; prepare art after movement/footprint requirements settle. |
 | N-10 | Multiplayer synchronization | Deferred; explicit unsupported-state guard required in the meantime. |
+| N-11 | Fishing Wharf and autonomous net-fishing boats | Planned, not implemented. Complete sail/fish/return/unload/delivery loop and recovery required. |
+| N-12 | Fish as a distinct food | Planned, not implemented. Independent saved stock plus granary capacity, consumption, variety, UI, trade and AI integration; no meat alias. |
 
-Keep each author review small: first movement, then hull clearance, then one boarding/unloading trip, then combat, then AI. Record source commit, installed build, demonstrated result and remaining failures for every trial. A successful compile, a loaded plugin or a rendered ship does not establish that its gameplay works.
+Keep each author review small: movement is now accepted; next coastal placement/berths, then docking and one boarding/unloading trip. Audit Fish consumption early before investing in fishing artwork. Fishing, food integration, combat and AI have separate review gates in the current coastal plan. Record source commit, installed build, demonstrated result and remaining failures for every trial. A successful compile, a loaded plugin or a rendered ship does not establish that its gameplay works.

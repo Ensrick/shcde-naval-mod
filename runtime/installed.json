@@ -123,7 +123,8 @@
       "sourceStateCommit": "55b7a3465f19402c6bc38ecf09bde98999bb0973",
       "hullChecks": 1479,
       "collisionWaits": 22,
-      "authorVisualQA": "pending"
+      "authorVisualQA": "accepted for observed movement on 2026-10-03; author reports: All seems to work!",
+      "authorVisualQAScope": "General movement confirmation; does not separately confirm every automated case or transport, combat, AI, mixed-domain orders, patrol or heavy traffic."
     }
   },
   "gameStarted": false

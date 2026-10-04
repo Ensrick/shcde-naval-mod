@@ -26,8 +26,13 @@
     "Stock and mixed-selection hover match original native behavior",
     "Ships require zero engineers; ordinary catapult requires two"
   ],
+  "authorVisualQA": {
+    "date": "2026-10-03",
+    "result": "accepted for observed movement",
+    "report": "All seems to work!",
+    "scope": "General movement confirmation after 0.1.6 installation; individual test cases not enumerated by author."
+  },
   "notAccepted": [
-    "Author visual QA of this exact build",
     "Coordinated mixed ship/land orders",
     "Indefinite patrol",
     "Heavy-traffic deadlock recovery",

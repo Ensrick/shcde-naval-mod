@@ -1,5 +1,14 @@
 # Dock + Fishery feasibility (research, 2026-09-27)
 
+> **Historical audit, superseded for implementation on 2026-10-03.** Read
+> [Coastal structures and Fish](COASTAL_STRUCTURES_AND_FISH.md). The author wants
+> autonomous fishing boats and a genuine separate Fish food. The meat alias,
+> timer-only fishery, three-neighbour coastal test and automatic Barracks-carrier
+> recommendation below are not current decisions. Fixed native arrays rule out
+> merely appending a good, not an independently saved resource with complete
+> economy adapters. Newly inspected native creation at `0xB47E0` forces dock
+> type 109 to owner zero; its enum presence does not prove an owned production dock.
+
 Scope: carrier choice, coastal placement, fishing behaviour, dock ship production, milestone-1 proof.
 Research only; nothing built, installed or launched. `[unverified]` = not confirmed in source/binary.
 
@@ -47,16 +56,17 @@ persistent, selectable, owned, tagged building; production is our own panel + pa
 | Dairy farm | farm grass (`TileProperty.IsFarm` plots) | cheese | Reject: grass rule clashes with coast. |
 | Apple orchard | farm grass | fruit | Reject: same. |
 
-### New good "fish"? No.
+### Historical proposal: alias fish to meat (superseded)
 
 The good/food model is hard-wired to 25 goods and 4 foods:
 - `eGoods : Int16`, `STORED_NULL..STORED_METAL_ARMOUR`, `Count` = 25 (`Interop/Enums.cs:5-38`).
 - Per-building storage is a fixed `UInt32` block, one slot per good, `r_NullAmount` `0x120` .. `r_ArmouryMetalArmorAmount` `0x180` (`Interop/GameBuilding.cs:100-124`).
 - Per-player food stock is four fixed fields `r_FoodStockBread/Cheese/Meat/Fruit` `0x208C-0x2098`, plus `r_FoodVarietyAmount` `0x20A8` (`Interop/GamePlayerResources.cs:2097-2104`); incoming/total food fields are likewise per-type (`GameBuilding.cs:307-336`).
 
-A 26th good would mean resizing native structs, save format and every indexed loop. **Deliver fish as
-`STORED_FOOD_MEAT`**; show a fish icon/name only in our Fishery panel. Consequence: fish counts toward the
-meat variety (no extra food-variety popularity), and the granary shows it as meat.
+Appending a 26th slot directly to these native arrays is unsafe. The original recommendation was to
+deliver `STORED_FOOD_MEAT`, with a fish icon only in the Fishery panel. That would count as meat for
+variety and granary display, and does **not** meet the current request. Use the new design's independent
+Fish ledger and audit all food-system adapters; full fifth-food support remains unproven.
 
 ## 2. Coastal placement
 
