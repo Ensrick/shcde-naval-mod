@@ -22,8 +22,9 @@ suspension is stored in the save and requires this controller to restore them.
 
 1. Launch a single-player skirmish on a map with broad **sea**, build a Keep,
    Granary and enough idle peasants, and stock enough wood for a Hunter Hut.
-2. Open the Food build page. The extra side-view sailboat button is the
-   Fishing Wharf. The ordinary Hunter button should remain available.
+2. Open the Food build page. The extra side-view sailboat button above the
+   Hunter is the Fishing Wharf. The ordinary Hunter button should remain
+   available below it.
 3. Place the 3×3 land building on a coast with a clear sea berth. The boat's
    existing 69-cell clearance footprint needs roughly four clear sea tiles on
    each side of its berth, so a narrow inlet will be rejected. Inland sites

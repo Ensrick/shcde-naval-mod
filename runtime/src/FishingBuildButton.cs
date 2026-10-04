@@ -41,9 +41,13 @@ namespace ByzantineNaval
             Detach();hud=target;
             grid=target.FindName("BuildMenuGrid") as Grid ?? throw new InvalidOperationException("BuildMenuGrid missing");
             Button hunter=target.FindName("ButtonBuildHunter") as Button ?? throw new InvalidOperationException("Native Hunter build button missing");
-            float w=hunter.Width>0&&!float.IsNaN(hunter.Width)?hunter.Width:44;
-            float h=hunter.Height>0&&!float.IsNaN(hunter.Height)?hunter.Height:38;
-            float x=Slot(target,w,h,out float y);
+            // The native Farms page fills all five 100-pixel columns. Its
+            // auto-width buttons report NaN, so treating Width as a rectangle
+            // makes a false "free" slot over the Hunter. The parent clip
+            // explicitly includes 50 pixels above BuildMenuGrid; use that
+            // spare band, aligned with the Hunter, without covering a farm.
+            float w=44,h=38;
+            float x=hunter.Margin.Left,y=hunter.Margin.Top-54;
             button=new Button {Name="ByzantineFishingWharf",Width=w,Height=h,
                 Margin=new Thickness(x,y,0,0),HorizontalAlignment=HorizontalAlignment.Left,
                 VerticalAlignment=VerticalAlignment.Top,Style=hunter.Style,Tag="Fishing Wharf",
@@ -60,20 +64,6 @@ namespace ByzantineNaval
             PropEx.SetButtonVisibility(button,Visibility.Hidden);
             grid.Children.Add(button);
             NavalLog.Info("Fishing Wharf Food button attached at "+x+","+y+" ("+w+"x"+h+")");
-        }
-        private static float Slot(HUD_Main hud,float w,float h,out float y)
-        {
-            string[] names={"ButtonBuildGranary","ButtonBuildHunter","ButtonBuildDairyFarm","ButtonBuildAppleFarm",
-                "ButtonBuildWheatFarm","ButtonBuildHopsFarm","ButtonBuildMill","ButtonBuildBaker","ButtonBuildBrewer","ButtonBuildInn"};
-            for(int row=0;row<2;row++)for(int col=0;col<8;col++)
-            {
-                float x=3+col*47,top=3+row*41;bool occupied=false;
-                foreach(string name in names)if(hud.FindName(name) is Button b &&
-                    x<b.Margin.Left+b.Width+2 && x+w+2>b.Margin.Left &&
-                    top<b.Margin.Top+b.Height+2 && top+h+2>b.Margin.Top){occupied=true;break;}
-                if(!occupied){y=top;return x;}
-            }
-            throw new InvalidOperationException("No free native-sized Food menu slot for Fishing Wharf");
         }
         private void Detach()
         {
