@@ -197,4 +197,5 @@ def main():
         run_asset(name, cfg, args)
 
 
-main()
+if __name__ == "__main__":
+    main()

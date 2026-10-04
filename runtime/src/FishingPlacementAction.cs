@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using R3;
+using SHCDESE.API;
+using SHCDESE.EventAPI;
+using SHCDESE.EventAPI.Buildings;
+using SHCDESE.Interop;
+using SHCDESE.Interop.Enums;
+
+namespace ByzantineNaval
+{
+    // A scoped Hunter Hut variant. The ordinary Hunter button and all ordinary
+    // Hunter Huts continue through the unmodified native placement path.
+    internal sealed unsafe class FishingPlacementAction : IDisposable
+    {
+        private const int Scale=3;
+        private const eMappers Mapper=eMappers.MAPPER_HUNTER;
+        private const eStructs Type=eStructs.STRUCT_HUNTERS_HUT;
+        private static readonly eGoods[] ChargedGoods={eGoods.STORED_WOOD_PLANKS,eGoods.STORED_STONE_BLOCKS,
+            eGoods.STORED_IRON_INGOTS,eGoods.STORED_PITCH_RAW};
+        private readonly FishingController fishing;
+        private readonly List<IDisposable> subscriptions=new List<IDisposable>();
+        private readonly Queue<Request> pending=new Queue<Request>();
+        private bool arming,armed,creating,disposed;
+        private int epoch;
+        private sealed class Request { internal int X,Y,Owner,Epoch,MapSize; }
+
+        internal FishingPlacementAction(FishingController controller)
+        {
+            fishing=controller;
+            subscriptions.Add(GameMapperAPI.OnStarted.Observable.Subscribe(Started));
+            subscriptions.Add(GameMapperAPI.OnPlacement.Observable.Subscribe(Placement));
+            subscriptions.Add(BuildingR3EventHooks.OnPlacementValidation.Observable.Subscribe(Validation));
+            subscriptions.Add(MapLoaderR3EventHooks.OnUnloadMap.Observable.Subscribe(_=>Reset()));
+            subscriptions.Add(MapLoaderR3EventHooks.OnLoadMap.Observable.Subscribe(_=>Reset()));
+            subscriptions.Add(MapLoaderR3EventHooks.OnLoadSave.Observable.Subscribe(_=>Reset()));
+            GameTimeManagerAPI.Instance.OnTick+=Tick;
+        }
+        internal bool CanAfford(int owner)
+        {
+            if(disposed || owner<1 || owner>8 || GameNetworkAPI.IsMultiplayerGame())return false;
+            var p=GamePlayerManagerAPI.Instance;var b=GameBuildingManagerAPI.Instance;
+            return p.GetGoodAmount(owner,eGoods.STORED_WOOD_PLANKS)>=b.GetWoodCost(Type) &&
+                p.GetGoodAmount(owner,eGoods.STORED_STONE_BLOCKS)>=b.GetStoneCost(Type) &&
+                p.GetGoodAmount(owner,eGoods.STORED_IRON_INGOTS)>=b.GetIronIngotCost(Type) &&
+                p.GetGoodAmount(owner,eGoods.STORED_PITCH_RAW)>=b.GetRawPitchCost(Type) &&
+                p.GetPlayerGold(owner)>=b.GetGoldCost(Type);
+        }
+        internal bool Begin()
+        {
+            int owner=GamePlayerManagerAPI.Instance.GetLocalPlayerId();
+            if(disposed || !GameMapperAPI.IsAvailable || !CanAfford(owner) || MainControls.instance==null)return false;
+            arming=true;
+            try{return GameMapperAPI.BeginPlacement(Mapper) && armed;}
+            finally{arming=false;}
+        }
+        private void Started(MapperStartedEventArgs e)
+        {
+            // A later ordinary Hunter placement must never inherit our variant.
+            armed=arming && e.Mapper==(int)Mapper && e.Result>=0;
+        }
+        private void Validation(BuildingPlacementValidationEventArgs e)
+        {
+            if(e.Phase!=EventHookPhase.Pre || (!armed && !creating) || e.Mappers!=Mapper ||
+               e.PlayerId!=GamePlayerManagerAPI.Instance.GetLocalPlayerId())return;
+            // Invalid coast adds a native block. Valid coast leaves every native
+            // terrain, ownership, overlap and affordability rule untouched.
+            if(!Site(e.TileX,e.TileY,out _))
+            {
+                if(creating)NavalLog.Info("Fishing Wharf native coast validation blocked at "+e.TileX+","+e.TileY);
+                e.CustomValidationRules=true;e.ForceBlockPlacementState=true;
+            }
+        }
+        private void Placement(MapperPlacementEventArgs e)
+        {
+            if(e.Phase!=EventHookPhase.Pre || !armed || e.Mapper!=(int)Mapper || !e.IsCommittedClick || e.SkipOriginal ||
+               e.PlayerId!=GamePlayerManagerAPI.Instance.GetLocalPlayerId())return;
+            e.SkipOriginal=true;
+            int x=e.CursorTileX-Scale/2,y=e.CursorTileY-Scale/2;
+            if(!e.InGame || !QueuePaid(x,y,e.PlayerId))
+            {NavalLog.Info("Fishing Wharf click rejected at "+x+","+y);return;}
+            NavalLog.Info("Fishing Wharf paid build queued at "+x+","+y);
+        }
+        internal bool RequestPaidForAudit(int topLeftX,int topLeftY,int owner)=>QueuePaid(topLeftX,topLeftY,owner);
+        private bool QueuePaid(int x,int y,int owner)
+        {
+            if(!CanAfford(owner) || !Site(x,y,out _) || pending.Count>=64)return false;
+            pending.Enqueue(new Request{X=x,Y=y,Owner=owner,Epoch=epoch,MapSize=GameTileManagerAPI.Instance.GetCurrentMapSize()});
+            return true;
+        }
+        private static bool Site(int x,int y,out FishingSite site)=>FishingSite.TryFind(x,y,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
+        private void Tick(int tick)
+        {
+            if(disposed || pending.Count==0)return;
+            if(GameNetworkAPI.IsMultiplayerGame()){pending.Clear();return;}
+            for(int n=0;n<8 && pending.Count>0;n++)
+            {
+                var q=pending.Dequeue();
+                if(q.Epoch!=epoch || q.MapSize!=GameTileManagerAPI.Instance.GetCurrentMapSize() ||
+                   !CanAfford(q.Owner) || !Site(q.X,q.Y,out FishingSite site))continue;
+                try
+                {
+                    int[] before=new int[ChargedGoods.Length];
+                    var players=GamePlayerManagerAPI.Instance;
+                    for(int i=0;i<before.Length;i++)before[i]=players.GetGoodAmount(q.Owner,ChargedGoods[i]);
+                    int beforeGold=players.GetPlayerGold(q.Owner);
+                    creating=true;
+                    long result=GameBuildingManagerAPI.Instance.CreatePrefab(q.Owner,q.X,q.Y,Mapper,Scale,0,false);
+                    if(result==0){NavalLog.Warn("Fishing Wharf native placement rejected at "+q.X+","+q.Y);continue;}
+                    int id=Find(q);
+                    if(id>0 && !ReconcileCost(q.Owner,before,beforeGold))
+                    {
+                        GameBuildingManagerAPI.Instance.DeleteBuildingSafe(id);
+                        NavalLog.Error("Fishing Wharf failed to debit native Hunter cost; untagged building removed");
+                        continue;
+                    }
+                    if(id==0 || fishing.TagDock(id,site)==null)
+                    {NavalLog.Error("Fishing Wharf built but could not be tagged; building="+id+" at "+q.X+","+q.Y);continue;}
+                    NavalLog.Info("Fishing Wharf built and tagged at "+q.X+","+q.Y+"; native Hunter cost paid");
+                }
+                catch(Exception ex){NavalLog.Error("Fishing Wharf placement failed: "+ex);}
+                finally{creating=false;}
+            }
+        }
+        private static bool ReconcileCost(int owner,int[] before,int beforeGold)
+        {
+            var p=GamePlayerManagerAPI.Instance;var buildings=GameBuildingManagerAPI.Instance;
+            int[] costs={buildings.GetWoodCost(Type),buildings.GetStoneCost(Type),
+                buildings.GetIronIngotCost(Type),buildings.GetRawPitchCost(Type)};
+            for(int i=0;i<costs.Length;i++)
+            {
+                int after=p.GetGoodAmount(owner,ChargedGoods[i]);
+                int missing=Math.Max(0,costs[i]-(before[i]-after));
+                if(missing>0)p.RemoveGood(owner,ChargedGoods[i],missing);
+                if(p.GetGoodAmount(owner,ChargedGoods[i])>before[i]-costs[i])return false;
+            }
+            int goldCost=buildings.GetGoldCost(Type);
+            int currentGold=p.GetPlayerGold(owner);
+            int remainingGold=Math.Max(0,goldCost-(beforeGold-currentGold));
+            if(remainingGold>0 && !p.SetPlayerGold(owner,currentGold-remainingGold))return false;
+            return p.GetPlayerGold(owner)<=beforeGold-goldCost;
+        }
+        private int Find(Request q)
+        {
+            var span=GameBuildingManagerAPI.Instance.GetBuildingsAsSpan();
+            for(int i=0;i<span.Length;i++)
+            {
+                int global=(int)span[i].r_GlobalId;
+                if(span[i].r_BuildingType==Type && span[i].r_PlayerIdOwner==q.Owner &&
+                    span[i].r_TilePositionXBegin==q.X && span[i].r_TilePositionYBegin==q.Y &&
+                    !fishing.Store.Docks.Exists(d=>d.Global==global))return i+1;
+            }
+            return 0;
+        }
+        internal void Update(){if(armed && (MainControls.instance==null || MainControls.instance.CurrentAction!=5))armed=false;}
+        private void Reset(){epoch++;pending.Clear();armed=arming=creating=false;}
+        public void Dispose()
+        {
+            if(disposed)return;disposed=true;GameTimeManagerAPI.Instance.OnTick-=Tick;
+            foreach(var s in subscriptions)s.Dispose();subscriptions.Clear();pending.Clear();
+        }
+    }
+}

@@ -19,6 +19,9 @@
   [UAL2](https://quaternius.com/packs/universalanimationlibrary2.html).
 
 This directory is a separate naval asset assembly. Never edit sibling models.
-Review draft boat/crew fitting before a full sprite bake. Use native source clips
-and preserve hands; do not author fingers independently. Record source hashes,
-dimensions, seats, working positions, waterline and exported animation timing.
+`art/tools/render_fishing_sprites.py` places five copies of the source fisherman
+in the hull and renders eight directions with a gentle boat bob. The sailing
+crew posture is a static source-clip pose; net casting and hauling animations
+have not been built. Preserve hands; do not author fingers independently.
+Record source hashes, dimensions, seats, working positions, waterline and
+exported animation timing as the art is refined.

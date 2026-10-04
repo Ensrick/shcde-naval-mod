@@ -29,10 +29,11 @@ namespace ByzantineNaval
         internal static int ButtonOffsetX;
         internal static int ButtonOffsetY = -50;
         internal static int ButtonHeight = 55;
+        internal static bool EnableFishing = true;
     }
 
     /// <summary>
-    /// Milestone 1 of the naval mod: three placeholder ships on a tagged Catapult carrier. Editor
+    /// Naval ships on a tagged Catapult carrier plus an owned coastal fishery. Editor
     /// buttons put a ship on a sea tile, ships sail on water only through the plugin's planner, troops
     /// board by walking to a ship and unload on a land target; ships persist through ModSaveDataAPI.
     /// Single player only. Mechanism: docs/NAVAL_FEASIBILITY.md; test steps: docs/TEST_PLAN_M1.md.
@@ -45,8 +46,8 @@ namespace ByzantineNaval
     public sealed class NavalPlugin : BaseUnityPlugin
     {
         public const string Guid = "ByzantineNaval";
-        public const string Name = "Byzantine naval (milestone 1)";
-        public const string Version = "0.1.6";
+        public const string Name = "Byzantine naval and Fishing Wharf";
+        public const string Version = "0.2.0";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -59,6 +60,10 @@ namespace ByzantineNaval
         private static ShipCrewRequirement crewRequirement;
         private static ShipStepGuard stepGuard;
         private static ShipNativeNavigation navigation;
+        private static FishingController fishing;
+        private static FishingPlacementAction fishPlacement;
+        private static FishingBuildButton fishButton;
+        private static FishingGranaryPanel fishPanel;
 
         private void Awake()
         {
@@ -108,6 +113,8 @@ namespace ByzantineNaval
                 "Vertical offset of a ship button from its culture's first troop button (pixels). -50 = directly above the row, the most the HUD clip shows; 0 = in the row (then set ButtonOffsetX past the last troop button).").Value, -50, 40);
             NavalConfig.ButtonHeight = Mathf.Clamp(Config.Bind("Editor", "ButtonHeight", 55,
                 "Height of a ship button (pixels); the width follows the row's first native button.").Value, 30, 70);
+            NavalConfig.EnableFishing = Config.Bind("Fishing", "Enabled", true,
+                "Enable the single-player Fishing Wharf prototype, with its own Fish stock and native Hunter Hut build cost.").Value;
             if (!pluginEnabled)
             {
                 NavalLog.Info("switched off in the config; no hooks installed");
@@ -166,6 +173,16 @@ namespace ByzantineNaval
                 ShipSprites.Install(loaded, controller, placement);
                 shipInput = new ShipInput(controller);
                 crewRequirement = new ShipCrewRequirement(controller, nativeModule);
+                bool fishingTest = HeadlessFishingTest.IsRequested();
+                if (fishingTest || NavalConfig.EnableFishing && loaded.Exists(a => a.Kind.Key == "fishing"))
+                {
+                    fishing = new FishingController(controller, nativeModule);
+                    fishPlacement = new FishingPlacementAction(fishing);
+                    fishButton = new FishingBuildButton(fishPlacement, Path.Combine(pluginDirectory, "assets"));
+                    fishPanel = new FishingGranaryPanel(fishing, Path.Combine(pluginDirectory, "assets"));
+                    NavalLog.Info("Fishing Wharf runtime enabled; separate Fish ledger and native Hunter cost");
+                }
+                else if (NavalConfig.EnableFishing) NavalLog.Warn("Fishing Wharf disabled because the fishing boat atlas is missing");
                 NavalLog.Info($"ready: {loaded.Count} ship kind(s), carrier Catapult (type {ShipCatalog.CarrierChimp}, GM {ShipCatalog.CarrierGm}), editor tool {mapper}, " +
                     $"movementMode={NavalConfig.MovementMode} speedTier={NavalConfig.SpeedTier} capacities " +
                     string.Join("/", Array.ConvertAll(ShipCatalog.Kinds, k => k.DisplayName + "=" + k.Capacity)));
@@ -178,6 +195,8 @@ namespace ByzantineNaval
                 stepGuard = null;
                 crewRequirement?.Dispose();
                 crewRequirement = null;
+                fishPlacement?.Dispose(); fishPlacement = null;
+                fishing?.Dispose(); fishing = null;
                 shipInput?.Dispose();
                 shipInput = null;
                 placement?.Dispose();
@@ -191,12 +210,15 @@ namespace ByzantineNaval
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
-                HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, nativeModule);
+                HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, fishing, fishPlacement);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
                     fishingTest?.Tick();
                     buttons?.Update();
+                    fishPlacement?.Update();
+                    fishButton?.Update();
+                    fishPanel?.Update();
                     ShipSprites.Refresh();
                 });
                 NavalLog.Info($"per-frame driver running (editor ship buttons above the troop rows, offset {NavalConfig.ButtonOffsetX},{NavalConfig.ButtonOffsetY}; sprite refresh); " +

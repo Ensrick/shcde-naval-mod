@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "art", "out")
 CONFIG = os.path.join(ROOT, "art", "sprite_config.json")
-SHIPS = [("dromon", "ship_dromon"), ("dhow", "ship_dhow"), ("cog", "ship_cog")]
+SHIPS = [("dromon", "ship_dromon"), ("dhow", "ship_dhow"), ("cog", "ship_cog"), ("fishing", "ship_fishing")]
 PHASES, FACINGS = 5, 8
 MAX_WIDTH = 4096
 PAD = 2
@@ -95,7 +95,8 @@ def pack(kind, folder, pivot):
     # Editor icon: the front rest pose scaled into 44x55.
     icon_dir = os.path.join(OUT, "packed", "assets")
     os.makedirs(icon_dir, exist_ok=True)
-    front = [fr for fr in frames if fr[0] == 0 and fr[1] == 3][0][2].copy()
+    icon_facing = 1 if kind == "fishing" else 3  # side view reads as a boat at 44 pixels
+    front = [fr for fr in frames if fr[0] == 0 and fr[1] == icon_facing][0][2].copy()
     front.thumbnail((44, 55), Image.LANCZOS)
     icon = Image.new("RGBA", (44, 55), (0, 0, 0, 0))
     icon.paste(front, ((44 - front.size[0]) // 2, (55 - front.size[1]) // 2))

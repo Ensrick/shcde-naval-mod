@@ -15,7 +15,7 @@ try {
     & (Join-Path $PSScriptRoot 'test-headless.ps1') -Scenario fishing -TimeoutSeconds 660
 } finally {
     # Unity may have reported exit while Windows is still removing its process entry.
-    for($fishWait=0;$fishWait -lt 10 -and (Get-Process -Name $script:GameProcess -ErrorAction SilentlyContinue);$fishWait++){Start-Sleep -Milliseconds 500}
+    for($fishWait=0;$fishWait -lt 120 -and (Get-Process -Name $script:GameProcess -ErrorAction SilentlyContinue);$fishWait++){Start-Sleep -Milliseconds 500}
     Assert-GameClosed
     Copy-Item -LiteralPath $fishBackup -Destination $fishPlugin
     if((Get-FileHash -LiteralPath $fishPlugin).Hash -ne $fishOriginalHash){throw 'Accepted naval DLL restore hash mismatch'}

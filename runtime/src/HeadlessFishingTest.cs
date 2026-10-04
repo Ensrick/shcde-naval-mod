@@ -14,24 +14,27 @@ namespace ByzantineNaval
     {
         private readonly ShipController ships;
         private readonly FishingController fishing;
+        private readonly FishingPlacementAction placement;
         private readonly string result;
         private readonly Queue<(int x,int y)> paint=new Queue<(int,int)>();
         private FishingDock dock;
-        private int stage,granary,ordinaryHunter;
+        private int stage,granary,ordinaryHunter,woodBefore,woodCost,woodAttempts,storageId,storageGlobal;
         private uint originalMeat;
         private float next,deadline;
         private bool done;
         private System.Type counterType;
-        internal static HeadlessFishingTest Create(ShipController ships,IntPtr module)
+        internal static bool IsRequested()=>Environment.GetCommandLineArgs().Contains("-naval-fishing-test");
+        internal static HeadlessFishingTest Create(ShipController ships,FishingController fishing,FishingPlacementAction placement)
         {
             var args=Environment.GetCommandLineArgs();if(!args.Contains("-naval-fishing-test"))return null;
             int index=Array.IndexOf(args,"-naval-test-result");
             if(!Application.isBatchMode || index<0 || index+1>=args.Length)throw new InvalidOperationException("Fishing test requires batch mode and result path");
-            return new HeadlessFishingTest(ships,module,args[index+1]);
+            if(fishing==null || placement==null)throw new InvalidOperationException("Fishing controller/placement was not installed for the test");
+            return new HeadlessFishingTest(ships,fishing,placement,args[index+1]);
         }
-        private HeadlessFishingTest(ShipController s,IntPtr module,string path)
+        private HeadlessFishingTest(ShipController s,FishingController controller,FishingPlacementAction build,string path)
         {
-            ships=s;fishing=new FishingController(s,module){FishingTicks=64};result=Path.GetFullPath(path);deadline=Time.realtimeSinceStartup+300;Note("START fishing prototype native test");
+            ships=s;fishing=controller;placement=build;fishing.FishingTicks=64;result=Path.GetFullPath(path);deadline=Time.realtimeSinceStartup+300;Note("START fishing prototype native test");
         }
         private void Note(string s){NavalLog.Info("FISH_TEST "+s);File.AppendAllText(result+".trace",s+Environment.NewLine);}
         private static void Require(bool ok,string s){if(!ok)throw new InvalidOperationException(s);}
@@ -82,8 +85,46 @@ namespace ByzantineNaval
                         Require(!FishingSite.TryFind(375,403,WaterMap.IsWalkableLand,WaterMap.IsWater,out _),"Inland dock allowed");
                         int keepType=(int)eStructs.STRUCT_KEEP_ONE;
                         Require(Prefab((int)eMappers.MAPPER_KEEP1,378,384,7,keepType)>0,"Native keep fixture failed");
-                        int dockId=Prefab(78,site.X,site.Y,3,7);
-                        Require(dockId>0,"Native Hunter prefab failed");dock=fishing.TagDock(dockId,site);Require(dock!=null,"Dock tag failed");
+                        // The map-editor fixture has no ordinary skirmish stockpile
+                        // placement state. Bypass applies ONLY to the test storage
+                        // building; the Fishing Wharf itself uses full native rules.
+                        long stockpile=GameBuildingManagerAPI.Instance.CreatePrefab(1,365,398,eMappers.MAPPER_STORES,5,0,true,true);
+                        Note("Fixture stockpile result="+stockpile);
+                        if(stockpile==0)
+                        {
+                            // Some map-editor maps only accept the Stores mapper
+                            // through the editor cursor, unlike normal structures.
+                            EngineInterface.StartMapperItem((int)eMappers.MAPPER_STORES);
+                            EngineInterface.PlaceMapperItem((int)eMappers.MAPPER_STORES,365,398,1,1,false,false,1);
+                            MainControls.instance.StopAllPlacement();
+                        }
+                        bool hasStorage=false;
+                        var existingBuildings=GameBuildingManagerAPI.Instance.GetBuildingsAsSpan();
+                        for(int i=0;i<existingBuildings.Length;i++)if(existingBuildings[i].r_BuildingType==eStructs.STRUCT_GOODS_YARD &&
+                            existingBuildings[i].r_PlayerIdOwner==1 &&
+                            (existingBuildings[i].r_AliveState==AliveState.IsAlive || existingBuildings[i].r_AliveState==AliveState.NeedsInit))
+                            {hasStorage=true;storageId=i+1;storageGlobal=(int)existingBuildings[i].r_GlobalId;break;}
+                        Require(hasStorage,"Native stockpile fixture failed (prefab and editor mapper)");
+                        stage=30;next=now+2;return;
+                    }
+                    if(stage==30)
+                    {
+                        FishingSite site=null;
+                        for(int x=397;x<=405 && site==null;x++)FishingSite.TryFind(x,403,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
+                        Require(site!=null,"Coast disappeared while stockpile initialized");
+                        woodCost=GameBuildingManagerAPI.Instance.GetWoodCost(eStructs.STRUCT_HUNTERS_HUT);
+                        bool added=GamePlayerManagerAPI.Instance.TryAddGood(1,eGoods.STORED_WOOD_PLANKS,50);
+                        if(!added && woodAttempts==0)
+                            added=GameBuildingManagerAPI.Instance.AddGoodToGoodsyard(storageId,storageGlobal,eGoods.STORED_WOOD_PLANKS,50,100,true);
+                        woodBefore=GamePlayerManagerAPI.Instance.GetGoodAmount(1,eGoods.STORED_WOOD_PLANKS);
+                        if(!added && woodBefore<woodCost)
+                        {
+                            Require(++woodAttempts<12,"Could not stockpile fixture wood after storage initialized");
+                            next=now+1;return;
+                        }
+                        Require(woodBefore>=woodCost,"Fixture could not afford Fishing Wharf");
+                        Require(!placement.RequestPaidForAudit(375,403,1),"Inland paid placement queued");
+                        Require(placement.RequestPaidForAudit(site.X,site.Y,1),"Coastal paid placement did not queue");
                         int gm=(int)eMappers.MAPPER_GRANARY;
                         int gid=Prefab(gm,380,399,4,(int)eStructs.STRUCT_GRANARY);Require(gid>0,"Native granary prefab failed");
                         GameBuildingManagerAPI.Instance.TryGetBuildingById(gid,out GameBuilding* g);granary=(int)g->r_GlobalId;originalMeat=g->r_MeatAmount;
@@ -93,11 +134,19 @@ namespace ByzantineNaval
                             int worker=(int)GameUnitManagerAPI.Instance.CreateUnitWorld(1,1,(390+i)*8,408*8,8,eChimps.CHIMP_TYPE_PEASANT);
                             Require(worker>0,"Peasant fixture failed");Note("Fixture peasant unit="+worker);
                         }
-                        Note($"Dock {dockId} at {site.X},{site.Y}, berth {site.BerthX},{site.BerthY}; granary {gid}; seven native idle peasants");
+                        Note($"Paid Fishing Wharf queued at {site.X},{site.Y}, berth {site.BerthX},{site.BerthY}; wood {woodBefore} cost {woodCost}; granary {gid}; seven native idle peasants");
                         stage=4;deadline=now+220;return;
                     }
                     if(stage==4)
                     {
+                        if(dock==null)
+                        {
+                            dock=fishing.Store.Docks.FirstOrDefault();
+                            if(dock==null)return;
+                            int woodAfter=GamePlayerManagerAPI.Instance.GetGoodAmount(1,eGoods.STORED_WOOD_PLANKS);
+                            Require(woodAfter==woodBefore-woodCost,"Paid Fishing Wharf wood debit mismatch: before="+woodBefore+" cost="+woodCost+" after="+woodAfter);
+                            Note("Paid coast-only native placement and wood debit verified; tagged dock "+dock.Global);
+                        }
                         if(dock.Boat==0)return;
                         Require(dock.Crew.Count==5 && dock.Aboard.Count==5,"Boat departed under-crewed");
                         foreach(int global in dock.Crew)
@@ -133,7 +182,7 @@ namespace ByzantineNaval
                         Require(dock.Delivered>=12 && fishing.Store.Fish[granary]>=12,"Saved Fish stock lost");
                         if(dock.Trips<2)return;
                         Require(dock.Delivered==24 && fishing.Store.Fish[granary]==24,"Post-load catch duplicated or lost");
-                        Finish(true,"Two native fishing deliveries and actual save/load; prototype Fish ledger only, no food consumption/UI yet");
+                        Finish(true,"Paid coastal wharf, two Fish deliveries and native save/load; granary HUD awaits manual review; Fish consumption not implemented");
                     }
                 }
             }

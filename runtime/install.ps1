@@ -43,7 +43,8 @@ $minimumExtender = [version]'2.10.4'
 $ships = @(
     @{ kind = 'dromon'; folder = 'ship_dromon' },
     @{ kind = 'dhow';   folder = 'ship_dhow' },
-    @{ kind = 'cog';    folder = 'ship_cog' }
+    @{ kind = 'cog';    folder = 'ship_cog' },
+    @{ kind = 'fishing'; folder = 'ship_fishing' }
 )
 
 if (-not $DryRun) { Assert-GameClosed }
@@ -93,6 +94,8 @@ function Add-ToPlan([string]$source, [string]$relative) {
 }
 Add-ToPlan $dll 'ByzantineNaval.dll'
 Add-ToPlan (Join-Path $runtime 'info.json') 'info.json'
+Add-ToPlan (Join-Path $repo 'art\fishing\SOURCES.md') 'CREDITS_fishing.md'
+Add-ToPlan (Join-Path (Join-Path $packed 'assets') 'fish_placeholder.png') 'assets\fish_placeholder.png'
 $shipSummaries = @()
 foreach ($ship in $ships) {
     $folder = Join-Path $packed $ship.folder

@@ -7,17 +7,20 @@ Civilian and military boats must ignore one another's collision reservations.
 
 ## Status and boundaries
 
-This is a **headless integration candidate**, not a deployed fishing building.
-Accepted naval 0.1.6 remains the normal installed build. The candidate runner
-temporarily substitutes its DLL only while running its own hidden test process
-and restores the accepted DLL afterwards. Do not launch a visible game or
-replace a running user session. No sibling source or assets are modified.
+The original headless prototype passed. Version 0.2.0 adds a skirmish Food-menu
+button, paid coast-only placement, a five-person Iolla fishing boat atlas, and a
+Fish icon/count on selected granaries; see [skirmish test](FISHING_WHARF_SKIRMISH.md).
+The candidate runner temporarily substitutes its DLL only while running its
+own hidden test process and restores the accepted DLL afterwards. Do not launch
+a visible game or replace a running user session. No sibling source or assets
+are modified.
 
 The executable prototype uses an individually tagged native Hunter's Hut as its
 land workplace, five mod-owned crew identities, a separate fishing ship identity, and a Fish
 ledger keyed by stable granary identity. No ordinary Hunter's Hut is retagged.
-The prototype ship has no game art yet: its native test carrier is a Catapult.
-The boat/fisherman Blender assembly is a separate review draft.
+The native carrier is still a tagged Catapult, but its visible fishing atlas
+is rendered from the licensed Iolla hull and Quaternius crew. The native
+Hunter Hut remains a placeholder for the shore building art.
 
 The provisional constants are five workers, twelve Fish per trip, a 24-tile
 radius from the home berth, and 480 simulation ticks fishing (64 in the test).
@@ -26,11 +29,10 @@ shoreline checks remain active. Dynamic civilian/military reservations are
 filtered symmetrically, while both military/military and civilian/civilian
 avoidance remain. These are test values, not a balance decision.
 
-**Fish is not native meat.** The candidate's separate granary ledger has a test
-capacity of 100. It is not integrated into native food consumption, variety,
-capacity sharing, HUD, trade, or AI. Do not enable ordinary production until
-those adapters and the labour lifecycle pass their gates. No vanilla food enum
-or array has been extended blindly.
+**Fish is not native meat.** The separate granary ledger has a provisional
+capacity of 100 and a read-only HUD placeholder. It is not integrated into
+native food consumption, variety, capacity sharing, trade, or AI. No vanilla
+food enum or array has been extended blindly.
 
 ## Running the evidence
 
@@ -132,17 +134,27 @@ sprite renders. No expensive full bake before review.
 
 ## Remaining release gates
 
-- Native full-trip and save/load gate passed; normal controlled game review remains.
+- Paid coastal placement, native full-trip and save/load gates passed; normal
+  skirmish GUI and art review remain.
 - Missing/dead crew replacement, boat loss, dock destruction/capture,
   disconnected/full/destroyed granary, blocked berth, and bounded retry states.
 - Safe unload on plugin disable and removal; no permanently hidden workers.
-- Native coastal placement preview + paid build button, costs, selection panel,
-  visible dock and boat sprites; no unlabelled Hunter replacement.
+- Native coastal placement preview, paid build button and boat sprites are in
+  0.2.0; the shore building still uses Hunter art. Manually review the button,
+  selection readout and granary Fish placeholder in skirmish.
 - Real Fish food adapters described in `COASTAL_STRUCTURES_AND_FISH.md`.
 - Regression run of the accepted military movement suite after final changes.
 
 ## Results
 
+- Native **PASS**: `runtime/test-output/20261004-002348/result.txt`. A paid
+  coast-only wharf rejected inland placement, deducted exactly 5 wood (50 to
+  45), recruited/boarded five existing peasants, completed two 12-Fish
+  deliveries, and preserved Fish and crew across a real native save/load.
+  This test temporarily installed candidate DLL
+  `6981EC503521BA0D32601599B6D55B10C8DDAE2EFBF542BDB6F3B6F9F6E296A6`
+  and restored the accepted 0.1.6 DLL after exit. It does not certify the
+  visible build button or granary panel; those need the author's skirmish QA.
 - Offline: 31,845 assertions passed, including new coast/traffic/cargo/save tests.
 - Native **PASS**: `runtime/test-output/20261003-232232/result.txt`, finished
   23:28 local. Five existing peasants were assigned, walked to the dock and

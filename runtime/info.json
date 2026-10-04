@@ -1,8 +1,8 @@
 {
   "GUID": "ByzantineNaval",
   "Author": "Local preview",
-  "Name": "Byzantine naval (milestone 1)",
-  "Description": "Sea-only ship movement candidate with command diagnostics and native build guard. Passenger boarding remains experimental and disabled by default. Single player only.",
-  "Version": "0.1.6",
+  "Name": "Byzantine naval and Fishing Wharf",
+  "Description": "Sea-only ships plus a coastal Fishing Wharf prototype. Five workers sail to fishing spots and store separate Fish in granaries. Fish consumption is not implemented. Single player only.",
+  "Version": "0.2.0",
   "Manifest": 1
 }

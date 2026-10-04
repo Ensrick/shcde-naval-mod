@@ -1,7 +1,12 @@
 # Naval placeholder sprite pipeline
 
 PLACEHOLDER art only: low-poly Blender primitives, flat colours, made from scratch. No stock DE art and no
-Firefly assets. Renders go to `art/out/` (git-ignored). Nothing is installed into the game.
+Firefly assets. Renders go to `art/out/` (git-ignored); the installer copies
+reviewed packed atlases into the game.
+
+The Fishing Wharf is a separate licensed-source extension: Iolla boat (CC BY 4.0)
+and Quaternius crew (CC0). Its source and credits are in `art/fishing/SOURCES.md`;
+see `docs/FISHING_WHARF_SKIRMISH.md` for the render and packing commands.
 
 ## Run
 

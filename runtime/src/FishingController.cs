@@ -13,8 +13,8 @@ using SHCDESE.Interop.Enums;
 
 namespace ByzantineNaval
 {
-    // Experimental adapter. Enabled only by the explicit headless fishing test until
-    // lifecycle and save/load are proven. Native routines are pinned by NativeBuildGuard.
+    // Single-player Fishing Wharf prototype. Native routines are pinned by
+    // NativeBuildGuard; only tagged Hunter Huts enter this controller.
     internal sealed unsafe class FishingController : IDisposable
     {
         internal const string SaveKey="ByzantineNaval.Fisheries";
@@ -136,7 +136,8 @@ namespace ByzantineNaval
                 if(!GameUnitManagerAPI.Instance.IsVisualHidden(boardedId))GameUnitManagerAPI.Instance.SetVisualHidden(boardedId,true);
                 GameUnitManagerAPI.Instance.SetSelectable(boardedId,false);
             }
-            if(d.Phase!=FishingPhase.Staffing && d.Crew.Any(g=>NativeUnit.AliveByGlobal(g,out _)==null)){d.Phase=FishingPhase.Blocked;Note(d,"crew member lost; trip suspended");return;}
+            if(d.Phase!=FishingPhase.Staffing && d.Crew.Any(g=>NativeUnit.AliveByGlobal(g,out _)==null))
+            {ResetTrip(d,"crew member lost; returning surviving crew to the wharf");return;}
             if(d.Phase==FishingPhase.Staffing)
             {
                 b->r_TotalWorkersRequired=CrewRequired;
@@ -176,7 +177,7 @@ namespace ByzantineNaval
                 BeginTrip(d);return;
             }
             GameUnit* boat=NativeUnit.AliveByGlobal(d.Boat,out _);
-            if(boat==null){d.Phase=FishingPhase.Blocked;Note(d,"boat lost; awaiting loss-handling review");return;}
+            if(boat==null){ResetTrip(d,"boat lost; preparing replacement voyage");return;}
             if((tick&63)==0)GameUnitManagerAPI.Instance.SetSelectable(GameUnitManagerAPI.Instance.GetByGlobalId(d.Boat),false);
             if(d.Phase==FishingPhase.Outbound)
             {
@@ -202,6 +203,13 @@ namespace ByzantineNaval
                 if(g==null || g->r_PlayerIdOwner!=d.Owner){d.Phase=FishingPhase.Returning;return;}
                 if(!Arrived(u,g->r_TileAccessPositionX,g->r_TileAccessPositionY))return;
                 Store.Fish.TryGetValue(d.Granary,out int stored);
+                if(stored>=100)
+                {
+                    int previous=d.Granary;
+                    if(FindGranary(d,out GameBuilding* alternate) && d.Granary!=previous)
+                        GameUnitManagerAPI.Instance.MoveToTile(id,alternate->r_TileAccessPositionX,alternate->r_TileAccessPositionY);
+                    return;
+                }
                 // Prototype ledger capacity, separate from native food. Full consumption/HUD
                 // integration is intentionally not advertised by this experimental adapter.
                 int accepted=Store.Deposit(d.Granary,d.Cargo,Math.Max(0,100-stored));
@@ -257,6 +265,7 @@ namespace ByzantineNaval
             {
                 ref GameBuilding b=ref all[i];
                 if(b.r_AliveState!=AliveState.IsAlive || b.r_PlayerIdOwner!=d.Owner || b.r_BuildingType!=eStructs.STRUCT_GRANARY)continue;
+                if(Store.Fish.TryGetValue((int)b.r_GlobalId,out int fish) && fish>=100)continue;
                 int dist=NativeUnit.Chebyshev(d.Site.X,d.Site.Y,b.r_TileAccessPositionX,b.r_TileAccessPositionY);
                 if(dist>=best)continue;
                 if(!GameBuildingManagerAPI.Instance.TryGetBuildingById(i+1,out found))continue;
@@ -267,7 +276,29 @@ namespace ByzantineNaval
         private void Retire(FishingDock d)
         {
             foreach(int g in d.Crew)Unboard(d,g);
+            int boatId=GameUnitManagerAPI.Instance.GetByGlobalId(d.Boat);
+            if(boatId>0)GameUnitManagerAPI.Instance.DeleteUnitSafe(boatId);
             Store.Docks.Remove(d);Note(d,"workplace removed; crew restored for native job reassignment");
+        }
+        private void ResetTrip(FishingDock d,string reason)
+        {
+            foreach(int g in d.Aboard.ToArray())Unboard(d,g);
+            GameBuilding* home=Building(d.Global,out _);
+            foreach(int g in d.Crew)
+            {
+                GameUnit* u=NativeUnit.AliveByGlobal(g,out int id);
+                if(u==null)continue;
+                u->r_CarryOverGoodsAmount=0;
+                if(home!=null && !NativeUnit.IsMoving(u) &&
+                   !Near(u,home->r_TileAccessPositionX,home->r_TileAccessPositionY,0))
+                    GameUnitManagerAPI.Instance.MoveToTile(id,home->r_TileAccessPositionX,home->r_TileAccessPositionY);
+            }
+            int boatId=GameUnitManagerAPI.Instance.GetByGlobalId(d.Boat);
+            if(boatId>0)GameUnitManagerAPI.Instance.DeleteUnitSafe(boatId);
+            d.Crew.RemoveAll(g=>NativeUnit.AliveByGlobal(g,out _)==null);
+            d.Boat=d.Cargo=d.Granary=d.Remaining=0;
+            d.Phase=FishingPhase.Staffing;
+            Note(d,reason);
         }
         private static bool Near(GameUnit* u,int x,int y,int range) => u!=null && NativeUnit.Chebyshev(NativeUnit.TileX(u),NativeUnit.TileY(u),x,y)<=range;
         private static bool Arrived(GameUnit* u,int x,int y)=>Near(u,x,y,0) && !NativeUnit.IsMoving(u);
