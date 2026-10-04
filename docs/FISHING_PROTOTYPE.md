@@ -147,6 +147,14 @@ sprite renders. No expensive full bake before review.
 
 ## Results
 
+- Installed 0.2.0 native **PASS**: `runtime/test-output/20261004-004110/result.txt`.
+  The packaged four-atlas build attached the Food-page button at `(10,-42)`
+  above the native Hunter, charged 5 wood for the coastal wharf, completed two
+  12-Fish deliveries, and preserved crew and stock through a real save/load.
+  Tested installed DLL SHA-256:
+  `61E511CA126E4E1BA53683E0EDAE7BE5D1CBC7265302C3917F8144CBAB829E01`.
+  The button's visual appearance and selected-Granary readout still require
+  the author's visible skirmish QA. Fish is not yet consumable food.
 - Native **PASS**: `runtime/test-output/20261004-002348/result.txt`. A paid
   coast-only wharf rejected inland placement, deducted exactly 5 wood (50 to
   45), recruited/boarded five existing peasants, completed two 12-Fish
@@ -162,10 +170,10 @@ sprite renders. No expensive full bake before review.
   occurred between deliveries. Both civilian/military reservation views passed;
   a military ship was parked on the home berth throughout the voyages. Native
   meat was unchanged; the ordinary Hunter's Hut retained its normal staffing.
-- Tested DLL SHA-256:
+- Earlier prototype DLL SHA-256:
   `124DD997F963C3B4109DF601B12D20332E0894433961D045FCF38760FD4CF122`.
-  Rebuilding the final runtime source reproduces this exact hash.
-- Accepted installed DLL restored and hash-verified:
+  Rebuilding that earlier prototype source reproduced this exact hash.
+- Earlier accepted 0.1.6 DLL was restored and hash-verified before the 0.2.0 install:
   `9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6`.
 - Compact durable evidence: `docs/fishing-prototype-validation.json` and
   `docs/fishing-prototype-native-pass.txt`. Detailed runtime logs remain ignored.

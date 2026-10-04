@@ -1,31 +1,34 @@
 {
   "schema": "byzantine_naval_installed/1",
   "installed": true,
-  "name": "Byzantine naval (milestone 1)",
-  "version": "0.1.6",
-  "installedAt": "2026-10-03T17:34:59-05:00",
+  "name": "Byzantine naval and Fishing Wharf",
+  "version": "0.2.0",
+  "installedAt": "2026-10-04T00:41:00-05:00",
   "game": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition",
   "scriptExtender": "2.12.0",
-  "sourceCommit": "217497625d35dca30dfc85e11c5228cd0489f41b",
-  "workingTreeChanges": [
-    " M runtime/ByzantineNaval.csproj",
-    " M runtime/CHANGELOG.md",
-    " M runtime/README.md",
-    " M runtime/src/HeadlessMovementTest.cs",
-    " M runtime/src/ShipNativeNavigation.cs",
-    " M runtime/test-headless.ps1"
-  ],
+  "sourceCommit": "1adaae78381d9dc4ad3d1761f5a92812f18a9822",
+  "workingTreeChanges": [],
   "pluginFolder": "BepInEx\\plugins\\ByzantineNaval",
   "files": [
     {
       "path": "ByzantineNaval.dll",
-      "sha256": "9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6",
-      "bytes": 139776
+      "sha256": "61E511CA126E4E1BA53683E0EDAE7BE5D1CBC7265302C3917F8144CBAB829E01",
+      "bytes": 175104
     },
     {
       "path": "info.json",
-      "sha256": "A87BAEEC0AB9AA6EF1D0A3B9DB077423C3EEB4D1E96B4EC0757466F2EA5EADCE",
-      "bytes": 329
+      "sha256": "63525538184910DB32C75F925768D8809620861E7F820F9519AF913A041702B1",
+      "bytes": 351
+    },
+    {
+      "path": "CREDITS_fishing.md",
+      "sha256": "665B101AA75F6BF2079C11ECAD810E9C743D57AEC87B27341E53195A1AB69770",
+      "bytes": 1831
+    },
+    {
+      "path": "assets\\fish_placeholder.png",
+      "sha256": "1ED74C054086C712160B7178E42007DB19F8A836480D152F603DBFD50EB02A75",
+      "bytes": 593
     },
     {
       "path": "art\\ship_dromon\\atlas.png",
@@ -86,6 +89,26 @@
       "path": "assets\\menu_cog.png",
       "sha256": "89B716AEB908A890939A2FB928E5EE7A7892FEDB32E9BE317C9F7350748E71BB",
       "bytes": 3078
+    },
+    {
+      "path": "art\\ship_fishing\\atlas.png",
+      "sha256": "D2D47AEE881874C9BC4FC7231148177F042669424B962EBAC0D1B61165915BAA",
+      "bytes": 3224346
+    },
+    {
+      "path": "art\\ship_fishing\\atlas_m.png",
+      "sha256": "BECC8B9BF391DA818B49212DE837E26F8CAC36924F8C91E3F5D25BF42CCA4A1C",
+      "bytes": 516510
+    },
+    {
+      "path": "art\\ship_fishing\\atlas.txt",
+      "sha256": "1DF480A59B15E1A1983255CEC45225CDAC0FF01F8E9176948F0BD1E6705622BB",
+      "bytes": 2045
+    },
+    {
+      "path": "assets\\menu_fishing.png",
+      "sha256": "E7271119861015F4F277377FBDF2B38AE4362D101C90943CBF0E03950155C81A",
+      "bytes": 3356
     }
   ],
   "ships": [
@@ -103,6 +126,11 @@
       "kind": "cog",
       "installed": true,
       "frames": 40
+    },
+    {
+      "kind": "fishing",
+      "installed": true,
+      "frames": 40
     }
   ],
   "config": {
@@ -111,21 +139,11 @@
     "existedBeforeFirstInstall": false
   },
   "replacedEarlierInstall": true,
-  "earlierInstallMovedTo": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.1.6-install-20261003-173458",
+  "earlierInstallMovedTo": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.2.0-install-20261004-004059",
   "validation": {
     "build": "0 warnings, 0 errors (--no-incremental)",
-    "otherFilesCompared": 2047,
-    "otherFilesChanged": [],
-    "nativeMovement": {
-      "result": "PASS",
-      "run": "runtime/test-output/20261003-173526",
-      "pluginSha256": "9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6",
-      "sourceStateCommit": "55b7a3465f19402c6bc38ecf09bde98999bb0973",
-      "hullChecks": 1479,
-      "collisionWaits": 22,
-      "authorVisualQA": "accepted for observed movement on 2026-10-03; author reports: All seems to work!",
-      "authorVisualQAScope": "General movement confirmation; does not separately confirm every automated case or transport, combat, AI, mixed-domain orders, patrol or heavy traffic."
-    }
+    "otherFilesCompared": 4506,
+    "otherFilesChanged": []
   },
   "gameStarted": false
 }
