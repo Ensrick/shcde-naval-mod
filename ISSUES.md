@@ -1,0 +1,25 @@
+# Naval backlog
+
+Same columns and state words as ../shcde-byzantine-mod/ISSUES.md (open, staged, QA, accepted,
+later, moot). A compile, a loaded plugin or a rendered ship does not establish gameplay; an item is
+accepted only when the author confirms it in game. Seeded 2026-10-04 from the tracking table in
+docs/NAVAL_IMPLEMENTATION_PLAN.md and the gate table in docs/COASTAL_STRUCTURES_AND_FISH.md; those
+tables stay as they are until their owner points them here. Row owner: the session that edits the row.
+
+| ID | Issue | State and acceptance |
+|---|---|---|
+| N-01 | Native ship orders and reliable movement | **accepted** for movement (0.1.6 native suite PASS; author 2026-10-03: "All seems to work!"). Mixed-domain orders and indefinite patrol remain open. |
+| N-02 | Sea-only terrain policy and valid start and destination checks | **QA**: the 0.1.6 suite passes real-sea sailing and land and river rejection. |
+| N-03 | Large hull clearance, turning, ship reservations | **QA**: 69-cell hull, swept collision and distinct destinations pass the suite; heavy-traffic recovery open; new art needs clearance review. |
+| N-04 | Passenger lifecycle and native spatial registration | **open**; required before trusting transport. |
+| N-05 | Capacity, UI, saves, sinking and recovery | **open**; required for transport QA at the intended scale. |
+| N-06 | Isolated naval targeting, damage and attacks | **later**; after N-01 to N-05, tested without replacing native troops. |
+| N-07 | One complete AI crossing | **later**; same orders as the player; explicit naval map profile first. |
+| N-08a | Coastal dock placement, ownership and berth geometry | **open, next**: native dock 109 forces neutral ownership at creation; audit and select the carrier; full-hull sea berth and a reachable land entrance required. |
+| N-08b | Dock and undock, ship production queue | **later**; after N-08a; blocked berths wait; payments, spawns and reservations survive saves. |
+| N-09 | Downloaded vessel model, bigger graphics, deck crew | **blocked on licence**: the Dromon download has no recorded licence (CREDITS.md). Preserve the download; art after movement and footprint requirements settle. |
+| N-10 | Multiplayer synchronisation | **later**; an explicit unsupported-state guard is required meanwhile. |
+| N-11 | Fishing Wharf and autonomous net-fishing boats | **later**; planned, not implemented. |
+| N-12 | Fish as a distinct food | **later**; planned, not implemented; no meat alias. |
+| N-13 | Acceptance evidence is git-ignored (runtime/test-output) | **open**: copy the accepted run's result, trace, receipt and plugin hash into docs/evidence/<run>/ so PASS claims can be read from any clone (audit hygiene-16). |
+| N-14 | Version and changelog per install; install only from a commit | **open**: adopt CONVENTIONS.md section 4 (audit ai-method-07, hygiene-05). |
