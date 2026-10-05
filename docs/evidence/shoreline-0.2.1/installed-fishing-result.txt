@@ -1,0 +1,2 @@
+PASS
+Paid coastal wharf, two Fish deliveries and native save/load; granary HUD awaits manual review; Fish consumption not implemented

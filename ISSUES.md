@@ -19,7 +19,7 @@ tables stay as they are until their owner points them here. Row owner: the sessi
 | N-08b | Dock and undock, ship production queue | **later**; after N-08a; blocked berths wait; payments, spawns and reservations survive saves. |
 | N-09 | Downloaded vessel model, bigger graphics, deck crew | **blocked on licence**: the Dromon download has no recorded licence (CREDITS.md). Preserve the download; art after movement and footprint requirements settle. |
 | N-10 | Multiplayer synchronisation | **later**; an explicit unsupported-state guard is required meanwhile. |
-| N-11 | Fishing Wharf and autonomous net-fishing boats | **later**; planned, not implemented. |
+| N-11 | Fishing Wharf and autonomous fishing boats | **QA**: 0.2.1 INSTALLED. Native Archipelago audit resolves 10/23 failed shoreline clicks and builds a carrier with a walkable entrance; paid water-click fixture completes two Fish deliveries and save/load. Await the author's visible skirmish placement and Granary-display verdict. Hunter Hut shore art and net-casting animation remain placeholders. |
 | N-12 | Fish as a distinct food | **later**; planned, not implemented; no meat alias. |
 | N-13 | Acceptance evidence is git-ignored (runtime/test-output) | **open**: copy the accepted run's result, trace, receipt and plugin hash into docs/evidence/<run>/ so PASS claims can be read from any clone (audit hygiene-16). |
 | N-14 | Version and changelog per install; install only from a commit | **open**: adopt CONVENTIONS.md section 4 (audit ai-method-07, hygiene-05). |

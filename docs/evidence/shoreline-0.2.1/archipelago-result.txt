@@ -1,0 +1,2 @@
+PASS
+Archipelago shoreline clicks: 10/23 resolve to a land carrier and full 69-cell berth; 8 sea, 14 walkable land; native Hunter build=191 at 492,336 worker entrance=493,339 walkable=True

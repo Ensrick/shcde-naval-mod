@@ -1,0 +1,23 @@
+487,337 sea=True land=False no-site
+490,338 sea=True land=False shore=492,336 facing=3 berth=485,337
+493,340 sea=False land=True shore=493,338 facing=3 berth=487,339
+494,339 sea=False land=True shore=493,338 facing=3 berth=487,339
+496,336 sea=False land=True no-site
+525,363 sea=False land=True no-site
+487,319 sea=False land=True no-site
+488,315 sea=False land=True no-site
+487,323 sea=False land=True shore=484,322 facing=3 berth=478,323
+490,329 sea=False land=True no-site
+484,326 sea=False land=True shore=484,324 facing=3 berth=478,325
+483,322 sea=True land=False shore=484,321 facing=3 berth=478,322
+484,321 sea=False land=True shore=484,319 facing=3 berth=478,320
+485,316 sea=False land=True shore=483,315 facing=3 berth=476,316
+486,313 sea=False land=True no-site
+483,314 sea=False land=False no-site
+481,315 sea=True land=False shore=483,315 facing=3 berth=476,316
+481,318 sea=True land=False shore=484,317 facing=3 berth=478,318
+478,320 sea=True land=False no-site
+476,325 sea=True land=False no-site
+487,331 sea=False land=True no-site
+488,330 sea=False land=True no-site
+486,332 sea=True land=False no-site

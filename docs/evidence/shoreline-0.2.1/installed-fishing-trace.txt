@@ -1,0 +1,18 @@
+START fishing prototype native test
+Prefab mapper=60 result=10 at 378,384
+Fixture stockpile result=10
+Prefab mapper=80 result=38 at 380,399
+Prefab mapper=78 result=19 at 377,410
+Fixture peasant unit=2
+Fixture peasant unit=3
+Fixture peasant unit=4
+Fixture peasant unit=5
+Fixture peasant unit=6
+Fixture peasant unit=7
+Fixture peasant unit=8
+Paid Fishing Wharf queued from sea 405,404 to shore 402,403, berth 409,404; wood 50 cost 5; granary 14; seven native idle peasants
+Paid coast-only native placement and wood debit verified; tagged dock 24
+Five assigned peasants safely removed from occupancy; civilian/military ignore verified in both directions; military collision preserved
+Native crew gathered/boarded, boat sailed/fished/returned, carrier walked to granary, twelve Fish deposited, native meat unchanged
+Saved and loaded actual native fishing session
+PASS Paid coastal wharf, two Fish deliveries and native save/load; granary HUD awaits manual review; Fish consumption not implemented

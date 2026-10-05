@@ -147,6 +147,11 @@ sprite renders. No expensive full bake before review.
 
 ## Results
 
+- Installed 0.2.1 native **PASS**: durable result, trace, checksum and the
+  Archipelago shoreline audit are in
+  `docs/evidence/shoreline-0.2.1/`. The installed DLL matches receipt
+  `runtime/installed.json` and source commit `67c4338`. Visible skirmish
+  placement, shoreline art and Granary HUD remain in author QA.
 - Version 0.2.1 shoreline candidate **PASS**:
   `runtime/test-output/20261004-185231/result.txt` loaded the author's
   `Archipelago.map` headlessly. Ten of 23 shoreline clicks from the failed

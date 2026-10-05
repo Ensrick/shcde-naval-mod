@@ -1,8 +1,18 @@
 # SHCDE Naval mod - brief (companion to shcde-byzantine-mod)
 
+STATUS (2026-10-04): Version 0.2.1 is INSTALLED from commit `67c4338`
+(`runtime/installed.json`). Fishing Wharf shore/water clicks resolve to a land
+worker carrier and a full sea berth. Hidden native Archipelago placement and
+fishing delivery/save-load tests passed. Visible skirmish placement and
+Granary display remain in QA with the author, not ACCEPTED. The structure
+still uses Hunter Hut art; Fish is a separate non-consumable placeholder.
+The military Dock, troop transport, naval combat and AI remain future work.
+
+## Historical status before the Fishing Wharf installation
+
 STATUS (2026-10-03): Version 0.1.6 is installed and passed the real native movement suite in runtime/test-output/20261003-173526; DLL SHA-256 9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6. All three ships passed modern/classic input, native cursor/acknowledgment/markers, group voyages, retarget/Stop, hull collision, actual save/load, pause/speed and Shift waypoints. Normal catapults retained crew and terrain rules. The author now reports "All seems to work!" and moves on to coastal structures. Record movement as author-accepted; this is not separate confirmation of every automated case. Mixed-domain group orders, indefinite patrol and heavy traffic remain unaccepted. Read docs/NATIVE_MOVEMENT_INTEGRATION.md for exact evidence and earlier rejected candidates. Genuine sea requires two scoped native input probes plus a native terrain-validity extension; synthetic flags had hidden these land-only assumptions. The 69-cell hull remains. runtime/installed.json pins deployment. Never launch a visible game, control the desktop or replace a running user session. Native extensions live in this plugin; no SE replacement or sibling mod edits.
 
-## Current direction (2026-10-03)
+## Historical direction (2026-10-03)
 An isolated fishing implementation passed two native deliveries and actual save/load
 in `runtime/test-output/20261003-232232`. Read
 [Fishing prototype](docs/FISHING_PROTOTYPE.md) for the current executable,
