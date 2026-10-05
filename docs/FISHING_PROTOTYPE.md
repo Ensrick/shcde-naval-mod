@@ -147,6 +147,15 @@ sprite renders. No expensive full bake before review.
 
 ## Results
 
+- Version 0.2.1 shoreline candidate **PASS**:
+  `runtime/test-output/20261004-185231/result.txt` loaded the author's
+  `Archipelago.map` headlessly. Ten of 23 shoreline clicks from the failed
+  skirmish session now resolve to a 3×3 land carrier and full 69-cell sea berth.
+  Native creation succeeded at shore `(492,336)` with a walkable worker
+  entrance `(493,339)`. `runtime/test-output/20261004-185715/result.txt`
+  passed paid water-side placement, two Fish deliveries, and native save/load.
+  The candidate DLL was restored after each hidden run; the visible cursor and
+  building appearance still need player QA.
 - Installed 0.2.0 native **PASS**: `runtime/test-output/20261004-004110/result.txt`.
   The packaged four-atlas build attached the Food-page button at `(10,-42)`
   above the native Hunter, charged 5 wood for the coastal wharf, completed two

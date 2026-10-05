@@ -2,14 +2,15 @@
 
 Updated 2026-10-04. Current design and implementation queue. This supersedes the
 September building recommendations where they conflict. **A playable Fishing Wharf
-placeholder is deployed in version 0.2.0; the military Dock, troop transport,
+placeholder is deployed in version 0.2.1; the military Dock, troop transport,
 and Fish as a consumable food remain future work.**
 
 The fishing prototype passes paid coastal construction, five-person
 staffing/boarding, two native sea trips and granary deliveries, and actual
-save/load. Version 0.2.0 adds a Food-menu build button, fishing boat art, and
+save/load. Version 0.2.0 added a Food-menu build button, fishing boat art, and
 a selected-Granary Fish count. See [skirmish test](FISHING_WHARF_SKIRMISH.md)
-for player steps and limits. Fish remains a separate saved ledger; native food
+for player steps and limits. Version 0.2.1 lets shore/water clicks resolve to
+a land worker carrier and sea berth. Fish remains a separate saved ledger; native food
 consumption is still a release gate.
 
 The author reports that movement now works on the installed 0.1.6 build. Preserve

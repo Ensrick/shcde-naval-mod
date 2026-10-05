@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([ValidateSet('fishing','shore-audit')][string]$Scenario='fishing',[string]$AuditMap)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 Assert-GameClosed
@@ -12,7 +12,7 @@ Copy-Item -LiteralPath $fishPlugin -Destination $fishBackup
 $fishOriginalHash=(Get-FileHash -LiteralPath $fishPlugin).Hash
 try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bin\Release\net481\ByzantineNaval.dll') -Destination $fishPlugin
-    & (Join-Path $PSScriptRoot 'test-headless.ps1') -Scenario fishing -TimeoutSeconds 660
+    & (Join-Path $PSScriptRoot 'test-headless.ps1') -Scenario $Scenario -AuditMap $AuditMap -TimeoutSeconds 660
 } finally {
     # Unity may have reported exit while Windows is still removing its process entry.
     for($fishWait=0;$fishWait -lt 120 -and (Get-Process -Name $script:GameProcess -ErrorAction SilentlyContinue);$fishWait++){Start-Sleep -Milliseconds 500}

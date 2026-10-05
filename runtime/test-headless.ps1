@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([int]$TimeoutSeconds = 400, [ValidateSet('movement','fishing')][string]$Scenario='movement')
+param([int]$TimeoutSeconds = 400, [ValidateSet('movement','fishing','shore-audit')][string]$Scenario='movement', [string]$AuditMap)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 Assert-GameClosed
@@ -10,6 +10,7 @@ New-Item -ItemType Directory -Path $run -Force | Out-Null
 $run = [IO.Path]::GetFullPath($run)
 $result = Join-Path $run 'result.txt'
 $plugin = Join-Path $game 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.dll'
+if($Scenario -eq 'shore-audit' -and (-not $AuditMap -or -not (Test-Path -LiteralPath $AuditMap))){throw 'Shore audit requires an existing -AuditMap path'}
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'installed.json') -Destination (Join-Path $run 'installed.json')
 (Get-FileHash -LiteralPath $plugin -Algorithm SHA256).Hash | Set-Content -LiteralPath (Join-Path $run 'plugin.sha256')
 foreach ($log in @('BepInEx\LogOutput.log', 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.log')) {
@@ -21,6 +22,7 @@ $oldGame = $env:SteamGameId
 try {
     $env:SteamAppId = '3024040'; $env:SteamGameId = '3024040'
     $arguments = '-batchmode -nosound -silent-crashes -naval-' + $Scenario + '-test -naval-test-result "' + $result + '" -logFile "' + (Join-Path $run 'Unity.log') + '"'
+    if($Scenario -eq 'shore-audit'){$arguments += ' -naval-audit-map "' + ([IO.Path]::GetFullPath($AuditMap)) + '"'}
     $process = Start-Process -FilePath $exe -WorkingDirectory $game -ArgumentList $arguments -WindowStyle Hidden -PassThru
 } finally { $env:SteamAppId = $oldApp; $env:SteamGameId = $oldGame }
 $ownedId = $process.Id

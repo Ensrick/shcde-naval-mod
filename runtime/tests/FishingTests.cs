@@ -13,7 +13,20 @@ internal static class FishingTests
             check(FishingSite.TryFind(0,0,(x,y)=>!Sea(x,y),Sea,out var s),"Valid coast facing "+d);
             check(s.Direction==d,"Wrong dock direction "+d);
             check(ShipFootprint.Fits(s.BerthX,s.BerthY,Sea),"Berth hull crosses coast");
+            int[] dx={0,1,0,-1},dy={-1,0,1,0};
+            int waterX=1+dx[d]*2,waterY=1+dy[d]*2;
+            check(FishingSite.TryFindNear(waterX,waterY,(x,y)=>!Sea(x,y),Sea,out var fromWater) &&
+                  fromWater.Direction==d && Sea(waterX,waterY),"Water-side click did not resolve to shore "+d);
+            check(FishingSite.TryFindNear(1,1,(x,y)=>!Sea(x,y),Sea,out var fromLand) &&
+                  fromLand.Direction==d,"Shore-land click did not resolve "+d);
         }
+        check(!FishingSite.TryFindNear(25,25,(x,y)=>true,(x,y)=>x>30,out _),"Distant inland click snapped to coast");
+        bool CornerSea(int x,int y)=>x<0 || y<0;
+        check(FishingSite.TryFindNear(-1,1,(x,y)=>!CornerSea(x,y),CornerSea,out var west) &&
+              west.Direction==3 && FishingSite.TryFindFacing(west.X,west.Y,west.Direction,
+                  (x,y)=>!CornerSea(x,y),CornerSea,out var same) &&
+              same.BerthX==west.BerthX && same.BerthY==west.BerthY,
+              "Water-side facing was lost at a two-sided coast");
         check(!FishingSite.TryFind(0,0,(x,y)=>true,(x,y)=>false,out _),"Inland dock accepted");
         check(!FishingSite.TryFind(0,0,(x,y)=>y>=0,(x,y)=>y==-1,out _),"One tile water strip accepted");
         check(!FishingSite.TryFind(0,0,(x,y)=>y>=0 && y<3,(x,y)=>y<0,out _),"Dock without land approach accepted");

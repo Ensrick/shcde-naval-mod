@@ -25,10 +25,11 @@ suspension is stored in the save and requires this controller to restore them.
 2. Open the Food build page. The extra side-view sailboat button above the
    Hunter is the Fishing Wharf. The ordinary Hunter button should remain
    available below it.
-3. Place the 3×3 land building on a coast with a clear sea berth. The boat's
-   existing 69-cell clearance footprint needs roughly four clear sea tiles on
-   each side of its berth, so a narrow inlet will be rejected. Inland sites
-   must not build or spend wood.
+3. Click the shore or water immediately beside it. The placement resolver
+   locates a 3×3 land-side worker building and a clear berth offshore. The
+   logical wharf runs between them; the Hunter Hut building art is temporary.
+   The boat's 69-cell clearance footprint still needs broad sea, so a narrow
+   inlet will be rejected. Inland clicks must not build or spend wood.
 4. Watch five peasants arrive and board. The boat should sail away, pause at
    sea, sail back, and send one carrier to the Granary. Select that Granary:
    **Fish: 12 / 100** appears after the first delivery. The next trip brings
@@ -43,9 +44,11 @@ Granary. Full granaries hold a worker's cargo until another has space.
 
 ## Implementation and validation
 
-- `runtime/src/FishingPlacementAction.cs`: scoped mapper 78; pre-validation
-  only **adds** a coast block and never overrides a native refusal. The actual
-  paid `CreatePrefab` is queued for the next simulation tick, revalidates
+- `runtime/src/FishingPlacementAction.cs`: scoped mapper 78; shoreline clicks
+  resolve to a nearby land carrier and a full-clearance sea berth. Its preview
+  overrides the native Hunter's land-only preview while this variant is armed.
+  The actual paid land-side `CreatePrefab` is queued for the next simulation
+  tick and still undergoes native build validation. It revalidates
   affordability, map epoch and coast, and tags the created Hunter by global ID.
   It checks actual resource debits afterward and removes only any shortfall;
   the native editor fixture otherwise produced a free building despite

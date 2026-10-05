@@ -51,7 +51,7 @@ namespace ByzantineNaval
             button=new Button {Name="ByzantineFishingWharf",Width=w,Height=h,
                 Margin=new Thickness(x,y,0,0),HorizontalAlignment=HorizontalAlignment.Left,
                 VerticalAlignment=VerticalAlignment.Top,Style=hunter.Style,Tag="Fishing Wharf",
-                ToolTip="Fishing Wharf — builds only beside clear sea; five fishermen; native Hunter cost",
+                ToolTip="Fishing Wharf — click shore or adjacent water; five fishermen; native Hunter cost",
                 Visibility=Visibility.Hidden,IsHitTestVisible=false};
             if(File.Exists(iconPath))
             {

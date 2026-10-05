@@ -23,7 +23,7 @@ namespace ByzantineNaval
         private readonly Queue<Request> pending=new Queue<Request>();
         private bool arming,armed,creating,disposed;
         private int epoch;
-        private sealed class Request { internal int X,Y,Owner,Epoch,MapSize; }
+        private sealed class Request { internal int X,Y,Direction,Owner,Epoch,MapSize; }
 
         internal FishingPlacementAction(FishingController controller)
         {
@@ -63,32 +63,53 @@ namespace ByzantineNaval
         {
             if(e.Phase!=EventHookPhase.Pre || (!armed && !creating) || e.Mappers!=Mapper ||
                e.PlayerId!=GamePlayerManagerAPI.Instance.GetLocalPlayerId())return;
-            // Invalid coast adds a native block. Valid coast leaves every native
-            // terrain, ownership, overlap and affordability rule untouched.
-            if(!Site(e.TileX,e.TileY,out _))
+            if(creating)
             {
-                if(creating)NavalLog.Info("Fishing Wharf native coast validation blocked at "+e.TileX+","+e.TileY);
-                e.CustomValidationRules=true;e.ForceBlockPlacementState=true;
+                // The actual Hunter carrier is still made on land, with the
+                // native validator fully in charge of its footprint.
+                if(!Site(e.TileX,e.TileY,out _))
+                {e.CustomValidationRules=true;e.ForceBlockPlacementState=true;}
+                return;
             }
+            // Native Hunter preview treats a water click as blocked. Our
+            // shoreline resolver instead previews the land anchor plus berth.
+            bool valid=CanAfford(e.PlayerId) && CursorSite(e.TileX,e.TileY,out _);
+            e.CustomValidationRules=true;e.ForceBlockPlacementState=!valid;
         }
         private void Placement(MapperPlacementEventArgs e)
         {
             if(e.Phase!=EventHookPhase.Pre || !armed || e.Mapper!=(int)Mapper || !e.IsCommittedClick || e.SkipOriginal ||
                e.PlayerId!=GamePlayerManagerAPI.Instance.GetLocalPlayerId())return;
             e.SkipOriginal=true;
-            int x=e.CursorTileX-Scale/2,y=e.CursorTileY-Scale/2;
-            if(!e.InGame || !QueuePaid(x,y,e.PlayerId))
-            {NavalLog.Info("Fishing Wharf click rejected at "+x+","+y);return;}
-            NavalLog.Info("Fishing Wharf paid build queued at "+x+","+y);
+            int cx=e.CursorTileX,cy=e.CursorTileY;
+            if(!e.InGame || !QueueFromCursor(cx,cy,e.PlayerId,out FishingSite site))
+            {NavalLog.Info("Fishing Wharf shoreline click rejected at "+cx+","+cy+
+                "; affordable="+CanAfford(e.PlayerId)+"; sea="+WaterMap.IsWater(cx,cy));return;}
+            NavalLog.Info("Fishing Wharf paid build queued from "+cx+","+cy+" to land "+site.X+","+site.Y+
+                " and water berth "+site.BerthX+","+site.BerthY);
         }
         internal bool RequestPaidForAudit(int topLeftX,int topLeftY,int owner)=>QueuePaid(topLeftX,topLeftY,owner);
+        internal bool RequestPaidFromCursorForAudit(int cursorX,int cursorY,int owner)=>QueueFromCursor(cursorX,cursorY,owner,out _);
+        private bool QueueFromCursor(int cx,int cy,int owner,out FishingSite site)
+        {
+            site=null;
+            if(!CanAfford(owner) || !CursorSite(cx,cy,out site))return false;
+            return QueueSite(site,owner);
+        }
         private bool QueuePaid(int x,int y,int owner)
         {
-            if(!CanAfford(owner) || !Site(x,y,out _) || pending.Count>=64)return false;
-            pending.Enqueue(new Request{X=x,Y=y,Owner=owner,Epoch=epoch,MapSize=GameTileManagerAPI.Instance.GetCurrentMapSize()});
+            if(!CanAfford(owner) || !Site(x,y,out FishingSite site))return false;
+            return QueueSite(site,owner);
+        }
+        private bool QueueSite(FishingSite site,int owner)
+        {
+            if(pending.Count>=64)return false;
+            pending.Enqueue(new Request{X=site.X,Y=site.Y,Direction=site.Direction,Owner=owner,
+                Epoch=epoch,MapSize=GameTileManagerAPI.Instance.GetCurrentMapSize()});
             return true;
         }
         private static bool Site(int x,int y,out FishingSite site)=>FishingSite.TryFind(x,y,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
+        private static bool CursorSite(int x,int y,out FishingSite site)=>FishingSite.TryFindNear(x,y,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
         private void Tick(int tick)
         {
             if(disposed || pending.Count==0)return;
@@ -97,7 +118,8 @@ namespace ByzantineNaval
             {
                 var q=pending.Dequeue();
                 if(q.Epoch!=epoch || q.MapSize!=GameTileManagerAPI.Instance.GetCurrentMapSize() ||
-                   !CanAfford(q.Owner) || !Site(q.X,q.Y,out FishingSite site))continue;
+                   !CanAfford(q.Owner) || !FishingSite.TryFindFacing(q.X,q.Y,q.Direction,
+                       WaterMap.IsWalkableLand,WaterMap.IsWater,out FishingSite site))continue;
                 try
                 {
                     int[] before=new int[ChargedGoods.Length];

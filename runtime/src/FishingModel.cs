@@ -9,8 +9,8 @@ namespace ByzantineNaval
     internal sealed class FishingSite
     {
         internal int X, Y, Direction, BerthX, BerthY;
-        // A land-only 3x3 workplace with a full clear-water berth along one edge.
-        // The carrier's own building tiles are allowed by the caller on revalidation.
+        // The native worker carrier occupies 3x3 land tiles. The logical wharf
+        // continues from its sea-facing edge to a full clear-water berth.
         internal static bool TryFind(int x, int y, Func<int,int,bool> land, Func<int,int,bool> sea, out FishingSite site)
         {
             site = null;
@@ -18,12 +18,61 @@ namespace ByzantineNaval
             int[] dx={0,1,0,-1}, dy={-1,0,1,0};
             for(int d=0;d<4;d++)
             {
-                int edgeX=x+1+dx[d]*2, edgeY=y+1+dy[d]*2;
-                if(!sea(edgeX,edgeY)) continue;
-                int bx=edgeX+dx[d]*ShipFootprint.Radius, by=edgeY+dy[d]*ShipFootprint.Radius;
-                if(!ShipFootprint.Fits(bx,by,sea)) continue;
-                // A land approach behind the workplace is mandatory.
-                if(!land(x+1-dx[d]*2,y+1-dy[d]*2)) continue;
+                if(TryFacing(x,y,d,land,sea,out site))return true;
+            }
+            return false;
+        }
+        internal static bool TryFindFacing(int x,int y,int direction,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+        {
+            site=null;
+            if(direction<0 || direction>3)return false;
+            for(int j=0;j<3;j++)for(int i=0;i<3;i++)if(!land(x+i,y+j))return false;
+            return TryFacing(x,y,direction,land,sea,out site);
+        }
+        // A player points at the shoreline or shallow water, while the native
+        // Hunter carrier must be anchored on land. Resolve the closest usable
+        // shoreline site rather than treating the water click as a land corner.
+        internal static bool TryFindNear(int cursorX,int cursorY,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+        {
+            site=null;
+            bool onSea=sea(cursorX,cursorY);
+            if(!onSea && !land(cursorX,cursorY))return false;
+            int best=int.MaxValue;
+            int[] dx={0,1,0,-1},dy={-1,0,1,0};
+            for(int y=cursorY-5;y<=cursorY+3;y++)for(int x=cursorX-5;x<=cursorX+3;x++)
+            {
+                bool footprint=true;
+                for(int j=0;j<3 && footprint;j++)for(int i=0;i<3;i++)if(!land(x+i,y+j)){footprint=false;break;}
+                if(!footprint)continue;
+                for(int d=0;d<4;d++)
+                {
+                    int edgeX=x+1+dx[d]*2,edgeY=y+1+dy[d]*2;
+                    int along=(cursorX-edgeX)*dx[d]+(cursorY-edgeY)*dy[d];
+                    if(onSea && along<0)continue;
+                    int distance=Math.Abs(cursorX-edgeX)+Math.Abs(cursorY-edgeY);
+                    if(distance>4 || distance>=best)continue;
+                    if(!TryFacing(x,y,d,land,sea,out FishingSite candidate))continue;
+                    site=candidate;best=distance;
+                }
+            }
+            return site!=null;
+        }
+        private static bool TryFacing(int x,int y,int d,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+        {
+            site=null;
+            int[] dx={0,1,0,-1},dy={-1,0,1,0};
+            int edgeX=x+1+dx[d]*2,edgeY=y+1+dy[d]*2;
+            if(!sea(edgeX,edgeY) || !land(x+1-dx[d]*2,y+1-dy[d]*2))return false;
+            // Follow open water a little farther offshore when the coast is
+            // uneven. Never shrink the 69-cell vessel clearance footprint.
+            for(int extra=0;extra<=5;extra++)
+            {
+                int distance=ShipFootprint.Radius+extra;
+                int bx=edgeX+dx[d]*distance,by=edgeY+dy[d]*distance;
+                bool channel=true;
+                for(int step=1;step<distance;step++)if(!sea(edgeX+dx[d]*step,edgeY+dy[d]*step)){channel=false;break;}
+                if(!channel)break;
+                if(!ShipFootprint.Fits(bx,by,sea))continue;
                 site=new FishingSite {X=x,Y=y,Direction=d,BerthX=bx,BerthY=by};return true;
             }
             return false;

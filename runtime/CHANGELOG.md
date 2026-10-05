@@ -3,6 +3,17 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.1 - 2026-10-04 (shoreline placement repair)
+
+- Resolve a Fishing Wharf click on shore or adjacent sea to an unoccupied 3×3 land worker carrier and a full-clearance sea berth, without shrinking the 69-cell ship footprint.
+- Override only the armed Fishing Wharf placement preview; the paid native Hunter creation still validates the actual land footprint. Preserve ordinary Hunter behavior.
+- Native headless tests cover water-side paid placement, two Fish deliveries and save/load. A read-only audit loaded the author's Archipelago map: 10 of 23 previously rejected shoreline clicks resolved, and native Hunter construction at one resolved site produced a walkable worker entrance. The building still uses temporary Hunter art.
+
+## 0.2.0 - 2026-10-04 (Fishing Wharf prototype)
+
+- Add a Food-menu Fishing Wharf button, five-worker civilian fishing voyage, Iolla boat atlas, and separate saved Fish count in the selected Granary. Fish is a storage placeholder, not consumable food.
+- Preserve ordinary Hunters and military ships; validate paid coastal placement and actual save/load headlessly.
+
 ## 0.1.6 - 2026-10-03 (native movement integration)
 
 - Retain complete native input cycles, move acknowledgment and destination markers. Remove gameplay mouse diversion and cursor-art substitution.

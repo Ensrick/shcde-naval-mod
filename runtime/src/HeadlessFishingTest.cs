@@ -123,8 +123,11 @@ namespace ByzantineNaval
                             next=now+1;return;
                         }
                         Require(woodBefore>=woodCost,"Fixture could not afford Fishing Wharf");
-                        Require(!placement.RequestPaidForAudit(375,403,1),"Inland paid placement queued");
-                        Require(placement.RequestPaidForAudit(site.X,site.Y,1),"Coastal paid placement did not queue");
+                        Require(!placement.RequestPaidFromCursorForAudit(375,403,1),"Inland paid placement queued");
+                        int[] dx={0,1,0,-1},dy={-1,0,1,0};
+                        int waterX=site.X+1+dx[site.Direction]*2,waterY=site.Y+1+dy[site.Direction]*2;
+                        Require(WaterMap.IsWater(waterX,waterY),"Fishing Wharf test click is not sea");
+                        Require(placement.RequestPaidFromCursorForAudit(waterX,waterY,1),"Water-side paid placement did not queue");
                         int gm=(int)eMappers.MAPPER_GRANARY;
                         int gid=Prefab(gm,380,399,4,(int)eStructs.STRUCT_GRANARY);Require(gid>0,"Native granary prefab failed");
                         GameBuildingManagerAPI.Instance.TryGetBuildingById(gid,out GameBuilding* g);granary=(int)g->r_GlobalId;originalMeat=g->r_MeatAmount;
@@ -134,7 +137,7 @@ namespace ByzantineNaval
                             int worker=(int)GameUnitManagerAPI.Instance.CreateUnitWorld(1,1,(390+i)*8,408*8,8,eChimps.CHIMP_TYPE_PEASANT);
                             Require(worker>0,"Peasant fixture failed");Note("Fixture peasant unit="+worker);
                         }
-                        Note($"Paid Fishing Wharf queued at {site.X},{site.Y}, berth {site.BerthX},{site.BerthY}; wood {woodBefore} cost {woodCost}; granary {gid}; seven native idle peasants");
+                        Note($"Paid Fishing Wharf queued from sea {waterX},{waterY} to shore {site.X},{site.Y}, berth {site.BerthX},{site.BerthY}; wood {woodBefore} cost {woodCost}; granary {gid}; seven native idle peasants");
                         stage=4;deadline=now+220;return;
                     }
                     if(stage==4)
