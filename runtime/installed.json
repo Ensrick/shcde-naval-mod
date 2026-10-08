@@ -2,23 +2,23 @@
   "schema": "byzantine_naval_installed/1",
   "installed": true,
   "name": "Byzantine naval and Fishing Wharf",
-  "version": "0.2.1",
-  "installedAt": "2026-10-04T19:44:03-05:00",
-  "game": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition",
-  "scriptExtender": "2.12.0",
-  "sourceCommit": "67c43385573ceced85486c6f195035b8396840c3",
+  "version": "0.2.2",
+  "installedAt": "2026-10-08T17:21:22.355451-05:00",
+  "game": "Stronghold Crusader Definitive Edition",
+  "scriptExtender": "2.14.1.0",
+  "sourceCommit": "dd6bcebb3c3f79693e32c0709d772e03509cfddc",
   "workingTreeChanges": [],
-  "pluginFolder": "BepInEx\\plugins\\ByzantineNaval",
+  "pluginFolder": "BepInEx/plugins/ByzantineNaval",
   "files": [
     {
       "path": "ByzantineNaval.dll",
-      "sha256": "7B9ABA13F1E3222DEBAF126D82C6F438435C87D49E1DEC3A6EB6A90C34A4D1FD",
-      "bytes": 180736
+      "sha256": "62C7022159F3FC8DBEBA98DD1A0060A6BCA336EFCB5119874D1871B048D7AAE6",
+      "bytes": 184320
     },
     {
       "path": "info.json",
-      "sha256": "57DF1BF04109E2F0B99C1253334C090BC4C191882FC0006B878D3C5D2376346D",
-      "bytes": 351
+      "sha256": "43C54DDABD530D8625AD102099516606D9FF6E172ACBE76F7C6B6FC9ABA762E5",
+      "bytes": 359
     },
     {
       "path": "CREDITS_fishing.md",
@@ -139,11 +139,14 @@
     "existedBeforeFirstInstall": false
   },
   "replacedEarlierInstall": true,
-  "earlierInstallMovedTo": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stronghold Crusader Definitive Edition\\BepInEx\\plugins_archive\\ByzantineNaval.bak.v0.2.0-install-20261004-194401",
+  "earlierInstallMovedTo": "BepInEx/plugins_archive/abi-migration-20261008-172054",
   "validation": {
-    "build": "0 warnings, 0 errors (--no-incremental)",
-    "otherFilesCompared": 4507,
-    "otherFilesChanged": []
+    "build": "committed-source, zero warnings/errors",
+    "otherFilesPreserved": 4279,
+    "abiCheck": "PASS: 23 assemblies link against SE 2.14.1.0; 5 warnings."
   },
-  "gameStarted": false
+  "gameStarted": false,
+  "scriptExtenderSha256": "B170F163E69F7E8F64BDA5874D282F4EB5AE5D9D1852E985ED6BEF194C80D780",
+  "byzantineSdkSha256": "FCFDAF11545500048AF11DB82A815113433CE59BEB4EDEAF69E8DE1661DB8471",
+  "liveAcceptance": "pending author in-game review"
 }

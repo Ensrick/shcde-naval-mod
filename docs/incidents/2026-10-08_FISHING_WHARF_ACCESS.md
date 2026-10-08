@@ -1,6 +1,6 @@
 # N-11: Fishing Wharf access and walking crew
 
-State: **PROPOSED** source correction, 2026-10-08. Visible acceptance is pending. This is the live failure record for the author's 2026-10-05 report; the [dated hand-off](../CLAUDE_HANDOFF_2026-10-05.md) preserves the full prompt.
+State: **INSTALLED 0.2.2; author QA pending**, 2026-10-08. This is the live failure record for the author's 2026-10-05 report; the [dated hand-off](../CLAUDE_HANDOFF_2026-10-05.md) preserves the full prompt.
 
 ## Contract and failed live review
 
@@ -33,6 +33,12 @@ Candidate 0.2.2 offline checks: `dotnet run --project runtime/tests/NavalOffline
 | Paid build, refund on aborted build, ordinary Hunter unchanged | Source reviewed; native result pending |
 | Five visibly walking crew; carrier to Granary | Visibility instrumentation staged; pixel-level result pending |
 | Fish stock/save-load and 0.1.6 sailing preserved | Offline tests green; native regression pending |
-| Installed build and author in-game verdict | Pending |
+| Installed build and author in-game verdict | 0.2.2 installed from `dd6bcebb3c3f79693e32c0709d772e03509cfddc`; author verdict pending |
+
+## Guarded installation and next live review
+
+The exact committed source at `dd6bcebb3c3f79693e32c0709d772e03509cfddc` was exported and built with zero warnings/errors; the staged DLL passed candidate ABI verification. On 2026-10-08 at 17:21 local, the shared guarded installer replaced only `BepInEx/plugins/ByzantineNaval/ByzantineNaval.dll` and `info.json`, under the game install lock while the game was closed. DLL SHA-256 is `62C7022159F3FC8DBEBA98DD1A0060A6BCA336EFCB5119874D1871B048D7AAE6`; info SHA-256 is `43C54DDABD530D8625AD102099516606D9FF6E172ACBE76F7C6B6FC9ABA762E5`. The previous two files are backed up at `BepInEx/plugins_archive/abi-migration-20261008-172054`, with the guarded full receipt in the local ignored incident folder. The post-install whole-plugin ABI result was **PASS: 23 assemblies link against SE 2.14.1.0; 5 warnings**. The current naval inventory is in `runtime/installed.json`; all 20 recorded naval files were re-hashed when updating it. The game was not launched.
+
+Author review: on a skirmish coast, try a Wharf with its back toward water and one with a different coast orientation. Confirm the placement preview/click stays at the selected shoreline, the building has Keep access, five fishermen visibly walk to it and board, and an ordinary Hunter Hut still behaves normally. A rejected inaccessible coast must not charge resources. The log's first `FISHERY #... worker ... initialized for land walk` line records only visibility flags and route endpoints; it cannot establish that sprites were drawn. If the test fails, preserve this installed DLL and logs before changing anything else.
 
 Self-audit by Sol on 2026-10-08: the new access policy is read-only until native placement; no new detour or raw native write is introduced. The existing ABI warning at `0xE2610` names the naval connectivity detour and the SE's barracks API pointer to that function. Source inspection found that the SE's barracks API verifies and calls the function, but does **not** install a detour there. The naval override runs only inside native input dispatch while only owned ships are selected; otherwise it forwards to the original function. This resolves the apparent hook collision for this change, but does not prove native coexistence on the author's next launch. The post-create rollback touches the Wharf's own building and debits only; its success must be checked natively before calling it accepted. Component labels can be transient around construction, and native Hunter entrance selection may vary from the one audited site. A failed check must leave the Wharf untagged and report a bounded reason, not silently produce food. Do not close N-11 from a compile, ABI result or elapsed time; obtain the author's visible verdict.
