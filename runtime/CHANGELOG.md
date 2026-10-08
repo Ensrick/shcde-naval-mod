@@ -3,6 +3,13 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.2 - 2026-10-08 (Wharf access candidate; PROPOSED)
+
+- Reject fishing sites whose fixed native Hunter entrance is water or disconnected from the owner's Keep. On a south-facing shore, keep one land access tile between the 3×3 carrier and the sea berth.
+- Scope visibility restoration and bounded diagnostics to assigned Wharf workers before boarding; the native worker walk still needs the author's visual review.
+- Port the source's mapper and simulation references to the installed ByzantineSdk on official Script Extender 2.14.1. No Script Extender or other plugin is changed by this source commit.
+- Offline shoreline regression and ABI/build checks pass. Native placement, actual entrance connectivity and visible walking remain unverified; this entry does not claim an install.
+
 ## 0.2.1 - 2026-10-04 (shoreline placement repair)
 
 - Resolve a Fishing Wharf click on shore or adjacent sea to an unoccupied 3×3 land worker carrier and a full-clearance sea berth, without shrinking the 69-cell ship footprint.

@@ -1,3 +1,4 @@
 # Naval work claims
 
 - ~~2026-10-05 — Sol (ChatGPT Codex): Claude hand-off in `docs/CLAUDE_HANDOFF_2026-10-05.md`, `BRIEF.md`, and `ISSUES.md`.~~ Documentation complete; no runtime or installed-file changes.
+- ~~2026-10-08 — Sol (ChatGPT Codex): N-11 Fishing Wharf access and visible-worker investigation; `docs/incidents/2026-10-08_FISHING_WHARF_ACCESS.md`, `BRIEF.md`, `ISSUES.md`, `runtime/src/FishingModel.cs`, `runtime/src/FishingPlacementAction.cs`, `runtime/src/FishingController.cs`, `runtime/src/FishingGranaryPanel.cs`, `runtime/src/NativeUnit.cs`, `runtime/src/NavalPlugin.cs`, `runtime/ByzantineNaval.csproj`, `runtime/info.json`, `runtime/CHANGELOG.md`, `runtime/README.md`, `runtime/stage_from_commit.py`, `runtime/tests/FishingTests.cs`.~~ Source correction and offline checks committed; installation and author QA remain separate.

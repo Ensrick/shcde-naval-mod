@@ -160,6 +160,7 @@ namespace ByzantineNaval
                     }
                     if(u->r_AliveState!=AliveState.IsAlive || (int)u->r_UnitChimp!=6)continue;
                     int g=NativeUnit.Global(u);
+                    if(!d.Aboard.Contains(g))EnsureWalkingVisible(d,u,id,g,b);
                     if((int)u->r_UnitChimp==6 && !d.Aboard.Contains(g) && !NativeUnit.IsMoving(u))
                     {
                         if(Near(u,b->r_TileAccessPositionX,b->r_TileAccessPositionY,0))Board(d,g);
@@ -223,6 +224,19 @@ namespace ByzantineNaval
                 GameUnit* u=NativeUnit.AliveByGlobal(d.Crew[0],out _);
                 if(Arrived(u,b->r_TileAccessPositionX,b->r_TileAccessPositionY)){Board(d,d.Crew[0]);BeginTrip(d);}
             }
+        }
+        private static void EnsureWalkingVisible(FishingDock d,GameUnit* u,int id,int global,GameBuilding* home)
+        {
+            var api=GameUnitManagerAPI.Instance;
+            bool hidden=api.IsVisualHidden(id),invisible=u->r_IsInvisible!=0;
+            if(hidden)api.SetVisualHidden(id,false);
+            if(invisible)api.SetIsInvisible(id,false);
+            NavalLog.Once("fish-walk-"+global,
+                "FISHERY #"+d.Global+" worker "+id+" initialized for land walk from "+
+                NativeUnit.TileX(u)+","+NativeUnit.TileY(u)+" to "+
+                home->r_TileAccessPositionX+","+home->r_TileAccessPositionY+
+                "; visualHidden="+hidden+" nativeInvisible="+invisible+
+                "; restoredVisible="+(hidden || invisible));
         }
         private void BeginTrip(FishingDock d)
         {

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.IO;
+using ByzantineSdk;
 using Path=System.IO.Path;
 using CrusaderDE;
 using Noesis;

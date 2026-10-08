@@ -10,16 +10,28 @@ internal static class FishingTests
         {
             int direction=d;
             bool Sea(int x,int y) => direction==0?y<0:direction==1?x>=3:direction==2?y>=3:x<0;
-            check(FishingSite.TryFind(0,0,(x,y)=>!Sea(x,y),Sea,out var s),"Valid coast facing "+d);
+            int anchorY=d==2?-1:0;
+            check(FishingSite.TryFind(0,anchorY,(x,y)=>!Sea(x,y),Sea,out var s),"Valid coast facing "+d);
             check(s.Direction==d,"Wrong dock direction "+d);
             check(ShipFootprint.Fits(s.BerthX,s.BerthY,Sea),"Berth hull crosses coast");
             int[] dx={0,1,0,-1},dy={-1,0,1,0};
             int waterX=1+dx[d]*2,waterY=1+dy[d]*2;
             check(FishingSite.TryFindNear(waterX,waterY,(x,y)=>!Sea(x,y),Sea,out var fromWater) &&
                   fromWater.Direction==d && Sea(waterX,waterY),"Water-side click did not resolve to shore "+d);
+            // Native Hunter rotation 0 uses the land access at (x+1,y+3),
+            // observed in the Archipelago carrier audit. This must remain
+            // reachable even when the logical fishing berth faces south.
+            check(!Sea(fromWater.X+1,fromWater.Y+3),"Wharf access tile is sea for coast direction "+d);
             check(FishingSite.TryFindNear(1,1,(x,y)=>!Sea(x,y),Sea,out var fromLand) &&
                   fromLand.Direction==d,"Shore-land click did not resolve "+d);
         }
+        check(!FishingSite.TryFind(0,0,(x,y)=>y<3,(x,y)=>y>=3,out _),
+              "South-facing carrier accepted with its native access tile under water");
+        bool NorthSea(int x,int y)=>y<0;
+        check(!FishingSite.TryFindNear(1,-1,(x,y)=>!NorthSea(x,y),NorthSea,
+                  (x,y)=>y!=3,out _),"Wharf accepted an entrance disconnected from the Keep");
+        check(FishingSite.TryFindNear(1,-1,(x,y)=>!NorthSea(x,y),NorthSea,
+                  (x,y)=>y==3,out _),"Wharf rejected an entrance connected to the Keep");
         check(!FishingSite.TryFindNear(25,25,(x,y)=>true,(x,y)=>x>30,out _),"Distant inland click snapped to coast");
         bool CornerSea(int x,int y)=>x<0 || y<0;
         check(FishingSite.TryFindNear(-1,1,(x,y)=>!CornerSea(x,y),CornerSea,out var west) &&

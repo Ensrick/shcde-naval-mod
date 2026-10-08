@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ByzantineSdk;
 using R3;
 using SHCDESE.API;
 using SHCDESE.EventAPI;
@@ -67,13 +68,13 @@ namespace ByzantineNaval
             {
                 // The actual Hunter carrier is still made on land, with the
                 // native validator fully in charge of its footprint.
-                if(!Site(e.TileX,e.TileY,out _))
+                if(!Site(e.TileX,e.TileY,e.PlayerId,out _))
                 {e.CustomValidationRules=true;e.ForceBlockPlacementState=true;}
                 return;
             }
             // Native Hunter preview treats a water click as blocked. Our
             // shoreline resolver instead previews the land anchor plus berth.
-            bool valid=CanAfford(e.PlayerId) && CursorSite(e.TileX,e.TileY,out _);
+            bool valid=CanAfford(e.PlayerId) && CursorSite(e.TileX,e.TileY,e.PlayerId,out _);
             e.CustomValidationRules=true;e.ForceBlockPlacementState=!valid;
         }
         private void Placement(MapperPlacementEventArgs e)
@@ -84,7 +85,8 @@ namespace ByzantineNaval
             int cx=e.CursorTileX,cy=e.CursorTileY;
             if(!e.InGame || !QueueFromCursor(cx,cy,e.PlayerId,out FishingSite site))
             {NavalLog.Info("Fishing Wharf shoreline click rejected at "+cx+","+cy+
-                "; affordable="+CanAfford(e.PlayerId)+"; sea="+WaterMap.IsWater(cx,cy));return;}
+                "; affordable="+CanAfford(e.PlayerId)+"; sea="+WaterMap.IsWater(cx,cy)+
+                "; keep="+GamePlayerManagerAPI.Instance.GetPlayerKeepId(e.PlayerId));return;}
             NavalLog.Info("Fishing Wharf paid build queued from "+cx+","+cy+" to land "+site.X+","+site.Y+
                 " and water berth "+site.BerthX+","+site.BerthY);
         }
@@ -93,12 +95,12 @@ namespace ByzantineNaval
         private bool QueueFromCursor(int cx,int cy,int owner,out FishingSite site)
         {
             site=null;
-            if(!CanAfford(owner) || !CursorSite(cx,cy,out site))return false;
+            if(!CanAfford(owner) || !CursorSite(cx,cy,owner,out site))return false;
             return QueueSite(site,owner);
         }
         private bool QueuePaid(int x,int y,int owner)
         {
-            if(!CanAfford(owner) || !Site(x,y,out FishingSite site))return false;
+            if(!CanAfford(owner) || !Site(x,y,owner,out FishingSite site))return false;
             return QueueSite(site,owner);
         }
         private bool QueueSite(FishingSite site,int owner)
@@ -108,8 +110,18 @@ namespace ByzantineNaval
                 Epoch=epoch,MapSize=GameTileManagerAPI.Instance.GetCurrentMapSize()});
             return true;
         }
-        private static bool Site(int x,int y,out FishingSite site)=>FishingSite.TryFind(x,y,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
-        private static bool CursorSite(int x,int y,out FishingSite site)=>FishingSite.TryFindNear(x,y,WaterMap.IsWalkableLand,WaterMap.IsWater,out site);
+        private static bool Site(int x,int y,int owner,out FishingSite site)=>FishingSite.TryFind(x,y,
+            WaterMap.IsWalkableLand,WaterMap.IsWater,(ax,ay)=>AccessFromKeep(owner,ax,ay),out site);
+        private static bool CursorSite(int x,int y,int owner,out FishingSite site)=>FishingSite.TryFindNear(x,y,
+            WaterMap.IsWalkableLand,WaterMap.IsWater,(ax,ay)=>AccessFromKeep(owner,ax,ay),out site);
+        private static bool AccessFromKeep(int owner,int x,int y)
+        {
+            if(!WaterMap.IsWalkableLand(x,y) || GamePlayerManagerAPI.Instance.GetPlayerKeepId(owner)<=0)return false;
+            var door=GamePlayerManagerAPI.Instance.GetPlayerKeepDoorPosition(owner);
+            var paths=GamePathingManagerAPI.Instance;
+            int entrance=paths.GetPathComponentId(x,y),keep=paths.GetPathComponentId(door.X,door.Y);
+            return entrance>0 && keep>0 && paths.ArePathComponentsConnected(owner,entrance,keep);
+        }
         private void Tick(int tick)
         {
             if(disposed || pending.Count==0)return;
@@ -119,7 +131,7 @@ namespace ByzantineNaval
                 var q=pending.Dequeue();
                 if(q.Epoch!=epoch || q.MapSize!=GameTileManagerAPI.Instance.GetCurrentMapSize() ||
                    !CanAfford(q.Owner) || !FishingSite.TryFindFacing(q.X,q.Y,q.Direction,
-                       WaterMap.IsWalkableLand,WaterMap.IsWater,out FishingSite site))continue;
+                       WaterMap.IsWalkableLand,WaterMap.IsWater,(ax,ay)=>AccessFromKeep(q.Owner,ax,ay),out FishingSite site))continue;
                 try
                 {
                     int[] before=new int[ChargedGoods.Length];
@@ -128,21 +140,67 @@ namespace ByzantineNaval
                     int beforeGold=players.GetPlayerGold(q.Owner);
                     creating=true;
                     long result=GameBuildingManagerAPI.Instance.CreatePrefab(q.Owner,q.X,q.Y,Mapper,Scale,0,false);
-                    if(result==0){NavalLog.Warn("Fishing Wharf native placement rejected at "+q.X+","+q.Y);continue;}
+                    if(result==0){RestoreDebits(q.Owner,before,beforeGold);NavalLog.Warn("Fishing Wharf native placement rejected at "+q.X+","+q.Y);continue;}
                     int id=Find(q);
-                    if(id>0 && !ReconcileCost(q.Owner,before,beforeGold))
+                    if(id>0 && !HasExpectedNativeAccess(id,q.X+1,q.Y+3))
                     {
-                        GameBuildingManagerAPI.Instance.DeleteBuildingSafe(id);
-                        NavalLog.Error("Fishing Wharf failed to debit native Hunter cost; untagged building removed");
+                        bool removed=RemoveAndRefund(id,q.Owner,before,beforeGold);
+                        NavalLog.Error("Fishing Wharf native entrance differed from the verified land approach; deletionQueued="+removed+
+                            " at "+q.X+","+q.Y);
                         continue;
                     }
-                    if(id==0 || fishing.TagDock(id,site)==null)
-                    {NavalLog.Error("Fishing Wharf built but could not be tagged; building="+id+" at "+q.X+","+q.Y);continue;}
+                    if(id>0 && !ReconcileCost(q.Owner,before,beforeGold))
+                    {
+                        bool removed=RemoveAndRefund(id,q.Owner,before,beforeGold);
+                        NavalLog.Error("Fishing Wharf failed to debit native Hunter cost; untagged building deletionQueued="+removed);
+                        continue;
+                    }
+                    if(id==0)
+                    {
+                        // The native call reports success, but no building ID was
+                        // found. Do not refund an unidentified live Hunter Hut.
+                        NavalLog.Error("Fishing Wharf native build returned success but no building ID at "+q.X+","+q.Y+
+                            "; site left untagged; inspect the game before another placement");
+                        continue;
+                    }
+                    if(fishing.TagDock(id,site)==null)
+                    {
+                        bool removed=RemoveAndRefund(id,q.Owner,before,beforeGold);
+                        NavalLog.Error("Fishing Wharf built but could not be tagged; building="+id+
+                            " deletionQueued="+removed+" at "+q.X+","+q.Y);continue;
+                    }
                     NavalLog.Info("Fishing Wharf built and tagged at "+q.X+","+q.Y+"; native Hunter cost paid");
                 }
                 catch(Exception ex){NavalLog.Error("Fishing Wharf placement failed: "+ex);}
                 finally{creating=false;}
             }
+        }
+        private static bool HasExpectedNativeAccess(int id,int x,int y)
+        {
+            return GameBuildingManagerAPI.Instance.TryGetBuildingById(id,out GameBuilding* b) && b!=null &&
+                b->r_TileAccessPositionX==x && b->r_TileAccessPositionY==y && !WaterMap.IsWater(x,y);
+        }
+        private static bool RemoveAndRefund(int id,int owner,int[] before,int beforeGold)
+        {
+            if(!GameBuildingManagerAPI.Instance.DeleteBuildingSafe(id))
+            {
+                NavalLog.Error("Fishing Wharf could not remove building "+id+"; resources retained to avoid a free live structure");
+                return false;
+            }
+            RestoreDebits(owner,before,beforeGold);
+            return true;
+        }
+        private static void RestoreDebits(int owner,int[] before,int beforeGold)
+        {
+            var p=GamePlayerManagerAPI.Instance;
+            for(int i=0;i<ChargedGoods.Length;i++)
+            {
+                int removed=before[i]-p.GetGoodAmount(owner,ChargedGoods[i]);
+                if(removed>0 && !p.TryAddGood(owner,ChargedGoods[i],removed))
+                    NavalLog.Error("Fishing Wharf rollback could not restore "+ChargedGoods[i]+" x"+removed);
+            }
+            if(p.GetPlayerGold(owner)<beforeGold && !p.SetPlayerGold(owner,beforeGold))
+                NavalLog.Error("Fishing Wharf rollback could not restore gold");
         }
         private static bool ReconcileCost(int owner,int[] before,int beforeGold)
         {

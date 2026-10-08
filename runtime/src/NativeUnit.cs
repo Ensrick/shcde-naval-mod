@@ -66,8 +66,8 @@ namespace ByzantineNaval
         internal static int Global(GameUnit* unit) =>
             unit->r_GlobalId == 0 || unit->r_GlobalId > int.MaxValue ? 0 : (int)unit->r_GlobalId;
 
-        /// <summary>The owner as the native WORD (low byte plus the byte after it), like ByzantineUnits reads it.</summary>
-        internal static int Owner(GameUnit* unit) => unit->r_ControllableForPlayerId | (unit->N00000569 << 8);
+        /// <summary>The named UInt16 player identity used by the native unit record (players 1-8).</summary>
+        internal static int Owner(GameUnit* unit) => unit->r_ControllableForPlayerId;
 
         internal static bool IsCarrier(GameUnit* unit) => (int)unit->r_UnitChimp == ShipCatalog.CarrierChimp;
 

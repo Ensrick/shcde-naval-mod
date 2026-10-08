@@ -40,6 +40,7 @@ namespace ByzantineNaval
     /// </summary>
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(ScriptExtenderGuid)]
+    [BepInDependency("byzantine.sdk")]
     // Load after these when present so the order of the chained editor and sprite hooks is fixed.
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
@@ -47,7 +48,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.1";
+        public const string Version = "0.2.2";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.

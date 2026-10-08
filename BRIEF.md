@@ -2,6 +2,8 @@
 
 CLAUDE HAND-OFF (2026-10-05): Read [the latest in-game Wharf and fishing feedback](docs/CLAUDE_HANDOFF_2026-10-05.md) before continuing. It records the author's access, worker visibility, arrow targeting, ship art and Fish economy requests. Version 0.2.1 remains the installed baseline; these new reports are open, not fixed.
 
+SOURCE WORK (2026-10-08): [N-11 access incident](docs/incidents/2026-10-08_FISHING_WHARF_ACCESS.md) records the author's failed live review, the current 0.2.1.1 ABI-migrated installed DLL and the PROPOSED 0.2.2 correction. Read it before building or testing the Wharf; offline checks are not a native or visual verdict.
+
 STATUS (2026-10-04): Version 0.2.1 is INSTALLED from commit `67c4338`
 (`runtime/installed.json`). Fishing Wharf shore/water clicks resolve to a land
 worker carrier and a full sea berth. Hidden native Archipelago placement and

@@ -12,27 +12,35 @@ namespace ByzantineNaval
         // The native worker carrier occupies 3x3 land tiles. The logical wharf
         // continues from its sea-facing edge to a full clear-water berth.
         internal static bool TryFind(int x, int y, Func<int,int,bool> land, Func<int,int,bool> sea, out FishingSite site)
+            => TryFind(x,y,land,sea,land,out site);
+        internal static bool TryFind(int x, int y, Func<int,int,bool> land, Func<int,int,bool> sea,
+            Func<int,int,bool> accessibleFromKeep, out FishingSite site)
         {
             site = null;
             for (int j=0;j<3;j++) for(int i=0;i<3;i++) if(!land(x+i,y+j)) return false;
-            int[] dx={0,1,0,-1}, dy={-1,0,1,0};
             for(int d=0;d<4;d++)
             {
-                if(TryFacing(x,y,d,land,sea,out site))return true;
+                if(TryFacing(x,y,d,land,sea,accessibleFromKeep,out site))return true;
             }
             return false;
         }
         internal static bool TryFindFacing(int x,int y,int direction,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+            => TryFindFacing(x,y,direction,land,sea,land,out site);
+        internal static bool TryFindFacing(int x,int y,int direction,Func<int,int,bool> land,Func<int,int,bool> sea,
+            Func<int,int,bool> accessibleFromKeep,out FishingSite site)
         {
             site=null;
             if(direction<0 || direction>3)return false;
             for(int j=0;j<3;j++)for(int i=0;i<3;i++)if(!land(x+i,y+j))return false;
-            return TryFacing(x,y,direction,land,sea,out site);
+            return TryFacing(x,y,direction,land,sea,accessibleFromKeep,out site);
         }
         // A player points at the shoreline or shallow water, while the native
         // Hunter carrier must be anchored on land. Resolve the closest usable
         // shoreline site rather than treating the water click as a land corner.
         internal static bool TryFindNear(int cursorX,int cursorY,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+            => TryFindNear(cursorX,cursorY,land,sea,land,out site);
+        internal static bool TryFindNear(int cursorX,int cursorY,Func<int,int,bool> land,Func<int,int,bool> sea,
+            Func<int,int,bool> accessibleFromKeep,out FishingSite site)
         {
             site=null;
             bool onSea=sea(cursorX,cursorY);
@@ -46,22 +54,30 @@ namespace ByzantineNaval
                 if(!footprint)continue;
                 for(int d=0;d<4;d++)
                 {
-                    int edgeX=x+1+dx[d]*2,edgeY=y+1+dy[d]*2;
+                    int distanceToSea=d==2?3:2; // south-facing Hunter needs a land tile for its native entrance
+                    int edgeX=x+1+dx[d]*distanceToSea,edgeY=y+1+dy[d]*distanceToSea;
                     int along=(cursorX-edgeX)*dx[d]+(cursorY-edgeY)*dy[d];
                     if(onSea && along<0)continue;
                     int distance=Math.Abs(cursorX-edgeX)+Math.Abs(cursorY-edgeY);
                     if(distance>4 || distance>=best)continue;
-                    if(!TryFacing(x,y,d,land,sea,out FishingSite candidate))continue;
+                    if(!TryFacing(x,y,d,land,sea,accessibleFromKeep,out FishingSite candidate))continue;
                     site=candidate;best=distance;
                 }
             }
             return site!=null;
         }
-        private static bool TryFacing(int x,int y,int d,Func<int,int,bool> land,Func<int,int,bool> sea,out FishingSite site)
+        private static bool TryFacing(int x,int y,int d,Func<int,int,bool> land,Func<int,int,bool> sea,
+            Func<int,int,bool> accessibleFromKeep,out FishingSite site)
         {
             site=null;
             int[] dx={0,1,0,-1},dy={-1,0,1,0};
-            int edgeX=x+1+dx[d]*2,edgeY=y+1+dy[d]*2;
+            // The native, unrotated Hunter entrance is south of its 3x3
+            // footprint (x+1,y+3). A south-facing berth therefore needs one
+            // land tile between the carrier and water; otherwise workers see
+            // "no access to keep" despite a clear offshore berth.
+            if(!land(x+1,y+3))return false;
+            int distanceToSea=d==2?3:2;
+            int edgeX=x+1+dx[d]*distanceToSea,edgeY=y+1+dy[d]*distanceToSea;
             if(!sea(edgeX,edgeY) || !land(x+1-dx[d]*2,y+1-dy[d]*2))return false;
             // Follow open water a little farther offshore when the coast is
             // uneven. Never shrink the 69-cell vessel clearance footprint.
@@ -73,6 +89,9 @@ namespace ByzantineNaval
                 for(int step=1;step<distance;step++)if(!sea(edgeX+dx[d]*step,edgeY+dy[d]*step)){channel=false;break;}
                 if(!channel)break;
                 if(!ShipFootprint.Fits(bx,by,sea))continue;
+                // Native macro-path queries can be costly during mouse preview;
+                // invoke them only after the complete land/sea geometry passes.
+                if(!accessibleFromKeep(x+1,y+3))return false;
                 site=new FishingSite {X=x,Y=y,Direction=d,BerthX=bx,BerthY=by};return true;
             }
             return false;

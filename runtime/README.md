@@ -1,5 +1,9 @@
 # ByzantineNaval (milestone 1 plugin)
 
+Current source (2026-10-08): **0.2.2 PROPOSED** for the Wharf entrance and worker-visibility review. The installed naval DLL was ABI-migrated to **0.2.1.1** on official Script Extender 2.14.1; `installed.json` still describes the earlier 0.2.1 install, so read the migration receipt and [N-11 incident](../docs/incidents/2026-10-08_FISHING_WHARF_ACCESS.md) before deployment. The older instructions below document the sailing baseline.
+
+`install.ps1` has not yet been updated for the shared-install lock and ABI gate. Do not use it to deploy this candidate. After committing, `stage_from_commit.py` exports and builds that exact revision and emits a hash-pinned `new-files.json`. The main project's guarded `tools/abi/install_abi_migration.py` can install that two-file bundle under the game lock, preserving current ship atlases and other plugins. Its receipt must then be reconciled into this repo's canonical `installed.json`. No source build or install proves the author's visible Wharf test.
+
 Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Native headless checks and
 author testing confirmed sailing in 0.1.3. Version 0.1.6 replaces the incomplete mouse interception
 with native input and scoped sea navigation, retaining the fixed round multi-tile hull.
@@ -11,7 +15,7 @@ The old `docs/TEST_PLAN_M1.md` describes prototype behaviour and must be revised
 The author requested deployment and evidence after reporting immobile ships and an engineer requirement.
 Use only the isolated headless test; never launch a visible game or replace a running user session.
 
-Current source: **0.1.6**. Start with [native movement integration and acceptance evidence](../docs/NATIVE_MOVEMENT_INTEGRATION.md).
+Historical sailing source: **0.1.6**. Start with [native movement integration and acceptance evidence](../docs/NATIVE_MOVEMENT_INTEGRATION.md).
 The 0.1.4/0.1.5 cursor substitution and mouse diversion are superseded. Passenger boarding remains off by default.
 `installed.json` records the actual installed DLL hash; the runtime fixture writes a separate PASS/FAIL and position trace.
 
