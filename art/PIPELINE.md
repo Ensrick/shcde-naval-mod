@@ -22,7 +22,7 @@ pwsh art/render_all.ps1 -FinishOnly         # re-finish / re-sheet existing raw 
 | `tools/rig.py` | sprite camera, Cycles settings, hoplite-b lights (mirrors the byzantine `render_sprites.py`) |
 | `tools/kit.py` | boxes, cylinders, rods, lofted hulls, sails, flat materials |
 | `models/ships.py` | dromon, dhow (qarib), cog; bob / oar loop pose |
-| `models/buildings.py` | dock, fisherman's hut |
+| `models/buildings.py` | dock, one-slot shipyard candidate, fisherman's hut |
 | `tools/render_assets.py` | Blender entry: builds the scene per asset, renders beauty + team pass, writes shadow geometry |
 | `tools/finish_sprites.py` | system Python: shadow composite, `_m` masks, contact sheets, `out/REVIEW.png` |
 
@@ -66,6 +66,9 @@ N*32 + M*32 px wide diamond on screen. Buildings are modelled in footprint axes 
   If the author wants bigger boarding parties, 4 x 8 (3.2 x 6.3 m) is the next step; only the models scale.
 - **Dock: 6 x 6**, seaward half = 3 tile rows on the lower-right edge (footprint local y < 0). Quay slab, shed,
   crane and flag on land; pier and berth deck over water, piles cut at the waterline.
+- **Shipyard art candidate: 6 x 6**, open-front workshop, hull ribs, hoist and seaward launch slip. This is a
+  visual proposal only. Its half-water image footprint is not yet reconciled with the proposed 7 x 7 all-land
+  native Dock placement in `runtime/src/ShipyardPlan.cs`; do not install the art until the carrier is chosen.
 - **Fisherman's hut: 4 x 4**, all land, meant to sit on the shore with its lower-right edge on the water
   (the beached boat and nets face that edge). Whether it must be coastal is the design's call.
 

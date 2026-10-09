@@ -91,6 +91,82 @@ def build_dock():
     return fp
 
 
+def build_shipyard():
+    """Original naval workshop candidate for the one-slot warship building.
+
+    The stone building and timber yard occupy the landward half; a narrow
+    launch slip runs seaward.  This is art only until the coastal carrier and
+    69-cell clear-water berth pass the native placement audit.
+    """
+    fp = _footprint("Shipyard")
+    t = TILE
+    stone = kit.mat("shipyard_stone", (0.55, 0.52, 0.47))
+    pale = kit.mat("shipyard_plaster", (0.76, 0.70, 0.59))
+    tile = kit.mat("shipyard_roof", (0.45, 0.22, 0.14))
+    timber = kit.mat("shipyard_timber", (0.48, 0.33, 0.19))
+    dark = kit.mat("shipyard_dark_wood", (0.22, 0.14, 0.08))
+    iron = kit.mat("shipyard_iron", (0.21, 0.22, 0.23))
+
+    # Solid landward yard; the wide central opening faces the slip and sea.
+    kit.box("Shipyard_StoneYard", (6*t, 3*t, 0.14), (0, 1.5*t, 0.07), stone, fp)
+    kit.box("Shipyard_QuayLip", (6*t, 0.13, 0.25), (0, 0.07, 0.10), stone, fp)
+    cx, cy = -0.45, 1.64*t
+    kit.box("Shipyard_BackWall", (3.4, 0.23, 1.30), (cx, cy+0.78, 0.79), pale, fp)
+    for side in (-1, 1):
+        kit.box(f"Shipyard_SideWall_{side}", (0.28, 1.72, 1.30),
+                (cx+side*1.58, cy, 0.79), pale, fp)
+        kit.box(f"Shipyard_Pier_{side}", (0.22, 0.30, 1.45),
+                (cx+side*1.28, cy-0.79, 0.86), stone, fp)
+        kit.rod(f"Shipyard_RoofBeam_{side}",
+                (cx+side*1.56, cy-0.86, 1.48),
+                (cx+side*1.56, cy+0.87, 1.48), 0.065, dark, fp)
+    _gable_roof("Shipyard", cx, cy, 3.7, 1.83, 1.46, 0.77, 0.12, tile, fp)
+    kit.rod("Shipyard_Lintel", (cx-1.42, cy-0.85, 1.49),
+            (cx+1.42, cy-0.85, 1.49), 0.075, dark, fp)
+    # A visible unfinished hull in the open-front workshop signals shipbuilding.
+    kit.box("Shipyard_Keel", (0.15, 1.38, 0.11), (cx, cy-0.28, 0.28), dark, fp)
+    for k, y in enumerate((cy-0.72, cy-0.40, cy-0.08, cy+0.24)):
+        width = (0.48, 0.67, 0.64, 0.43)[k]
+        kit.rod(f"Shipyard_RibL_{k}", (cx, y, 0.29),
+                (cx-width, y, 0.79), 0.035, timber, fp)
+        kit.rod(f"Shipyard_RibR_{k}", (cx, y, 0.29),
+                (cx+width, y, 0.79), 0.035, timber, fp)
+
+    # Timber slipway is deliberately narrow; its sea-space must later be
+    # reserved as pier collision, never as part of the sailing berth.
+    for side in (-1, 1):
+        kit.box(f"Shipyard_SlipRail_{side}", (0.19, 3.0*t, 0.13),
+                (cx+side*0.53, -1.5*t, 0.27), dark, fp)
+    for k in range(9):
+        y = -0.15 - k*0.25
+        kit.box(f"Shipyard_SlipTie_{k}", (1.42, 0.12, 0.08),
+                (cx, y, 0.22), timber, fp)
+    for k, y in enumerate((-0.35, -1.08, -1.78)):
+        for side in (-1, 1):
+            kit.cyl(f"Shipyard_SlipPile_{side}_{k}", 0.07, 0.66,
+                    (cx+side*0.58, y, 0.01), dark, fp)
+
+    # Supplies, hoist and an understated team pennant sit outside the doorway.
+    kit.rod("Shipyard_HoistPost", (1.67, 0.43, 0.15),
+            (1.67, 0.43, 2.22), 0.075, dark, fp)
+    kit.rod("Shipyard_HoistJib", (1.67, 0.43, 2.10),
+            (1.67, -0.53, 2.33), 0.058, dark, fp)
+    kit.rod("Shipyard_HoistBrace", (1.67, 0.43, 1.38),
+            (1.67, -0.40, 2.26), 0.035, dark, fp)
+    kit.rod("Shipyard_HoistRope", (1.67, -0.53, 2.33),
+            (1.67, -0.53, 1.00), 0.014, kit.mat("shipyard_rope", ROPE), fp)
+    kit.box("Shipyard_HoistHook", (0.12, 0.08, 0.15),
+            (1.67, -0.53, 0.94), iron, fp)
+    for k in range(5):
+        kit.box(f"Shipyard_StockTimber_{k}", (1.15, 0.11, 0.12),
+                (1.47, 1.20+k*0.15, 0.22+(k%2)*0.13), timber, fp)
+    for k, (x, y) in enumerate(((-2.00, 1.36), (-1.83, 1.74))):
+        kit.box(f"Shipyard_Crate_{k}", (0.35, 0.35, 0.34),
+                (x, y, 0.31), dark, fp)
+    _flag("Shipyard", (-2.15, 2.15, 0.14), 1.92, fp)
+    return fp
+
+
 def build_fisherman():
     fp = _footprint("Fisher")
     T = TILE
@@ -129,4 +205,5 @@ def build_fisherman():
     return fp
 
 
-BUILDERS = {"bld_dock": build_dock, "bld_fisherman": build_fisherman}
+BUILDERS = {"bld_dock": build_dock, "bld_shipyard": build_shipyard,
+            "bld_fisherman": build_fisherman}

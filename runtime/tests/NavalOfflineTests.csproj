@@ -10,6 +10,8 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="FishingTests.cs" />
+    <Compile Include="ShipyardTests.cs" />
+    <Compile Include="../src/ShipyardPlan.cs" Link="Production/ShipyardPlan.cs" />
     <Compile Include="../src/FishingModel.cs" Link="Production/FishingModel.cs" />
     <Compile Include="../src/ShipTraffic.cs" Link="Production/ShipTraffic.cs" />
     <Compile Include="EngineDoubles.cs" />

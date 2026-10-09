@@ -38,6 +38,13 @@ not a particular yield or building design. [Museum source](https://www.metmuseum
 
 ## First delivery: a usable coastal dock
 
+The author additionally requested a separate naval-style recruitment building
+with **one warship slot**. It chooses Cog for Crusader, Dromon for Byzantine,
+and the Arabic warship for Arabic and Bedouin Lords. See
+[the one-slot shipyard contract](SHIPYARD_ONE_SLOT.md). The building carrier,
+panel and production are not yet implemented; do not treat the original art
+candidate or offline rule checks as an installed Dock.
+
 Start with a Dock that provides one operational berth and a land muster point.
 Its eventual panel queues ship construction and shows the berthed ship's manifest,
 capacity, Load and Unload controls. Costs and construction time remain balance

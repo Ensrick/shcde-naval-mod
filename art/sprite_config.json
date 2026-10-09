@@ -32,6 +32,7 @@
   "ship_cog":     {"kind": "ship", "canvas": [512, 448], "pivot_px": [256, 128], "footprint_tiles": [3, 6]},
   "ship_fishing": {"kind": "ship", "canvas": [512, 448], "pivot_px": [256, 128], "footprint_tiles": [3, 6]},
   "bld_dock":     {"kind": "building", "canvas": [512, 512], "pivot_px": [256, 176], "footprint_tiles": [6, 6], "water_rows": 3},
+  "bld_shipyard": {"kind": "building", "canvas": [512, 512], "pivot_px": [256, 176], "footprint_tiles": [6, 6], "water_rows": 3},
   "bld_fisherman":{"kind": "building", "canvas": [384, 384], "pivot_px": [192, 128], "footprint_tiles": [4, 4], "water_rows": 0}
  }
 }

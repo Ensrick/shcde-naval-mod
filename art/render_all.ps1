@@ -2,7 +2,7 @@
 # then finish the frames and contact sheets with system Python.
 #   pwsh art/render_all.ps1 [-Assets ship_dromon,bld_dock] [-Samples 32] [-FinishOnly]
 param(
-    [string[]]$Assets = @('ship_dromon', 'ship_dhow', 'ship_cog', 'bld_dock', 'bld_fisherman'),
+    [string[]]$Assets = @('ship_dromon', 'ship_dhow', 'ship_cog', 'bld_dock', 'bld_shipyard', 'bld_fisherman'),
     [int]$Samples = 0,
     [switch]$FinishOnly,
     [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 4.4\blender.exe'
