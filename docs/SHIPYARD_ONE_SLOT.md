@@ -4,6 +4,9 @@ State on 2026-10-09: **PROPOSED**, not installed or live tested. The original
 [shipyard render](../art/shipyard/round1/preview.png) is ready for visual review;
 the one-slot faction rule and coastal geometry are implemented as offline-only
 `ShipyardPlan` with passing checks. No structure or recruitment UI is in-game yet.
+The author's current priority is functionality with placeholder art: the native
+footprint must actually straddle land and sea, and a ship must have space to
+spawn and take its first step seaward.
 
 ## Author's current selection rule
 
@@ -52,12 +55,28 @@ the audited native constructor at RVA `0xB47E0` sets Dock's owner to zero.
 The old Stone Barracks carrier creates three training-ground subbuildings and
 has player-registry finder effects. Neither is an accepted owned shipyard.
 
-The candidate `ShipyardPlan.TrySite` conservatively assumes a **7 x 7 all-land**
-native footprint, a three-cell-wide seaward slip, an entrance on the opposite
-side, and a berth eight cells beyond the first sea cell. It reuses the current
-69-cell hull, but is not native placement proof. The visual round-1 shipyard
-render depicts a **6 x 6 half-water** footprint; reconcile these before art
-deployment, including four orientations and the cursor ghost.
+The candidate `ShipyardPlan.TrySite` now requires a **7 x 7 mixed footprint**:
+four land rows and three sea rows, rotated to the coastline, with a connected
+land entrance opposite the water. Beyond the structure's sea edge it requires
+a three-cell-wide clear mouth, the full 69-cell hull berth, and one complete
+first sailing step. The first two checks use independent land/sea predicates;
+the native placement verdict must also pass. Offline tests cover all four
+coastal directions, blocked land, blocked berth, blocked mouth, blocked first
+step, no entrance, and an all-land site. This is geometric proof only, **not**
+a claim that a native Dock has been placed.
+
+Static audit of the native baseline's `FUN_18007B060` tile validator, exported
+`decompiled-functions.c` lines 70520-70521, found an explicit water-tile
+exception for mapper values `0xC3..0xC6` (the four Dock mappers). The game's
+mapper setup assigns them facing values 0, 2, 4, 6 (lines 84559-84569), and
+the Script Extender gives each a seven-tile scale. This supports trying the
+native Dock as the mixed-domain carrier; it does **not** prove that every 7x7
+Dock cell is accepted at a particular shoreline, that its entry tile works,
+or that the building is owned. At RVA `0xB47E0`, Dock creation still forces
+owner 0. A native test must verify post-creation owner correction, selection,
+demolition and save/load before any production button is installed. Keep the
+current 6x6 visual as an unused placeholder until orientation and footprint
+alignment are observed in game.
 
 Next gate: choose and statically audit a persistent, owned, selectable native
 carrier with no unrelated production and no singleton collision. If Dock 109

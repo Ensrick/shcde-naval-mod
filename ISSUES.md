@@ -15,7 +15,7 @@ tables stay as they are until their owner points them here. Row owner: the sessi
 | N-05 | Capacity, UI, saves, sinking and recovery | **open**; required for transport QA at the intended scale. |
 | N-06 | Isolated naval targeting, damage and attacks | **later**; after N-01 to N-05, tested without replacing native troops. |
 | N-07 | One complete AI crossing | **later**; same orders as the player; explicit naval map profile first. |
-| N-08a | Coastal dock placement, ownership and berth geometry | **open, next**: native dock 109 forces neutral ownership at creation; audit and select the carrier; full-hull sea berth and a reachable land entrance required. |
+| N-08a | Coastal dock placement, ownership and berth geometry | **PROPOSED geometry, open native proof**: 7x7 land/sea split, 69-cell berth and one full-hull exit step pass offline in four directions. Native Dock mappers explicitly allow water, but type 109 forces neutral ownership at creation; native placement, ownership, selection and save/load remain unverified. |
 | N-08b | Dock and undock, ship production queue | **later**; after N-08a; blocked berths wait; payments, spawns and reservations survive saves. |
 | N-08c | One-slot faction shipyard and original workshop art | **PROPOSED**: Cog for Crusader, Dromon for exact Byzantine Lord, Arabic warship for Arabic/Bedouin. Offline faction/berth checks and visual round 1 exist; carrier, exact identity API, panel, purchase, art/footprint reconciliation, install and author QA remain open. See `docs/SHIPYARD_ONE_SLOT.md`. |
 | N-09 | Downloaded vessel model, bigger graphics, deck crew | **blocked on licence**: the Dromon download has no recorded licence (CREDITS.md). Preserve the download; art after movement and footprint requirements settle. |
