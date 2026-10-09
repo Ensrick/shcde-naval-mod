@@ -87,3 +87,16 @@ never replace all of its checks with a custom “valid” result. Then expose an
 exact public Byzantine Lord identity query from the owning plugin or SDK,
 connect the one-slot panel and purchase queue, and run offline and author-led
 in-game QA. This game install is shared; no game was launched for this design.
+
+An explicit opt-in `HeadlessShipyardAudit` has been added to source version
+0.2.3. After a guarded install from committed bytes, the **author** can run
+`runtime/test-headless.ps1 -Scenario shipyard-audit -AuditMap <local-map-path>`
+with the game closed. It loads that map in hidden editor mode, scans for the
+mixed footprint in each matching native orientation, calls native placement
+without bypassing its rules, and logs the created building's global ID,
+owner before/after `SetOwner`, access tile and berth. It never saves the map.
+The script refuses a running game or an exposed window and preserves logs.
+Even a PASS here establishes only carrier creation, immediate owner correction
+and land access; it does not prove later selection, save/load, demolition,
+recruitment or the Byzantine Lord identity bridge. The source is not currently
+installed, and this audit has not been run.

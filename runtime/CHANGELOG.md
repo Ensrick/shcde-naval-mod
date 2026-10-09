@@ -3,6 +3,12 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.3 - 2026-10-09 (Dock carrier audit candidate; PROPOSED, not installed)
+
+- Add an explicit batch-only native Dock probe for all four coast orientations. It searches a loaded map for the mixed 7×7 footprint, asks the unmodified native builder to place each Dock mapper, then records building identity, owner correction and land access. Ordinary sessions do not invoke it.
+- Extend `test-headless.ps1` with `shipyard-audit` and require a map path. No shipyard button, recruitment or production was enabled. This is a carrier feasibility gate, not a playable shipyard.
+- The Script Extender currency gate passed on 2026-10-09 against official stable v2.14.1 and the installed 2.14.1 assembly. Build and offline geometry tests pass; native probe execution and author QA are pending.
+
 ## 0.2.2 - 2026-10-08 (Wharf access candidate; INSTALLED, author QA pending)
 
 - Reject fishing sites whose fixed native Hunter entrance is water or disconnected from the owner's Keep. On a south-facing shore, keep one land access tile between the 3×3 carrier and the sea berth.
