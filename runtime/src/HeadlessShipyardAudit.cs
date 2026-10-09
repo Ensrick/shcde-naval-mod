@@ -118,15 +118,33 @@ namespace ByzantineNaval
                 int ownerAfter = dock->r_PlayerIdOwner;
                 bool accessOnLand = WaterMap.IsWalkableLand(dock->r_TileAccessPositionX,
                     dock->r_TileAccessPositionY);
+                int landCells = 0, waterCells = 0;
+                for (int row = 0; row < ShipyardPlan.Scale; row++)
+                    for (int col = 0; col < ShipyardPlan.Scale; col++)
+                    {
+                        int tx = x + col, ty = y + row;
+                        if (!WaterMap.TryTileId(tx, ty, out int tile)) continue;
+                        if (GameTileManagerAPI.Instance.GetStructureLayer()[tile] == 0) continue;
+                        int seaward = mapperIndex == 0 ? 3 - row : mapperIndex == 1 ? col - 3 :
+                                      mapperIndex == 2 ? row - 3 : 3 - col;
+                        if (seaward >= 1) waterCells++; else landCells++;
+                    }
+                int dx = mapperIndex == 1 ? 1 : mapperIndex == 3 ? -1 : 0;
+                int dy = mapperIndex == 2 ? 1 : mapperIndex == 0 ? -1 : 0;
+                bool berthClear = ShipFootprint.Fits(berthX, berthY, WaterMap.IsWater);
+                bool firstStepClear = ShipFootprint.Fits(berthX + dx, berthY + dy, WaterMap.IsWater);
                 NavalLog.Info("SHIPYARD_AUDIT mapper=" + Mappers[mapperIndex] + " site=" + x + "," + y +
                     " coast=" + mapperIndex + " berth=" + berthX + "," + berthY +
                     " nativeResult=" + resultCode + " id=" + id + " global=" + dock->r_GlobalId +
                     " owner=" + ownerBefore + "->" + ownerAfter + " access=" +
                     dock->r_TileAccessPositionX + "," + dock->r_TileAccessPositionY +
-                    " land=" + accessOnLand);
-                if (ownerAfter != 1 || !accessOnLand)
+                    " land=" + accessOnLand + " occupiedLand=" + landCells + " occupiedSea=" + waterCells +
+                    " berthClear=" + berthClear + " firstStepClear=" + firstStepClear);
+                if (dock->r_GlobalId == 0 || ownerAfter != 1 || !accessOnLand ||
+                    landCells == 0 || waterCells == 0 || !berthClear || !firstStepClear)
                 {
-                    Finish(false, "Dock was created but owner or land access failed; see SHIPYARD_AUDIT log");
+                    Finish(false, "Dock was created but stable identity, ownership, land/sea occupancy, " +
+                        "land access or full launch clearance failed; see SHIPYARD_AUDIT log");
                     return;
                 }
                 mapperIndex++;

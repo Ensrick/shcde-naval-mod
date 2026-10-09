@@ -3,6 +3,11 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.5 - 2026-10-09 (strict Dock occupancy audit; PROPOSED, not installed)
+
+- Strengthen the opt-in native Dock probe: it now requires a nonzero global ID, actual native structure occupancy on both land and sea halves, a corrected player owner, a walkable land access tile, and full-hull clearance at spawn and the first sailing step after construction.
+- The previous 0.2.4 staging bundle is superseded. No game installation or headless test has been performed for this source.
+
 ## 0.2.4 - 2026-10-09 (shipyard production ledger; PROPOSED, not installed)
 
 - Add a one-slot paid order ledger keyed by the stable Dock global ID. Blocked berths and failed spawns retain payment and order; save/load does not debit twice; cancellation, demolition and capture refund once.
