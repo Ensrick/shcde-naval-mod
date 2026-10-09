@@ -28,6 +28,17 @@ type 0 is **insufficient** to identify Byzantine. The recruitment action must
 read the exact Byzantine Lord identity that `ByzantinePreview` owns; it must
 not guess from the native type, portrait, config value or a private field.
 
+For the owning preview plugin, the smallest stable bridge is a **public,
+read-only, tri-state query** such as `TryIsByzantineLord(int owner,
+out bool isByzantine)`. A successful query must resolve the current Lord's
+native unit ID, use the preview route's exact global-ID/owner tag and its AI
+metadata validation, and return `false` when no current Lord identity can be
+proved. The naval plugin may then use native type for ordinary Crusader versus
+Arabic/Bedouin Lords and the exact boolean for Byzantine. A missing bridge
+must disable the ambiguous choice rather than give a Byzantine owner a Cog.
+The preview source files are currently held by another session; this naval
+change does not edit or reflect into them.
+
 ## Building and berth requirements
 
 - Place the structure only on a usable sea coast, with a native-valid building
