@@ -48,7 +48,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.3";
+        public const string Version = "0.2.4";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.

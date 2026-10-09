@@ -3,6 +3,11 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.4 - 2026-10-09 (shipyard production ledger; PROPOSED, not installed)
+
+- Add a one-slot paid order ledger keyed by the stable Dock global ID. Blocked berths and failed spawns retain payment and order; save/load does not debit twice; cancellation, demolition and capture refund once.
+- The ledger is offline-tested but not connected to a native building or UI. The 0.2.3 Dock audit remains opt-in and unrun; ordinary gameplay retains the installed 0.2.2 behaviour until a guarded update.
+
 ## 0.2.3 - 2026-10-09 (Dock carrier audit candidate; PROPOSED, not installed)
 
 - Add an explicit batch-only native Dock probe for all four coast orientations. It searches a loaded map for the mixed 7×7 footprint, asks the unmodified native builder to place each Dock mapper, then records building identity, owner correction and land access. Ordinary sessions do not invoke it.

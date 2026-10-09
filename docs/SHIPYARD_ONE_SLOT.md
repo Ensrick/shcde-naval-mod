@@ -89,7 +89,8 @@ connect the one-slot panel and purchase queue, and run offline and author-led
 in-game QA. This game install is shared; no game was launched for this design.
 
 An explicit opt-in `HeadlessShipyardAudit` has been added to source version
-0.2.3. After a guarded install from committed bytes, the **author** can run
+0.2.3 and retained in the current uninstalled 0.2.4 candidate. After a guarded
+install from committed bytes, the **author** can run
 `runtime/test-headless.ps1 -Scenario shipyard-audit -AuditMap <local-map-path>`
 with the game closed. It loads that map in hidden editor mode, scans for the
 mixed footprint in each matching native orientation, calls native placement
@@ -100,3 +101,14 @@ Even a PASS here establishes only carrier creation, immediate owner correction
 and land access; it does not prove later selection, save/load, demolition,
 recruitment or the Byzantine Lord identity bridge. The source is not currently
 installed, and this audit has not been run.
+
+The separate `ShipyardBook` now holds one paid order per stable building global
+ID. It charges only when an order is accepted, retains that order if the berth
+or native spawn is blocked, serializes the paid state without a second debit,
+and refunds once on cancellation, destruction or capture. If a refund fails,
+the order remains recorded for recovery. The native spawn adapter must either
+create and tag exactly one ship or delete its partial creation before reporting
+failure. Offline checks exercise repeated clicks, blocked berths, failed spawns,
+save/load, cancellation and capture. This ledger is **not connected to an
+in-game recruitment button** while Dock ownership and exact Lord identity are
+unverified.
