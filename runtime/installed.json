@@ -2,22 +2,22 @@
   "schema": "byzantine_naval_installed/1",
   "installed": true,
   "name": "Byzantine naval and Fishing Wharf",
-  "version": "0.2.2",
-  "installedAt": "2026-10-08T17:21:22.355451-05:00",
+  "version": "0.2.6",
+  "installedAt": "2026-10-09T20:09:23.827474-05:00",
   "game": "Stronghold Crusader Definitive Edition",
   "scriptExtender": "2.14.1.0",
-  "sourceCommit": "dd6bcebb3c3f79693e32c0709d772e03509cfddc",
+  "sourceCommit": "e577c06f925349e35859f2ef261cbbe72a7fcc5d",
   "workingTreeChanges": [],
   "pluginFolder": "BepInEx/plugins/ByzantineNaval",
   "files": [
     {
       "path": "ByzantineNaval.dll",
-      "sha256": "62C7022159F3FC8DBEBA98DD1A0060A6BCA336EFCB5119874D1871B048D7AAE6",
-      "bytes": 184320
+      "sha256": "4518DD40DB10424C7696CAADB481E03A2791DEDEC45EF9B609DB0C2395D76164",
+      "bytes": 196608
     },
     {
       "path": "info.json",
-      "sha256": "43C54DDABD530D8625AD102099516606D9FF6E172ACBE76F7C6B6FC9ABA762E5",
+      "sha256": "F0EDC383D223E6CCBDD8A268EFCA6267DDF9145627309DF9E4EAE2560A65CFA6",
       "bytes": 359
     },
     {
@@ -139,11 +139,11 @@
     "existedBeforeFirstInstall": false
   },
   "replacedEarlierInstall": true,
-  "earlierInstallMovedTo": "BepInEx/plugins_archive/abi-migration-20261008-172054",
+  "earlierInstallMovedTo": "BepInEx/plugins_archive/abi-migration-20261009-200846",
   "validation": {
     "build": "committed-source, zero warnings/errors",
-    "otherFilesPreserved": 4279,
-    "abiCheck": "PASS: 23 assemblies link against SE 2.14.1.0; 5 warnings."
+    "otherFilesPreserved": 4435,
+    "abiCheck": "PASS: 25 assemblies link against SE 2.14.1.0; 5 warnings."
   },
   "gameStarted": false,
   "scriptExtenderSha256": "B170F163E69F7E8F64BDA5874D282F4EB5AE5D9D1852E985ED6BEF194C80D780",

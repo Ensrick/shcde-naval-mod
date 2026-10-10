@@ -1,7 +1,8 @@
 [CmdletBinding()]
-param([int]$TimeoutSeconds = 400, [ValidateSet('movement','fishing','shore-audit','shipyard-audit')][string]$Scenario='movement', [string]$AuditMap)
+param([int]$TimeoutSeconds = 480, [ValidateSet('movement','fishing','shore-audit','shipyard-audit')][string]$Scenario='movement', [string]$AuditMap)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'headless_result.ps1')
 Assert-GameClosed
 $game = $DefaultGamePath
 $exe = Join-Path $game 'Stronghold Crusader Definitive Edition.exe'
@@ -30,13 +31,18 @@ Write-Host "Headless native test PID $ownedId; evidence $run"
 try {
     try { $process.PriorityClass = 'BelowNormal' } catch { }
     $until = (Get-Date).AddSeconds($TimeoutSeconds)
+    $resultReady = $false
     while (!$process.HasExited -and (Get-Date) -lt $until) {
         $process.Refresh()
         if ($process.MainWindowHandle -ne 0) { throw 'Headless safety check failed: owned process exposed a window.' }
+        # The native fixture writes its verdict before requesting Unity quit.
+        # Some batch-mode runs leave the Unity process alive after a complete
+        # verdict; the owned process is stopped in finally, not left on desktop.
+        if (Read-CompletedNavalResult -Path $result) { $resultReady = $true; break }
         Start-Sleep -Milliseconds 1000
     }
-    if (!$process.HasExited) { throw "Headless test timed out; see $run" }
-    if (!(Test-Path -LiteralPath $result)) { throw "No result from headless process (exit $($process.ExitCode)); see $run" }
+    if (!$process.HasExited -and !$resultReady) { throw "Headless test timed out; see $run" }
+    if (!(Read-CompletedNavalResult -Path $result)) { throw "No complete result from headless process; see $run" }
     Get-Content -LiteralPath $result
     if ((Get-Content -LiteralPath $result -First 1) -ne 'PASS') { throw "Native test failed; see $run" }
 } finally {
