@@ -4,12 +4,14 @@ Open fisherman_land_v1.blend with headless Blender. R1 remains untouched.
 The source peasant mesh and rig provide the tunic, arms, legs, and footwear.
 """
 from pathlib import Path
+import hashlib
 import os
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1] / "fishing" / "review"
+ASSETS = ROOT.parent / "assets" / "quaternius"
 RIG = bpy.data.objects["Fisherman_CC0_Rig"]
 
 
@@ -39,35 +41,6 @@ def cloth_material(name, dark, light, grain=75, roughness=0.9, bump=0.006):
     return mat
 
 
-def isolate_surface(source, name, keep, material, offset):
-    """Duplicate only vertices of an existing weighted Quaternius mesh."""
-    copy = source.copy()
-    copy.data = source.data.copy()
-    bpy.context.collection.objects.link(copy)
-    copy.name = name
-    mesh = copy.data
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keep], context="VERTS")
-    bm.to_mesh(mesh)
-    bm.free()
-    for v in mesh.vertices:
-        v.co += v.normal * offset
-    mesh.materials.clear()
-    mesh.materials.append(material)
-    return copy
-
-
-def weighted_head_points():
-    head = bpy.data.objects["SuperHero_Male"]
-    evaluated = head.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    mesh = evaluated.to_mesh()
-    points = [head.matrix_world @ v.co for v in mesh.vertices]
-    evaluated.to_mesh_clear()
-    return head, points
-
-
 # Retain R1's fitted hat mesh. A fine irregular grain reads as woven fibre
 # without the pronounced chevrons that projected cross-bands make on a dome.
 hat = bpy.data.objects["Fisherman_Woven_Sun_Hat"]
@@ -79,64 +52,76 @@ bpy.data.objects["Fisherman_Hat_Band"].data.materials.append(
     cloth_material("Fisherman_Dark_Brown_Hat_Band", (0.022, 0.010, 0.005), (0.065, 0.028, 0.011), 35)
 )
 
-# Quaternius's painted facial texture is preserved; the beard/hair are fitted
-# surface copies with the same original vertex weights, not floating spheres.
-head, points = weighted_head_points()
-hair_mat = cloth_material("Fisherman_Dark_Chestnut_Hair", (0.020, 0.009, 0.004), (0.09, 0.038, 0.014), 110)
+# Use Quaternius's actual modular hair and beard, already source-verified for
+# the sibling Byzantine characters. The prior face-paint beard and scalp copy
+# are rejected; R1's scalp copy is removed from this review scene.
 old_hair = bpy.data.objects.get("Fisherman_Quaternius_Head_Geometry_Short_Hair")
 if old_hair:
     bpy.data.objects.remove(old_hair, do_unlink=True)
-hair_indices = {
-    i for i, p in enumerate(points)
-    if (p.z > 1.685 or (p.z > 1.635 and p.y > -0.025) or
-        (p.z > 1.625 and abs(p.x) > 0.077 and p.y < -0.015))
+expected = {
+    "Hair_Beard.gltf": "80013b9791ce12c65fbe693cf669b02ef5c38091c653bf13b9415d2d8380e0ce",
+    "Hair_Beard.bin": "bf2f46ef5808665ef31082f787bc68c51ff063e81b76ca1a51ac86a9ae723be7",
+    "Hair_Long.gltf": "27e2c63e8f98c79fb600268ffcc92b36c621b8653b5a7dcbadb08328f3f887a9",
+    "Hair_Long.bin": "268fd531d2c2ac321783d36fcf106d15c5c76e8923eec2c8704d5fe9de953589",
+    "T_Hair_1_BaseColor.png": "bc7aa863bd22ab0a995cd838cceb4d3a5186ee54ee2fb0108fad85d20c057e6e",
+    "T_Hair_1_Normal.png": "57fd0ad8c96a4d01b38769637e066cecaa285b456f6e48ce00863754a457affb",
+    "T_Hair_2_BaseColor.png": "f9f4f2fb3eeeefb0b6f0fdef38b0770fd6607640c1c680b8139dd76697e9f9b3",
+    "T_Hair_2_Normal.png": "172f230aae0d4366c3cfc0402b2e6d1811b11f8487344bff28605eeacac1558d",
 }
-hair = isolate_surface(head, "Fisherman_Quaternius_Fitted_Short_Hair", hair_indices, hair_mat, 0.008)
-print("R2_HAIR", len(hair.data.vertices))
+for name, digest in expected.items():
+    assert hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() == digest, name
 
-# The base face UV is mapped intact. Add a soft dark beard only to the lower
-# jaw region (measured from the Quaternius UVs); it will deform with the face
-# and cannot detach at the neck like an overlaid polygon shell.
-face_mat = head.data.materials[0]
-nodes, links = face_mat.node_tree.nodes, face_mat.node_tree.links
-bsdf = nodes.get("Principled BSDF")
-base_color = bsdf.inputs["Base Color"].links[0].from_socket
-texcoord = nodes.new("ShaderNodeTexCoord")
-separate = nodes.new("ShaderNodeSeparateXYZ")
-links.new(texcoord.outputs["UV"], separate.inputs[0])
-elliptic_terms = []
-for socket, center, radius in ((separate.outputs["X"], 0.225, 0.112),
-                               (separate.outputs["Y"], 0.715, 0.062)):
-    subtract = nodes.new("ShaderNodeMath")
-    subtract.operation = "SUBTRACT"
-    subtract.inputs[1].default_value = center
-    links.new(socket, subtract.inputs[0])
-    divide = nodes.new("ShaderNodeMath")
-    divide.operation = "DIVIDE"
-    divide.inputs[1].default_value = radius
-    links.new(subtract.outputs[0], divide.inputs[0])
-    power = nodes.new("ShaderNodeMath")
-    power.operation = "MULTIPLY"
-    links.new(divide.outputs[0], power.inputs[0])
-    links.new(divide.outputs[0], power.inputs[1])
-    elliptic_terms.append(power.outputs[0])
-sum_terms = nodes.new("ShaderNodeMath")
-sum_terms.operation = "ADD"
-links.new(elliptic_terms[0], sum_terms.inputs[0])
-links.new(elliptic_terms[1], sum_terms.inputs[1])
-fade = nodes.new("ShaderNodeMapRange")
-fade.clamp = True
-fade.inputs["From Min"].default_value = 0.40
-fade.inputs["From Max"].default_value = 1.05
-fade.inputs["To Min"].default_value = 0.96
-fade.inputs["To Max"].default_value = 0.0
-links.new(sum_terms.outputs[0], fade.inputs["Value"])
-beard_mix = nodes.new("ShaderNodeMixRGB")
-beard_mix.blend_type = "MIX"
-beard_mix.inputs[2].default_value = (0.034, 0.015, 0.006, 1)
-links.new(fade.outputs[0], beard_mix.inputs[0])
-links.new(base_color, beard_mix.inputs[1])
-links.new(beard_mix.outputs[0], bsdf.inputs["Base Color"])
+for kind in ("Beard", "Long"):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(ASSETS / f"Hair_{kind}.gltf"))
+    imported = list(set(bpy.data.objects) - before)
+    donor = next(obj for obj in imported if obj.type == "ARMATURE")
+    donor_rest = donor.matrix_world @ donor.data.bones["Head"].matrix_local
+    target_rest = RIG.data.bones["Head"].matrix_local
+    fitted = []
+    for obj in imported:
+        if obj.type != "MESH" or obj.name.startswith("Icosphere"):
+            continue
+        obj.data.transform(target_rest @ donor_rest.inverted() @ obj.matrix_world)
+        obj.parent = RIG
+        obj.matrix_parent_inverse = Matrix.Identity(4)
+        obj.matrix_basis = Matrix.Identity(4)
+        obj.vertex_groups.clear()
+        group = obj.vertex_groups.new(name="Head")
+        group.add(list(range(len(obj.data.vertices))), 1, "REPLACE")
+        for modifier in list(obj.modifiers):
+            obj.modifiers.remove(modifier)
+        modifier = obj.modifiers.new("Fisherman Head Follow", "ARMATURE")
+        modifier.object = RIG
+        modifier.use_deform_preserve_volume = True
+        obj.name = f"Fisherman_Quaternius_Hair_{kind}"
+        obj["source_author"] = "Quaternius"
+        obj["license"] = "CC0 1.0 Universal"
+        obj["source_file"] = f"Hair_{kind}.gltf"
+        for index, old_material in enumerate(obj.data.materials):
+            material = old_material.copy()
+            material.name = f"Fisherman_Chestnut_{kind}_{index}"
+            obj.data.materials[index] = material
+            nodes, links = material.node_tree.nodes, material.node_tree.links
+            shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+            old = list(shader.inputs["Base Color"].links)
+            if old:
+                original_texture = old[0].from_socket
+                links.remove(old[0])
+                tint = nodes.new("ShaderNodeMixRGB")
+                tint.blend_type = "MULTIPLY"
+                tint.inputs[0].default_value = 1.0
+                tint.inputs[2].default_value = (0.24, 0.11, 0.05, 1)
+                links.new(original_texture, tint.inputs[1])
+                links.new(tint.outputs[0], shader.inputs["Base Color"])
+            shader.inputs["Metallic"].default_value = 0
+            shader.inputs["Roughness"].default_value = 0.62
+        fitted.append(obj)
+    for obj in imported:
+        if obj not in fitted:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    assert len(fitted) == 1, (kind, [obj.name for obj in fitted])
+    print("R2_QUATERNIUS", fitted[0].name, len(fitted[0].data.vertices))
 
 # Remove only the two tiny, free-standing diamond sleeve plates. Each is a
 # 57-vertex Quaternius mesh island; the cloth sleeve and glove remain.
@@ -258,4 +243,8 @@ for label, position in views:
     scene.render.filepath = str(ROOT / f"fisherman_land_v2_{label}.png")
     bpy.ops.render.render(write_still=True)
 
+for image in bpy.data.images:
+    if image.source == "FILE" and image.users and not image.packed_file:
+        image.pack()
+bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "fisherman_land_v2.blend"))

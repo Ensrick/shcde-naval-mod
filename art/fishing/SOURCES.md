@@ -17,6 +17,12 @@
   the head comes from the original **Superhero Male Full Body** base. [Quaternius](https://quaternius.com),
   [UAL1](https://quaternius.com/packs/universalanimationlibrary.html),
   [UAL2](https://quaternius.com/packs/universalanimationlibrary2.html).
+- **Hair_Beard and Hair_Long**, Quaternius,
+  [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html),
+  CC0 1.0 Universal. The original glTF/BIN models and strand textures in
+  `assets/quaternius/` were copied from the sibling repo's verified, human-made
+  donor set. `preview_fisherman_land_v2.py` verifies their hashes and fits them
+  to the fisherman's Head bone; no sibling model or source asset is edited.
 
 This directory is a separate naval asset assembly. Never edit sibling models.
 `art/tools/render_fishing_sprites.py` places five copies of the source fisherman

@@ -1,6 +1,6 @@
 # Naval work claims
 
-- 2026-10-09 — Sol (ChatGPT Codex): N-17 fisherman outfit round 2, owning `art/tools/preview_fisherman_land_v2.py`, `art/fishing/LAND_FISHERMAN_R2.md`, and the N-17 row in `ISSUES.md`. Four local review renders and an editable blend under ignored `art/fishing/review/`. No game install.
+- 2026-10-09 — Sol (ChatGPT Codex): N-17 fisherman outfit round 2, owning `art/tools/preview_fisherman_land_v2.py`, `art/fishing/LAND_FISHERMAN_R2.md`, `art/fishing/SOURCES.md`, and the N-17 row in `ISSUES.md`. Corrected an unverified procedural beard/hair substitution to Quaternius's original `Hair_Beard`/`Hair_Long` models after author feedback. Local review renders and editable blend under ignored `art/fishing/review/`. No game install.
 
 - ~~2026-10-09 — Sol (ChatGPT Codex): N-17 first land-fisherman outfit review; new `art/tools/preview_fisherman_land.py`, `art/fishing/LAND_FISHERMAN_R1.md`, the N-17 row in `ISSUES.md`, and this `WORK_LOG.md` line.~~ Four local Cycles stills and an editable Blender draft saved under ignored `art/fishing/review/`; PROPOSED for author review, not installed.
 
