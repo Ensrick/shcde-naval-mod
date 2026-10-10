@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman hair/hood penetration review, owning round-5 fit script and notes plus N-17 row.~~ Round 4 kept as checkpoint; 514 upper side/back hair vertices fitted inward, zero evaluated overlaps in standing and five Head poses; four full and three close views rendered. No game install.
+
 - ~~2026-10-09 — Sol (ChatGPT Codex): N-17 hood fit revision, owning a new `art/tools/preview_fisherman_land_v4.py`, `art/fishing/LAND_FISHERMAN_R4.md`, and the N-17 row in `ISSUES.md`.~~ Round 3 outfit preserved; front, side, three-quarter and back stills plus face closeups rendered and inspected. No game install.
 
 - ~~2026-10-09 — Sol (ChatGPT Codex): N-17 fisherman outfit round 3, owning `art/tools/preview_fisherman_land_v3.py`, `art/fishing/LAND_FISHERMAN_R3.md`, and the N-17 row in `ISSUES.md`.~~ Local photo reference used for look only; Quaternius weighted model and original hair/beard preserved. Review renders under ignored `art/fishing/review/`. No game install.
