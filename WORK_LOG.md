@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17 no-basket fisherman carry review and foot-contact diagnosis; own `art/tools/preview_fisherman_carry_no_basket_r2.py`, `art/tools/make_fisherman_carry_no_basket_r2.py`, `art/fishing/LAND_FISHERMAN_CARRY_R2.md`, N-17 row, and this claim.~~ Basket removed; full 61-frame boot clearance measured and global floor datum corrected in a separate review scene. Headless preview only; no game install.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 carry-preview output cleanup; own two carry scripts, preview notes and this claim.~~ Removed unused donor rig/meshes/actions from the saved review scenes, compressed the basket scene from about 140 MB to 19.4 MB, reopened it, and preserved the rendered motion.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman carrying-walk preview, owning a round-1 animation script/notes and N-17 row.~~ Retargeted local CC0 UAL2 `Walk_Carry_Loop` onto round-7 fisherman, fitted a procedural basket, rendered a 15-frame GIF/contact sheet, and recorded its springy toe-first and rough grip limitations. Headless review only; no game install.
