@@ -5,6 +5,7 @@ remain an animation audition, not an installed or approved worker action.
 """
 from pathlib import Path
 import math
+import os
 import bpy
 from mathutils import Vector
 
@@ -128,7 +129,7 @@ camera = scene.camera
 camera.data.ortho_scale = 2.45
 camera.location = (3.1,-4.1,2.0)
 camera.rotation_euler = (Vector((0,0,1.05))-camera.location).to_track_quat('-Z','Y').to_euler()
-for frame in range(0,60,4):
+for frame in (() if os.environ.get('FISHERMAN_CARRY_SKIP_RENDER') == '1' else range(0,60,4)):
     scene.frame_set(frame)
     scene.render.filepath = str(REVIEW / f'carry_r1_basket_{frame:02d}.png')
     bpy.ops.render.render(write_still=True)
@@ -137,4 +138,4 @@ for image in bpy.data.images:
     if image.source == 'FILE' and image.users and not image.packed_file:
         image.pack()
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW / 'fisherman_carry_r1_basket.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW / 'fisherman_carry_r1_basket.blend'), compress=True)

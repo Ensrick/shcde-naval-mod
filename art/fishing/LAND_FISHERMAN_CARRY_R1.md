@@ -18,7 +18,9 @@ left and 0.062 m on the right. It does not measure palm or finger contact.
 The 15-frame, two-second three-quarter GIF is
 `art/fishing/review/fisherman_carry_basket_r1.gif`. The full 61-frame action
 and basket are saved in `fisherman_carry_r1_basket.blend` in that ignored
-review directory. The complete contact sheet was inspected. The motion reads
+review directory. The saved review scene omits the unused imported donor rig,
+meshes and 43 actions; it reopens with the 65-bone fisherman and the baked
+carry action at about 19.4 MB. The complete contact sheet was inspected. The motion reads
 as springy, with frequent toe-first steps and a backward torso lean; it does
 not yet communicate a heavy basket convincingly. Foot contact, true grip and
 walking with the round-7 tunic remain unsolved. This audition is **not**
@@ -31,3 +33,7 @@ Rebuild headlessly from the repository root, using Blender 4.4 and Pillow:
 & $BlenderExe -b art/fishing/review/fisherman_carry_r1_raw.blend -t 2 --factory-startup --python-exit-code 3 --python art/tools/preview_fisherman_carry_basket_r1.py
 py -3 art/tools/make_fisherman_carry_gif.py
 ```
+
+Set `FISHERMAN_CARRY_SKIP_RENDER=1` when rebuilding only the saved scenes;
+the scripts still retarget and fit the basket, but leave existing preview
+frames untouched.

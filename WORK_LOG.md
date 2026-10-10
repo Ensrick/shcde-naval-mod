@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17 carry-preview output cleanup; own two carry scripts, preview notes and this claim.~~ Removed unused donor rig/meshes/actions from the saved review scenes, compressed the basket scene from about 140 MB to 19.4 MB, reopened it, and preserved the rendered motion.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman carrying-walk preview, owning a round-1 animation script/notes and N-17 row.~~ Retargeted local CC0 UAL2 `Walk_Carry_Loop` onto round-7 fisherman, fitted a procedural basket, rendered a 15-frame GIF/contact sheet, and recorded its springy toe-first and rough grip limitations. Headless review only; no game install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman tunic sleeve-strap removal; own round-7 build script/notes and N-17 issue row.~~ Removed 186 strap vertices symmetrically; checked six Cycles views and saved the packed scene. Round-6 outfit and rig preserved; no game install.

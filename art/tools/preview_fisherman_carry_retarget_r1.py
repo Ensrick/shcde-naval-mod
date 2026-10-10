@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 import math
 import hashlib
+import os
 import bpy
 from mathutils import Matrix, Vector
 
@@ -106,14 +107,23 @@ scene.cycles.samples = 10
 scene.render.resolution_percentage = 65
 camera = scene.camera
 camera.data.ortho_scale = 2.52
-for frame in (0, 15, 30, 45):
+for frame in (() if os.environ.get('FISHERMAN_CARRY_SKIP_RENDER') == '1' else (0, 15, 30, 45)):
     scene.frame_set(frame)
     camera.location = (3.1, -4.1, 2.0)
     camera.rotation_euler = (Vector((0, 0, 1.05)) - camera.location).to_track_quat('-Z', 'Y').to_euler()
     scene.render.filepath = str(REVIEW / f'carry_r1_raw_{frame:02d}.png')
     bpy.ops.render.render(write_still=True)
+
+# The target action is baked. Keep the source GLB on disk, but do not embed all
+# 43 source actions and donor meshes in this small editable review scene.
+for obj in imported:
+    if bpy.data.objects.get(obj.name):
+        bpy.data.objects.remove(obj, do_unlink=True)
+for action in actions.values():
+    bpy.data.actions.remove(action)
+bpy.ops.outliner.orphans_purge(do_recursive=True)
 for image in bpy.data.images:
     if image.source == 'FILE' and image.users and not image.packed_file:
         image.pack()
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW / 'fisherman_carry_r1_raw.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW / 'fisherman_carry_r1_raw.blend'), compress=True)
