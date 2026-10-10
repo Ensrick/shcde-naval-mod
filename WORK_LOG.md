@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17 wide shallow fish tub carry review; own `art/tools/preview_fisherman_carry_tub_r3.py`, `art/tools/audit_fisherman_carry_tub_r3.py`, `art/tools/make_fisherman_carry_tub_r3.py`, `art/fishing/LAND_FISHERMAN_CARRY_R3.md`, N-17 row, and this claim.~~ Built the 61-frame hand-following tub and fish, rendered GIF plus three views, audited 1,952 human/prop mesh pairs and fish/shell contact. PROPOSED for author review; no install.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 no-basket fisherman carry review and foot-contact diagnosis; own `art/tools/preview_fisherman_carry_no_basket_r2.py`, `art/tools/make_fisherman_carry_no_basket_r2.py`, `art/fishing/LAND_FISHERMAN_CARRY_R2.md`, N-17 row, and this claim.~~ Basket removed; full 61-frame boot clearance measured and global floor datum corrected in a separate review scene. Headless preview only; no game install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 carry-preview output cleanup; own two carry scripts, preview notes and this claim.~~ Removed unused donor rig/meshes/actions from the saved review scenes, compressed the basket scene from about 140 MB to 19.4 MB, reopened it, and preserved the rendered motion.
