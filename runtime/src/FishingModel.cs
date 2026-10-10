@@ -121,17 +121,50 @@ namespace ByzantineNaval
         internal readonly List<FishingDock> Docks = new List<FishingDock>();
         // Distinct Fish stock by stable GRANARY identity, never native meat.
         internal readonly Dictionary<int,int> Fish = new Dictionary<int,int>();
-        internal int Deposit(int granary, int cargo, int freeCapacity)
+        // Owner 0 means stock read from a pre-v2 save; the first live-world
+        // reconciliation adopts the actual granary owner before it can be used.
+        internal readonly Dictionary<int,int> FishOwner = new Dictionary<int,int>();
+        internal int StockFor(int granary,int owner) => owner>=1 && owner<=8 &&
+            FishOwner.TryGetValue(granary,out int savedOwner) && (savedOwner==0 || savedOwner==owner) &&
+            Fish.TryGetValue(granary,out int amount) ? amount : 0;
+        internal int Total(int owner)
         {
-            if(granary<=0 || cargo<0 || freeCapacity<0) throw new ArgumentOutOfRangeException();
+            if(owner<1 || owner>8)return 0;
+            int total=0;
+            foreach(var row in Fish)
+                if(FishOwner.TryGetValue(row.Key,out int savedOwner) && savedOwner==owner)
+                    total=checked(total+row.Value);
+            return total;
+        }
+        internal int Deposit(int granary, int owner, int cargo, int freeCapacity)
+        {
+            if(granary<=0 || owner<1 || owner>8 || cargo<0 || freeCapacity<0) throw new ArgumentOutOfRangeException();
+            if(FishOwner.TryGetValue(granary,out int previousOwner) && previousOwner!=0 && previousOwner!=owner)
+                throw new InvalidOperationException("Fish granary ownership changed before reconciliation");
             int amount=Math.Min(cargo,freeCapacity);
-            Fish.TryGetValue(granary,out int stock); Fish[granary]=checked(stock+amount);return amount;
+            if(amount==0)return 0;
+            Fish.TryGetValue(granary,out int stock); Fish[granary]=checked(stock+amount);
+            FishOwner[granary]=owner;return amount;
+        }
+        // Called only against the fully loaded native world. A deleted or
+        // captured granary must never pass its Fish to a new owner or save.
+        internal void Reconcile(Func<int,int> liveOwner)
+        {
+            var observed=new Dictionary<int,int>();
+            foreach(int global in Fish.Keys)observed.Add(global,liveOwner(global));
+            foreach(var row in observed)
+            {
+                int global=row.Key,owner=row.Value;
+                if(owner<1 || owner>8 || FishOwner.TryGetValue(global,out int previous) && previous!=0 && previous!=owner)
+                {Fish.Remove(global);FishOwner.Remove(global);continue;}
+                FishOwner[global]=owner;
+            }
         }
         internal byte[] Save()
         {
             using(var m=new MemoryStream()) using(var w=new BinaryWriter(m))
             {
-                w.Write(0x46495348);w.Write(1);w.Write(Docks.Count);
+                w.Write(0x46495348);w.Write(2);w.Write(Docks.Count);
                 foreach(var d in Docks)
                 {
                     foreach(int v in new[]{d.Global,d.Owner,d.Boat,d.Cargo,d.Granary,d.TargetX,d.TargetY,d.Remaining,(int)d.Phase,d.Trips,d.Delivered,
@@ -139,7 +172,7 @@ namespace ByzantineNaval
                     w.Write(d.RandomState);w.Write(d.Crew.Count);
                     foreach(int g in d.Crew){w.Write(g);w.Write(d.Aboard.Contains(g));}
                 }
-                w.Write(Fish.Count);foreach(var f in Fish){w.Write(f.Key);w.Write(f.Value);}return m.ToArray();
+                w.Write(Fish.Count);foreach(var f in Fish){w.Write(f.Key);w.Write(f.Value);w.Write(FishOwner.TryGetValue(f.Key,out int owner)?owner:0);}return m.ToArray();
             }
         }
         internal void Load(byte[] bytes)
@@ -147,7 +180,8 @@ namespace ByzantineNaval
             var loaded=new FishingStore();var identities=new HashSet<int>();var crew=new HashSet<int>();
             using(var m=new MemoryStream(bytes,false)) using(var r=new BinaryReader(m))
             {
-                if(r.ReadInt32()!=0x46495348 || r.ReadInt32()!=1) throw new InvalidDataException("Unknown Fish data");
+                if(r.ReadInt32()!=0x46495348) throw new InvalidDataException("Unknown Fish data");
+                int version=r.ReadInt32();if(version!=1 && version!=2)throw new InvalidDataException("Unknown Fish version");
                 int count=Count(r,256);
                 for(int i=0;i<count;i++)
                 {
@@ -161,10 +195,16 @@ namespace ByzantineNaval
                     loaded.Docks.Add(d);
                 }
                 count=Count(r,2000);
-                for(int i=0;i<count;i++){int g=r.ReadInt32(),stock=r.ReadInt32();if(g<=0 || stock<0 || stock>100000 || loaded.Fish.ContainsKey(g))throw new InvalidDataException("Invalid Fish stock");loaded.Fish.Add(g,stock);}
+                for(int i=0;i<count;i++)
+                {
+                    int g=r.ReadInt32(),stock=r.ReadInt32(),owner=version==2?r.ReadInt32():0;
+                    if(g<=0 || stock<0 || stock>100000 || owner<0 || owner>8 || loaded.Fish.ContainsKey(g))throw new InvalidDataException("Invalid Fish stock");
+                    loaded.Fish.Add(g,stock);loaded.FishOwner.Add(g,owner);
+                }
                 if(m.Position!=m.Length)throw new InvalidDataException("Trailing Fish data");
             }
-            Docks.Clear();Docks.AddRange(loaded.Docks);Fish.Clear();foreach(var f in loaded.Fish)Fish.Add(f.Key,f.Value);
+            Docks.Clear();Docks.AddRange(loaded.Docks);Fish.Clear();FishOwner.Clear();
+            foreach(var f in loaded.Fish){Fish.Add(f.Key,f.Value);FishOwner.Add(f.Key,loaded.FishOwner[f.Key]);}
         }
         private static int Count(BinaryReader r,int max){int n=r.ReadInt32();if(n<0||n>max)throw new InvalidDataException("Invalid count");return n;}
     }

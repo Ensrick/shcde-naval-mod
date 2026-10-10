@@ -3,6 +3,13 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.6 - 2026-10-09 (Fish stock identity and overview; PROPOSED, not installed)
+
+- Fish stock now saves the owning player with each Granary ID. Version-one Fish saves load and adopt the live Granary owner; deleted or captured Granaries discard their old Fish instead of exposing it to another player.
+- Add read-only Fish counts to the native Granary food report and Trading Food overview, using the existing placeholder Fish icon. The selected Granary still shows its own count and explicitly says Fish is not yet edible. These displays need author review in game.
+- The opt-in native Fishing test now records the Granary's real stack capacity and food fields for the next capacity/consumption adapter. Fish remains a separate 100-per-Granary ledger; actual shared capacity, trading, consumption, food variety and AI are **not implemented**.
+- Source and offline checks only. No game installation or native test was performed for 0.2.6.
+
 ## 0.2.5 - 2026-10-09 (strict Dock occupancy audit; PROPOSED, not installed)
 
 - Strengthen the opt-in native Dock probe: it now requires a nonzero global ID, actual native structure occupancy on both land and sea halves, a corrected player owner, a walkable land access tile, and full-hull clearance at spawn and the first sailing step after construction.

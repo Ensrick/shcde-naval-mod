@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
+using CrusaderDE;
 using RedBird.Abstractions.Hooks;
 using RedBird.Abstractions.Hooks.Transaction;
 using RedBird.Backends.NativeX64;
@@ -35,7 +36,7 @@ namespace ByzantineNaval
         private readonly DetourHandle<UnitOp> workforce=new DetourHandle<UnitOp>();
         private readonly HookTransaction hooks;
         private readonly ScanRegion region;
-        private int lastTick;
+        private int lastTick,activeTicks;
         internal int FishingTicks=480;
         internal FishingController(ShipController controller,IntPtr module)
         {
@@ -51,7 +52,7 @@ namespace ByzantineNaval
             buildingCallback=Hut;hooks.AddDetour(hut,HookTarget.FromRva(0xAE570),buildingCallback);
             workforceCallback=Workforce;hooks.AddDetour(workforce,HookTarget.FromRva(0xC98A0),workforceCallback);
             if(!hooks.Commit().IsCompleteSuccess)throw new InvalidOperationException("Fishing worker hook failed");
-            if(!ModSaveDataAPI.Instance.RegisterModDataHandler(SaveKey,c=>Store.Save(),(b,c)=>{Store.Load(b);lastTick=0;},()=>{Store.Docks.Clear();Store.Fish.Clear();lastTick=0;}))
+            if(!ModSaveDataAPI.Instance.RegisterModDataHandler(SaveKey,c=>Store.Save(),(b,c)=>{Store.Load(b);lastTick=activeTicks=0;},()=>{Store.Docks.Clear();Store.Fish.Clear();Store.FishOwner.Clear();lastTick=activeTicks=0;}))
                 throw new InvalidOperationException("Fish save key already registered");
             GameTimeManagerAPI.Instance.OnTick+=Tick;
         }
@@ -120,6 +121,19 @@ namespace ByzantineNaval
         {
             if(GameNetworkAPI.IsMultiplayerGame())return;
             int elapsed=lastTick==0?1:Math.Max(0,Math.Min(64,tick-lastTick));lastTick=tick;
+            if(GameData.Instance?.app_mode==16 && GameData.Instance.lastGameState!=null)
+                activeTicks=Math.Min(128,activeTicks+elapsed);
+            if((tick&63)==0 && activeTicks>=64)
+                try
+                {
+                    Store.Reconcile(global=>
+                    {
+                        GameBuilding* g=Building(global,out _);
+                        return g!=null && g->r_AliveState==AliveState.IsAlive &&
+                            g->r_BuildingType==eStructs.STRUCT_GRANARY ? g->r_PlayerIdOwner : 0;
+                    });
+                }
+                catch(Exception ex){NavalLog.Once("fish-reconcile","Fish stock reconciliation deferred: "+ex,true);}
             foreach(var d in Store.Docks.ToArray())
                 try{Update(d,tick,elapsed);}catch(Exception ex){d.Phase=FishingPhase.Blocked;NavalLog.Once("fish-"+d.Global,"Fishery safely stopped: "+ex,true);}
         }
@@ -203,7 +217,7 @@ namespace ByzantineNaval
                 GameBuilding* g=Building(d.Granary,out _);GameUnit* u=NativeUnit.AliveByGlobal(d.Crew[0],out int id);
                 if(g==null || g->r_PlayerIdOwner!=d.Owner){d.Phase=FishingPhase.Returning;return;}
                 if(!Arrived(u,g->r_TileAccessPositionX,g->r_TileAccessPositionY))return;
-                Store.Fish.TryGetValue(d.Granary,out int stored);
+                int stored=Store.StockFor(d.Granary,d.Owner);
                 if(stored>=100)
                 {
                     int previous=d.Granary;
@@ -213,7 +227,7 @@ namespace ByzantineNaval
                 }
                 // Prototype ledger capacity, separate from native food. Full consumption/HUD
                 // integration is intentionally not advertised by this experimental adapter.
-                int accepted=Store.Deposit(d.Granary,d.Cargo,Math.Max(0,100-stored));
+                int accepted=Store.Deposit(d.Granary,d.Owner,d.Cargo,Math.Max(0,100-stored));
                 d.Cargo-=accepted;d.Delivered+=accepted;u->r_CarryOverGoodsAmount=(ushort)d.Cargo;
                 if(d.Cargo!=0)return; // Full granary keeps catch in the carrier's hands.
                 GameUnitManagerAPI.Instance.MoveToTile(id,b->r_TileAccessPositionX,b->r_TileAccessPositionY);
@@ -279,7 +293,7 @@ namespace ByzantineNaval
             {
                 ref GameBuilding b=ref all[i];
                 if(b.r_AliveState!=AliveState.IsAlive || b.r_PlayerIdOwner!=d.Owner || b.r_BuildingType!=eStructs.STRUCT_GRANARY)continue;
-                if(Store.Fish.TryGetValue((int)b.r_GlobalId,out int fish) && fish>=100)continue;
+                if(Store.StockFor((int)b.r_GlobalId,d.Owner)>=100)continue;
                 int dist=NativeUnit.Chebyshev(d.Site.X,d.Site.Y,b.r_TileAccessPositionX,b.r_TileAccessPositionY);
                 if(dist>=best)continue;
                 if(!GameBuildingManagerAPI.Instance.TryGetBuildingById(i+1,out found))continue;

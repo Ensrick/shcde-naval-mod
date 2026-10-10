@@ -45,18 +45,40 @@ internal static class FishingTests
         check(ShipTraffic.Blocks(false,false) && ShipTraffic.Blocks(true,true),"Within-class traffic broken");
         check(!ShipTraffic.Blocks(true,false) && !ShipTraffic.Blocks(false,true),"Civilian/military exception asymmetric");
         var store=new FishingStore();
-        check(store.Deposit(100,12,5)==5 && store.Fish[100]==5,"Overflow catch lost or duplicated");
-        check(store.Deposit(100,7,0)==0 && store.Fish[100]==5,"Full granary accepted catch");
-        check(store.Deposit(101,7,100)==7 && store.Fish[100]==5 && store.Fish[101]==7,"Different granaries pooled incorrectly");
+        check(store.Deposit(100,1,12,5)==5 && store.StockFor(100,1)==5,"Overflow catch lost or duplicated");
+        check(store.Deposit(100,1,7,0)==0 && store.StockFor(100,1)==5,"Full granary accepted catch");
+        check(store.Deposit(101,2,7,100)==7 && store.StockFor(100,1)==5 && store.StockFor(101,2)==7,"Different granaries pooled incorrectly");
+        check(store.StockFor(100,2)==0,"Enemy read another player's Fish stock");
+        check(store.Total(1)==5 && store.Total(2)==7,"Player Fish overview pooled ownership");
+        store.Reconcile(g=>g==100?1:g==101?2:0);
+        check(store.StockFor(100,1)==5 && store.StockFor(101,2)==7,"Valid stock was pruned");
         var dock=new FishingDock{Global=13,Owner=1,Boat=18,Site=new FishingSite{X=3,Y=7,Direction=2,BerthX=4,BerthY=14},Phase=FishingPhase.Fishing,Remaining=450,Cargo=0,RandomState=70};
         dock.Crew.AddRange(new[]{20,21,22,23,24});dock.Aboard.UnionWith(dock.Crew);store.Docks.Add(dock);
         byte[] bytes=store.Save();var copy=new FishingStore();copy.Load(bytes);
         check(copy.Save().SequenceEqual(bytes),"Full Fish save differs after roundtrip");
         for(int i=0;i<100;i++)check(dock.Next(49)==copy.Docks[0].Next(49),"Reload changed trip random stream");
         byte[] before=copy.Save();
+        try{copy.Reconcile(g=>g==100?2:throw new System.InvalidOperationException("native lookup failed"));}
+        catch(System.InvalidOperationException){}
+        check(before.SequenceEqual(copy.Save()),"Failed owner lookup partially pruned Fish");
         try{copy.Load(bytes.Take(bytes.Length-1).ToArray());check(false,"Truncated data accepted");}catch(System.IO.IOException){}
         check(before.SequenceEqual(copy.Save()),"Failed load partially mutated live stock");
         try{copy.Load(bytes.Concat(new byte[]{1}).ToArray());check(false,"Trailing data accepted");}catch(System.IO.InvalidDataException){}
         check(before.SequenceEqual(copy.Save()),"Trailing data partially mutated live stock");
+        copy.Reconcile(g=>g==100?2:0);
+        check(copy.Fish.Count==0 && copy.FishOwner.Count==0,"Deleted or captured granary retained Fish");
+        check(copy.Total(1)==0 && copy.Total(2)==0,"Pruned Fish remained in player total");
+        byte[] legacy;
+        using(var stream=new System.IO.MemoryStream())using(var writer=new System.IO.BinaryWriter(stream))
+        {
+            writer.Write(0x46495348);writer.Write(1);writer.Write(0);writer.Write(1);
+            writer.Write(100);writer.Write(5);legacy=stream.ToArray();
+        }
+        copy.Load(legacy);
+        check(copy.StockFor(100,1)==5 && copy.FishOwner[100]==0,"Version-one Fish save was not preserved");
+        copy.Reconcile(g=>g==100?1:0);
+        check(copy.Total(1)==5 && copy.FishOwner[100]==1,"Legacy Fish stock did not adopt live granary owner");
+        var upgraded=new FishingStore();upgraded.Load(copy.Save());
+        check(upgraded.Total(1)==5,"Upgraded Fish save lost owner or stock");
     }
 }

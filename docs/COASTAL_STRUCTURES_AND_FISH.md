@@ -17,6 +17,20 @@ The author reports that movement now works on the installed 0.1.6 build. Preserv
 that baseline. This feedback does not establish transport, combat, mixed land/ship
 orders, patrol or heavy-traffic support. See [movement evidence](NATIVE_MOVEMENT_INTEGRATION.md).
 
+### N-12 incremental stock review (source 0.2.6, not installed)
+
+The separate Fish save now records each Granary's owner as well as its global ID.
+Old version-one saves migrate by adopting the owner of the live Granary; a
+destroyed or captured Granary loses its old Fish. The native Granary food report
+and Trading Food overview now display the player's read-only Fish icon and
+aggregate count, while the selected Granary still displays its local count.
+The native trade screen is **not** enabled for Fish, and the icon is not a
+clickable buy/sell control. Fish is not consumed and does not affect popularity.
+This is offline-tested source; a guarded installation and the author's visual
+review are still required. The opt-in Fishing test records the native Granary
+capacity fields so the next round can replace the provisional 100-Fish ceiling
+with a verified shared-capacity policy.
+
 ## Requested experience
 
 - Coastal structures can only be placed on a usable sea coast.

@@ -131,6 +131,7 @@ namespace ByzantineNaval
                         int gm=(int)eMappers.MAPPER_GRANARY;
                         int gid=Prefab(gm,380,399,4,(int)eStructs.STRUCT_GRANARY);Require(gid>0,"Native granary prefab failed");
                         GameBuildingManagerAPI.Instance.TryGetBuildingById(gid,out GameBuilding* g);granary=(int)g->r_GlobalId;originalMeat=g->r_MeatAmount;
+                        Note($"Native granary capacity probe: maxStack={g->r_MaxGoodStackAmount}, bread={g->r_BreadAmount}, cheese={g->r_CheeseAmount}, meat={g->r_MeatAmount}, fruit={g->r_FruitAmount}; no Fish capacity override applied");
                         ordinaryHunter=Prefab(78,377,410,3,7);Require(ordinaryHunter>0,"Ordinary hunter control failed");
                         for(int i=0;i<7;i++)
                         {
@@ -172,7 +173,7 @@ namespace ByzantineNaval
                     {
                         if(dock.Trips<1)return;
                         Require(dock.Delivered==12 && dock.Cargo==0,"Catch accounting mismatch");
-                        Require(fishing.Store.Fish.TryGetValue(granary,out int fish) && fish==12,"Fish not delivered to correct granary");
+                        Require(fishing.Store.StockFor(granary,1)==12,"Fish not delivered to correct owned granary");
                         GameBuilding* g=FishingController.Building(granary,out _);Require(g!=null && g->r_MeatAmount==originalMeat,"Native meat changed");
                         GameBuildingManagerAPI.Instance.TryGetBuildingById(ordinaryHunter,out GameBuilding* h);Require(h!=null && h->r_TotalWorkersRequired==1,"Ordinary hunter staffing changed");
                         var save=fishing.Store.Save();var loaded=new FishingStore();loaded.Load(save);Require(loaded.Fish[granary]==12 && loaded.Docks[0].Aboard.Count==4,"Fish save roundtrip mismatch");
