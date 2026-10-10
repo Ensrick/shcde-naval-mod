@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-09 — Sol (ChatGPT Codex): N-17 first land-fisherman outfit review; new `art/tools/preview_fisherman_land.py`, `art/fishing/LAND_FISHERMAN_R1.md`, the N-17 row in `ISSUES.md`, and this `WORK_LOG.md` line.~~ Four local Cycles stills and an editable Blender draft saved under ignored `art/fishing/review/`; PROPOSED for author review, not installed.
+
 - ~~2026-10-09 — Sol (ChatGPT Codex): N-11 installed-state correction after Fish 0.2.6 deployment; `WORK_LOG.md` and N-11 row of `ISSUES.md` only.~~ Row now reports installed 0.2.6 and separates the native fixture PASS from pending author visual QA.
 
 - ~~2026-10-09 — Sol (ChatGPT Codex): N-12 0.2.6 guarded install receipt and headless Fish runner completion fix; `WORK_LOG.md`, `runtime/installed.json`, `runtime/README.md`, `runtime/CHANGELOG.md`, `runtime/test-headless.ps1`, new `runtime/headless_result.ps1` and `runtime/tests/test-headless-result.ps1`, `ISSUES.md`, `docs/COASTAL_STRUCTURES_AND_FISH.md`, new `docs/incidents/2026-10-09_FISHING_TEST_COMPLETION.md` and `docs/evidence/fish-0.2.6-native-20261009/{result.txt,trace.txt}`.~~ Guarded install and ABI passed; native fixture wrote PASS but Unity did not quit before the old harness timeout. Runner focused test/syntax pass; full native rerun pending. The game was not opened on the desktop.
