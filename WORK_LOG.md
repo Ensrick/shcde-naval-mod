@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17/N-18 Randibu European mackerel art review; own new fish import/render scripts and notes, `CREDITS.md` fish row, `art/fishing/SOURCES.md` fish entry, and this claim.~~ PROPOSED carry, Market icon and low/mid/full Granary stock; verified CC BY source and 16-frame fish collision audit. R6 fisherman and tub preserved. No game install.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 wide shallow fish tub carry review; own `art/tools/preview_fisherman_carry_tub_r3.py`, `art/tools/audit_fisherman_carry_tub_r3.py`, `art/tools/make_fisherman_carry_tub_r3.py`, `art/fishing/LAND_FISHERMAN_CARRY_R3.md`, N-17 row, and this claim.~~ Built the 61-frame hand-following tub and fish, rendered GIF plus three views, audited 1,952 human/prop mesh pairs and fish/shell contact. PROPOSED for author review; no install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 no-basket fisherman carry review and foot-contact diagnosis; own `art/tools/preview_fisherman_carry_no_basket_r2.py`, `art/tools/make_fisherman_carry_no_basket_r2.py`, `art/fishing/LAND_FISHERMAN_CARRY_R2.md`, N-17 row, and this claim.~~ Basket removed; full 61-frame boot clearance measured and global floor datum corrected in a separate review scene. Headless preview only; no game install.

@@ -23,6 +23,13 @@
   `assets/quaternius/` were copied from the sibling repo's verified, human-made
   donor set. `preview_fisherman_land_v2.py` verifies their hashes and fits them
   to the fisherman's Head bone; no sibling model or source asset is edited.
+- **European mackerel (`Scomber scombrus`)**, Randibu,
+  [3D Model Pack – Mediterranean and River Fish](https://randibu.itch.io/3dfish),
+  CC BY 4.0 (source page checked 2026-10-10). The author downloaded
+  `FIshes_Itchio_2026.zip`, SHA-256
+  `86CFC02E17E4D3378AE1162B57034D7B8AAFCB3CE5D8F24CCED1DA4EA75D2F2E`.
+  Keep the original archive outside git, attribute Randibu in any distributed
+  renders/assets, and record which model and texture files a render uses.
 
 This directory is a separate naval asset assembly. Never edit sibling models.
 `art/tools/render_fishing_sprites.py` places five copies of the source fisherman
