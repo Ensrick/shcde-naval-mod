@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman tunic sleeve-strap removal; own round-7 build script/notes and N-17 issue row.~~ Removed 186 strap vertices symmetrically; checked six Cycles views and saved the packed scene. Round-6 outfit and rig preserved; no game install.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman rope belt and cloth-tunic review, owning a round-6 build script and notes plus the N-17 row.~~ Removed 1,540 rigid-belt vertices, added a braided twine tie, loosened 513 tunic vertices, and rendered six review views. Hood/hair and other outfit parts preserved. No game install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17 fisherman hair/hood penetration review, owning round-5 fit script and notes plus N-17 row.~~ Round 4 kept as checkpoint; 514 upper side/back hair vertices fitted inward, zero evaluated overlaps in standing and five Head poses; four full and three close views rendered. No game install.
