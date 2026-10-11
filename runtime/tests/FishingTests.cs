@@ -50,6 +50,28 @@ internal static class FishingTests
         check(store.Deposit(101,2,7,100)==7 && store.StockFor(100,1)==5 && store.StockFor(101,2)==7,"Different granaries pooled incorrectly");
         check(store.StockFor(100,2)==0,"Enemy read another player's Fish stock");
         check(store.Total(1)==5 && store.Total(2)==7,"Player Fish overview pooled ownership");
+        var tradeGranaries=new[]{new FishingStore.GranarySpace(100,1,10),new FishingStore.GranarySpace(101,2,100)};
+        int wallet=20;
+        check(store.Trade(1,true,5,4,ref wallet,tradeGranaries,out _) && wallet==0 && store.StockFor(100,1)==10,
+              "Buying Fish did not atomically fill owned Granary");
+        byte[] full=store.Save();
+        check(!store.Trade(1,true,5,4,ref wallet,tradeGranaries,out _) && full.SequenceEqual(store.Save()) && wallet==0,
+              "Full Fish trade mutated stock or wallet");
+        check(store.Trade(1,false,5,2,ref wallet,tradeGranaries,out _) && wallet==10 && store.StockFor(100,1)==5,
+              "Selling Fish did not update stock and gold");
+        check(!store.Trade(2,false,10,2,ref wallet,tradeGranaries,out _) && store.StockFor(100,1)==5,
+              "Fish trade spent a foreign Granary's stock");
+        check(!store.Trade(1,false,10,2,ref wallet,tradeGranaries,out _) && store.StockFor(100,1)==5,
+              "Partial Fish sale occurred");
+        var duplicate=new[]{new FishingStore.GranarySpace(100,1,10),new FishingStore.GranarySpace(100,1,10)};
+        wallet=100;
+        check(!store.Trade(1,true,10,4,ref wallet,duplicate,out _) && wallet==100 && store.StockFor(100,1)==5,
+              "Duplicate Granary provided extra Fish capacity");
+        store.Fish[102]=4;store.FishOwner[102]=2;
+        var captured=new[]{new FishingStore.GranarySpace(102,1,100)};
+        check(!store.Trade(1,true,5,4,ref wallet,captured,out _) && store.Fish[102]==4 && wallet==100,
+              "Fish trade overwrote foreign stock without reconciliation");
+        store.Fish.Remove(102);store.FishOwner.Remove(102);
         store.Reconcile(g=>g==100?1:g==101?2:0);
         check(store.StockFor(100,1)==5 && store.StockFor(101,2)==7,"Valid stock was pruned");
         var dock=new FishingDock{Global=13,Owner=1,Boat=18,Site=new FishingSite{X=3,Y=7,Direction=2,BerthX=4,BerthY=14},Phase=FishingPhase.Fishing,Remaining=450,Cargo=0,RandomState=70};

@@ -1,9 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.IO;
 using ByzantineSdk;
-using Path=System.IO.Path;
 using CrusaderDE;
 using Noesis;
 using SHCDESE.API;
@@ -18,15 +16,22 @@ namespace ByzantineNaval
     {
         private static readonly FieldInfo VmField=typeof(MainViewModel).GetField("instance",BindingFlags.NonPublic|BindingFlags.Static);
         private readonly FishingController fishing;
-        private readonly string fishIconPath;
+        private bool fallbackMarket;
         private HUD_Buildings hud;
         private Grid root;
         private TextBlock label;
         private Image fishIcon;
-        private Image reportsIcon,marketIcon;
-        private TextBlock reportsCount,marketCount;
+        private Image reportsIcon;
+        private TextBlock reportsCount;
+        private Image marketIcon;
+        private TextBlock marketCount;
         private bool failed;
-        internal FishingGranaryPanel(FishingController source,string assets){fishing=source;fishIconPath=Path.Combine(assets,"fish_placeholder.png");}
+        internal FishingGranaryPanel(FishingController source,bool showReadOnlyMarket){fishing=source;fallbackMarket=showReadOnlyMarket;}
+        internal void SetMarketFallback(bool enabled)
+        {
+            if(fallbackMarket==enabled)return;
+            fallbackMarket=enabled;Detach();
+        }
         internal void Update()
         {
             if(failed)return;
@@ -34,21 +39,23 @@ namespace ByzantineNaval
             {
                 var vm=VmField?.GetValue(null) as MainViewModel;
                 if(vm?.HUDBuildingPanel==null){Detach();return;}
-                if(vm.HUDBuildingPanel.RefReportsFoodPanel==null || vm.HUDBuildingPanel.RefTradingFoodPanel==null)return;
+                if(vm.HUDBuildingPanel.RefReportsFoodPanel==null)return;
                 if(!ReferenceEquals(hud,vm.HUDBuildingPanel))Attach(vm.HUDBuildingPanel);
                 label.Visibility=Visibility.Hidden;
                 fishIcon.Visibility=Visibility.Hidden;
-                reportsIcon.Visibility=reportsCount.Visibility=marketIcon.Visibility=marketCount.Visibility=Visibility.Hidden;
+                reportsIcon.Visibility=reportsCount.Visibility=Visibility.Hidden;
+                if(marketIcon!=null)marketIcon.Visibility=marketCount.Visibility=Visibility.Hidden;
                 if(!vm.Show_HUD_Building || vm.IsMapEditorMode || GameData.Instance?.lastGameState==null)return;
                 int owner=GamePlayerManagerAPI.Instance.GetLocalPlayerId();
                 if(owner<1 || owner>8)return;
                 lock(GameSimulationAPI.SyncRoot)
                 {
                     string total=fishing.Store.Total(owner).ToString();
-                    reportsCount.Text=marketCount.Text=total;
+                    reportsCount.Text=total;
+                    if(marketCount!=null)marketCount.Text=total;
                 }
                 reportsIcon.Visibility=reportsCount.Visibility=Visibility.Visible;
-                marketIcon.Visibility=marketCount.Visibility=Visibility.Visible;
+                if(marketIcon!=null)marketIcon.Visibility=marketCount.Visibility=Visibility.Visible;
                 int id=GameData.Instance.lastGameState.in_structure;
                 if(id<=0)return;
                 lock(GameSimulationAPI.SyncRoot)
@@ -87,18 +94,22 @@ namespace ByzantineNaval
             fishIcon=new Image {Name="ByzantineFishIcon",Width=36,Height=24,
                 HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,
                 Margin=new Thickness(0,0,329,67),Visibility=Visibility.Hidden,IsHitTestVisible=false};
-            if(File.Exists(fishIconPath))fishIcon.Source=(VmField?.GetValue(null) as MainViewModel)?.LoadImageFile(File.ReadAllBytes(fishIconPath));
+            fishIcon.Source=FishUiArt.Load(VmField?.GetValue(null) as MainViewModel,false);
             root.Children.Add(fishIcon);
-            if(target.RefReportsFoodPanel==null || target.RefTradingFoodPanel==null)
-                throw new InvalidOperationException("Native food panels missing");
+            if(target.RefReportsFoodPanel==null)
+                throw new InvalidOperationException("Native food report missing");
             reportsIcon=StockIcon(515,64,50);reportsCount=StockCount(515,42);
-            marketIcon=StockIcon(490,52,50);marketCount=StockCount(490,20);
-            reportsIcon.Source=marketIcon.Source=fishIcon.Source;
+            reportsIcon.Source=fishIcon.Source;
             target.RefReportsFoodPanel.Children.Add(reportsIcon);
             target.RefReportsFoodPanel.Children.Add(reportsCount);
-            target.RefTradingFoodPanel.Children.Add(marketIcon);
-            target.RefTradingFoodPanel.Children.Add(marketCount);
-            NavalLog.Info("Fish stock icon attached to native Granary food report and Trading Food overview (read-only)");
+            if(fallbackMarket && target.RefTradingFoodPanel!=null)
+            {
+                marketIcon=StockIcon(490,52,50);marketCount=StockCount(490,20);
+                marketIcon.Source=fishIcon.Source;
+                target.RefTradingFoodPanel.Children.Add(marketIcon);
+                target.RefTradingFoodPanel.Children.Add(marketCount);
+            }
+            NavalLog.Info("Fish stock icon attached to native Granary food report; Market entry owned by FishingMarketPanel");
         }
         private static Image StockIcon(int x,int bottom,int size)=>new Image
         {

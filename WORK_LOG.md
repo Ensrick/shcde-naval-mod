@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-11 — Sol (ChatGPT Codex): N-12/N-18 Fish Granary/Market integration review; own new `art/tools/preview_fish_granary_context.py`, `art/fishing/round11/` review notes/media, Fish-specific runtime files and tests if feasible, N-12/N-18 rows in `ISSUES.md`, and this claim.~~ PROPOSED local native-scale Granary comparison and 0.2.7 Fish Market source; 31,941 offline assertions, pinned UI contract and warning-free build pass. Neither the game nor sibling repo was changed; live GUI/Medium coexistence and world Granary pile remain unverified.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-18 even 26-fish Granary tray layout; own new R10 stock script, audit, media, notes, N-18 row, and this claim.~~ PROPOSED 8/8/10 fish layers across the salt bed; the failed one-stripe preview and RED audit were preserved, corrected layout passed surface-coverage and rail-clearance checks. R8/R9 and carried tub unchanged; no game install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-18 author correction to 26 fish in the full Granary tray, matching the 26-fish tub; own new R9 stock script/media/notes, N-18 row, and this claim.~~ PROPOSED R9 8/17/26 stock art; 26-fish R8 tub untouched. New fish clear four tray rails; native tiles fit 64×32. No game install.

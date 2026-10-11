@@ -3,6 +3,13 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.7 - 2026-10-11 (Fish Market candidate; PROPOSED, not installed)
+
+- Promote the European-mackerel 48×32 icon into embedded normal/hover Fish art. The native Granary food report uses this icon; the Market Food and Prices panels gain a Fish entry in their existing grid.
+- Manual Fish buying and selling now use the native trade panel and a separate, owner-checked Fish ledger. The prototype price is 4 gold to buy and 2 gold to sell one Fish; ordinary orders are 5 and Shift orders 25. The transaction plans the whole lot across live Granaries, then changes stock and gold together. No Fish ID enters the game's fixed native goods arrays.
+- Native Buy/Sell and arrow commands are held only during a validated Fish selection and restored on exit. The Market extension loads after Medium armor; the old read-only Fish overview returns if the extension disables itself. No game UI has been launched for this candidate.
+- Fish is still not edible, in native ration/variety calculations, or shown as a world Granary pile. The 100-Fish-per-Granary cap is still provisional and separate from native capacity. Those requirements remain open.
+
 ## 0.2.6 - 2026-10-09 (Fish stock identity and overview; INSTALLED, author QA pending)
 
 - Fish stock now saves the owning player with each Granary ID. Version-one Fish saves load and adopt the live Granary owner; deleted or captured Granaries discard their old Fish instead of exposing it to another player.

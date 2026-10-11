@@ -118,6 +118,11 @@ namespace ByzantineNaval
 
     internal sealed class FishingStore
     {
+        internal readonly struct GranarySpace
+        {
+            internal readonly int Global, Owner, Capacity;
+            internal GranarySpace(int global,int owner,int capacity){Global=global;Owner=owner;Capacity=capacity;}
+        }
         internal readonly List<FishingDock> Docks = new List<FishingDock>();
         // Distinct Fish stock by stable GRANARY identity, never native meat.
         internal readonly Dictionary<int,int> Fish = new Dictionary<int,int>();
@@ -145,6 +150,39 @@ namespace ByzantineNaval
             if(amount==0)return 0;
             Fish.TryGetValue(granary,out int stock); Fish[granary]=checked(stock+amount);
             FishOwner[granary]=owner;return amount;
+        }
+        // Virtual Fish never receives a native goods ID. Plan the whole lot
+        // against live, owner-verified Granaries before changing stock or gold.
+        internal bool Trade(int owner,bool buy,int quantity,int price,ref int gold,IList<GranarySpace> granaries,out string message)
+        {
+            message="";
+            if(owner<1 || owner>8 || quantity<1 || quantity>100 || price<1 || price>10000 || gold<0)
+            {message="Invalid Fish trade.";return false;}
+            long value=(long)quantity*price;
+            if(buy && gold<value){message="Not enough gold.";return false;}
+            if(!buy && gold+value>int.MaxValue){message="Gold limit reached.";return false;}
+            var plan=new List<KeyValuePair<int,int>>();var seen=new HashSet<int>();
+            int remaining=quantity;
+            foreach(var g in granaries)
+            {
+                if(g.Global<=0 || g.Owner!=owner || g.Capacity<0 || !seen.Add(g.Global) ||
+                   FishOwner.TryGetValue(g.Global,out int stockOwner) && stockOwner!=0 && stockOwner!=owner)continue;
+                int stock=StockFor(g.Global,owner);
+                int available=buy?Math.Max(0,g.Capacity-stock):stock;
+                int take=Math.Min(remaining,available);
+                if(take>0){plan.Add(new KeyValuePair<int,int>(g.Global,take));remaining-=take;}
+                if(remaining==0)break;
+            }
+            if(remaining!=0){message=buy?"Not enough Granary space.":"Not enough Fish.";return false;}
+            foreach(var part in plan)
+            {
+                int next=StockFor(part.Key,owner)+(buy?part.Value:-part.Value);
+                if(next==0){Fish.Remove(part.Key);FishOwner.Remove(part.Key);}
+                else{Fish[part.Key]=next;FishOwner[part.Key]=owner;}
+            }
+            gold=(int)(buy?gold-value:gold+value);
+            message=(buy?"Bought ":"Sold ")+quantity+" Fish.";
+            return true;
         }
         // Called only against the fully loaded native world. A deleted or
         // captured granary must never pass its Fish to a new owner or save.

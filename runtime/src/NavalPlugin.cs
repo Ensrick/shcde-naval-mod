@@ -44,11 +44,12 @@ namespace ByzantineNaval
     // Load after these when present so the order of the chained editor and sprite hooks is fixed.
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("ByzantineArmorerUI", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class NavalPlugin : BaseUnityPlugin
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.6";
+        public const string Version = "0.2.7";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -65,6 +66,7 @@ namespace ByzantineNaval
         private static FishingPlacementAction fishPlacement;
         private static FishingBuildButton fishButton;
         private static FishingGranaryPanel fishPanel;
+        private static FishingMarketPanel fishMarket;
 
         private void Awake()
         {
@@ -180,7 +182,10 @@ namespace ByzantineNaval
                     fishing = new FishingController(controller, nativeModule);
                     fishPlacement = new FishingPlacementAction(fishing);
                     fishButton = new FishingBuildButton(fishPlacement, Path.Combine(pluginDirectory, "assets"));
-                    fishPanel = new FishingGranaryPanel(fishing, Path.Combine(pluginDirectory, "assets"));
+                    try{fishMarket = new FishingMarketPanel(fishing,
+                        Path.Combine(Path.GetDirectoryName(pluginDirectory),"000shcdese","Override","Assets","GUI","XAMLResources","HUD_Buildings.xaml"));}
+                    catch(Exception ex){NavalLog.Error("Fish Market extension disabled; fishing and ships continue: "+ex);}
+                    fishPanel = new FishingGranaryPanel(fishing,fishMarket==null);
                     NavalLog.Info("Fishing Wharf runtime enabled; separate Fish ledger and native Hunter cost");
                 }
                 else if (NavalConfig.EnableFishing) NavalLog.Warn("Fishing Wharf disabled because the fishing boat atlas is missing");
@@ -197,6 +202,7 @@ namespace ByzantineNaval
                 crewRequirement?.Dispose();
                 crewRequirement = null;
                 fishPlacement?.Dispose(); fishPlacement = null;
+                fishMarket?.Dispose();fishMarket=null;
                 fishing?.Dispose(); fishing = null;
                 shipInput?.Dispose();
                 shipInput = null;
@@ -223,7 +229,9 @@ namespace ByzantineNaval
                     buttons?.Update();
                     fishPlacement?.Update();
                     fishButton?.Update();
+                    fishPanel?.SetMarketFallback(fishMarket==null || fishMarket.Disabled);
                     fishPanel?.Update();
+                    fishMarket?.Update();
                     ShipSprites.Refresh();
                 });
                 NavalLog.Info($"per-frame driver running (editor ship buttons above the troop rows, offset {NavalConfig.ButtonOffsetX},{NavalConfig.ButtonOffsetY}; sprite refresh); " +
