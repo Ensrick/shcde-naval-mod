@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-11 — Sol (ChatGPT Codex): N-17 fisherman R12 game-scale heavy fabric wear on tunic/sleeves, pants, hood and boots; own new AI texture assets, R12 build/review source and media, N-17 issue row and this claim.~~ PROPOSED four AI macro materials and registered height maps on preserved R11 outfit. Six 3D views plus 75-pixel R11/R12 comparison committed; 121-pose tub and 16-frame fish audits pass. No sprites or game install; author visual review pending.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-17 fisherman R11 flax rope and AI worn-linen material; own new R11 texture assets/build script/notes, ignored review media, N-17 issue row and this claim.~~ PROPOSED flax-blond braided rope and AI linen albedo/registered bump/wear maps on preserved R10 standing/carry scenes. Six review PNGs committed; 121-pose tub and 16-frame fish audits pass. No sprites or game install; author visual review pending.
 
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-17 fisherman torso torn-edge R10 review. Own new R10 build script/notes, ignored review scenes and media, and the N-17 issue row.~~ PROPOSED five rigged hem tears, two front-opening nicks and three weighted cloth remnants on preserved R9 scenes. Standing/carry views inspected; 121-sample tub audit and 16-frame fish audit pass. No game install; author visual review pending.
