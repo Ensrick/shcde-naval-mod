@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-11 — Sol (ChatGPT Codex): N-18 R13 low-profile Fish stock rows after author rejected the tall R12 stack; own new `art/tools/preview_mackerel_r13_rows.py`, comparison/audit tools, `art/fishing/round13/`, and the N-18 issue row.~~ PROPOSED 8/16/26-fish tray fills and two 26-fish trays side by side; all tiers remain 38 px high, RGB stage differences/alpha bounds pass. Native four-food comparison is local only; no game install.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-18 sharpened and larger Fish Granary pile review; own new R12 Blender render/context scripts, `art/fishing/round12/` review media/notes, N-18 row in `ISSUES.md`, and this claim.~~ PROPOSED 70-pixel tray and 1/2/3 stocked-tray previews; 26 fish per tray, scale/sharpness/alpha gates PASS. R10 and installed Market art preserved; no game install.
 
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-12 guarded 0.2.7 Fish Market install; own `runtime/installed.json`, the 0.2.7 status rows in `runtime/README.md`, `runtime/CHANGELOG.md`, `ISSUES.md`, `art/fishing/round11/changes.md`, and this line.~~ Installed committed `7d4273a` after official SE 2.14.1 currency PASS and guarded dry run. Installer changed only naval DLL/info, saved rollback `art/fishing/review/install_receipts/20261011-030805.json`, and whole-install AbiCheck PASS 26 assemblies/5 existing warnings. `runtime/record_install.py` verified all 20 naval files. Game not launched; author UI QA pending.
