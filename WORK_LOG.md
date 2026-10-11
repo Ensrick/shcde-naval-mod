@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-11 — Sol (ChatGPT Codex): N-12 guarded 0.2.7 Fish Market install; own `runtime/installed.json`, the 0.2.7 status rows in `runtime/README.md`, `runtime/CHANGELOG.md`, `ISSUES.md`, `art/fishing/round11/changes.md`, and this line.~~ Installed committed `7d4273a` after official SE 2.14.1 currency PASS and guarded dry run. Installer changed only naval DLL/info, saved rollback `art/fishing/review/install_receipts/20261011-030805.json`, and whole-install AbiCheck PASS 26 assemblies/5 existing warnings. `runtime/record_install.py` verified all 20 naval files. Game not launched; author UI QA pending.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-12/N-18 Fish Granary/Market integration review; own new `art/tools/preview_fish_granary_context.py`, `art/fishing/round11/` review notes/media, Fish-specific runtime files and tests if feasible, N-12/N-18 rows in `ISSUES.md`, and this claim.~~ PROPOSED local native-scale Granary comparison and 0.2.7 Fish Market source; 31,941 offline assertions, pinned UI contract and warning-free build pass. Neither the game nor sibling repo was changed; live GUI/Medium coexistence and world Granary pile remain unverified.
 
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-18 even 26-fish Granary tray layout; own new R10 stock script, audit, media, notes, N-18 row, and this claim.~~ PROPOSED 8/8/10 fish layers across the salt bed; the failed one-stripe preview and RED audit were preserved, corrected layout passed surface-coverage and rail-clearance checks. R8/R9 and carried tub unchanged; no game install.
