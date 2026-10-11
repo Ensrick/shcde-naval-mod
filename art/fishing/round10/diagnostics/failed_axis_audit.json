@@ -1,0 +1,64 @@
+{
+  "total_fish": 26,
+  "layer_counts": {
+    "0": 9,
+    "1": 8,
+    "2": 9
+  },
+  "center_coverage_by_layer": {
+    "0": {
+      "x_min": -0.296,
+      "x_max": 0.296,
+      "y_min": -0.024,
+      "y_max": 0.024
+    },
+    "1": {
+      "x_min": -0.259,
+      "x_max": 0.259,
+      "y_min": -0.024,
+      "y_max": 0.024
+    },
+    "2": {
+      "x_min": -0.292,
+      "x_max": 0.292,
+      "y_min": -0.024,
+      "y_max": 0.024
+    }
+  },
+  "coverage_failures": [
+    0,
+    1,
+    2
+  ],
+  "source_texture_packed": true,
+  "fish_rail_contacts": [
+    [
+      "Granary_European_Mackerel_0_0",
+      "Tray end rail -0.42"
+    ],
+    [
+      "Granary_European_Mackerel_0_1",
+      "Tray end rail -0.42"
+    ],
+    [
+      "Granary_European_Mackerel_Crown_1",
+      "Tray end rail 0.42"
+    ],
+    [
+      "Granary_European_Mackerel_Crown_2",
+      "Tray end rail 0.42"
+    ]
+  ],
+  "fish_outside_rail_inner_edges": [
+    "Granary_European_Mackerel_0_0",
+    "Granary_European_Mackerel_0_1",
+    "Granary_European_Mackerel_Middle_0",
+    "Granary_European_Mackerel_Upper_3",
+    "Granary_European_Mackerel_Crown_1",
+    "Granary_European_Mackerel_Crown_2",
+    "Granary_European_Mackerel_R9_0_2",
+    "Granary_European_Mackerel_R9_0_3",
+    "Granary_European_Mackerel_R9_1_0"
+  ],
+  "visual_review_required": true
+}
