@@ -17,9 +17,25 @@ The requested review image is local at
 `../review/round16/fish_vs_native_foods_actual.png`. It shows the four Fish
 stages alongside native Bread, Apples, Cheese, and Meat at actual sprite
 pixels. The comparison remains ignored because it includes Firefly art; no
-native sprites are committed or distributed. The native frames are visual
-landmarks, **not verified equivalent gameplay food quantities**. There is no
-Fish-only presentation image in this round.
+native sprites are committed or distributed. Read-only inspection of the
+installed `CrusaderDE.dll` Granary stock-to-sprite routine confirms that a
+pile advances one sprite frame per stored food unit. A visible pile holds at
+most 32 Bread, 8 Apples, 16 Cheese, or 16 Meat; additional stock can fill
+another of the 16 visible pile positions. The four native comparison frames
+therefore represent these **per-pile** amounts:
+
+| Food | Low | Growing | High | Abundant |
+| --- | ---: | ---: | ---: | ---: |
+| Bread | 1 | 11 | 22 | 32 |
+| Apples | 1 | 3 | 5 | 8 |
+| Cheese | 1 | 6 | 11 | 16 |
+| Meat | 1 | 6 | 11 | 16 |
+
+The artwork illustrates the stock in one pile, not the entire Granary's food
+total. Different foods in the same comparison column are not equivalent
+amounts. The proposed Fish contract remains one 26-fish tray per Fish good;
+its display thresholds still need implementation. There is no Fish-only
+presentation image in this round.
 
 The source rendering retains R14's sharper 3D material, 0.20-pixel Cycles
 filter, no denoising, and 192 samples. The audit passes counts, margins,
