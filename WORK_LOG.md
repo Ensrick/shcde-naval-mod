@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-11 — Sol (ChatGPT Codex): N-18 R16 author correction to straight vertical Fish stacks and native-food-only review; own new R16 source, audit, comparison script, candidate PNGs/notes, N-18 row, and this claim.~~ PROPOSED 1–4 complete 26-fish trays with identical X/Y placement and 92-pixel occupied width. Counts, margins, alignment and native-food comparison verified offline; R10–R15 preserved, no game install.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-18 R15 compact vertical Fish trays after author rejected R14's side-by-side footprint; own new R15 source, audit, render/review files, N-18 row, and this claim.~~ PROPOSED 1–4 complete 26-fish trays in one supported tower, width 104 pixels at four units versus R14's 182. Counts, bounds and footprint audit pass; R10–R14 preserved, no game install.
 
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-18 R14 correction after author specified 26 fish per food unit and sharper art; own new R14 source/render/comparison/audit files, N-18 issue row, and this claim.~~ PROPOSED 1–4 complete 26-fish trays, two-high maximum, source-rendered 92-pixel tray. Count/bounds/detail audit passes; R10–R13 and installed Market art preserved, no game install.
