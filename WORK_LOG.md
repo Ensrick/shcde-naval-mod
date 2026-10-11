@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-10 — Sol (ChatGPT Codex): N-18 author correction to 26 fish in the full Granary tray, matching the 26-fish tub; own new R9 stock script/media/notes, N-18 row, and this claim.~~ PROPOSED R9 8/17/26 stock art; 26-fish R8 tub untouched. New fish clear four tray rails; native tiles fit 64×32. No game install.
+
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-18 heaped mackerel art revision; own new R8 Blender render/audit scripts, R8 notes, N-18 row, and this claim.~~ PROPOSED 26-fish tub and 5/11/18-fish Granary tray, unchanged R6 tub and R7 tray; 16-frame collision audit passes, full carry GIF and fixed-angle media saved. No game install.
 
 - ~~2026-10-10 — Sol (ChatGPT Codex): N-17/N-18 Randibu European mackerel art review; own new fish import/render scripts and notes, `CREDITS.md` fish row, `art/fishing/SOURCES.md` fish entry, and this claim.~~ PROPOSED carry, Market icon and low/mid/full Granary stock; verified CC BY source and 16-frame fish collision audit. R6 fisherman and tub preserved. No game install.
