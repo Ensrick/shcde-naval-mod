@@ -1,5 +1,7 @@
 # Naval work claims
 
+- 2026-10-11 - Claude (Opus 5.5, framework plan FWP-D1-02 naval part): Fish Market "Path is empty" at every launch; own `runtime/src/FishingMarketPanel.cs`, the 0.2.8 version files (`runtime/ByzantineNaval.csproj`, `runtime/info.json`, `runtime/src/NavalPlugin.cs`), `runtime/CHANGELOG.md`, `runtime/README.md` (new status line only), `runtime/tests/check_fish_market_contract.py`, a new N-19 row in `ISSUES.md` and this claim. Author allowed Claude to fix Byzantine-family bugs directly (2026-10-11). Build and stage only (PROPOSED); no install, no game launch.
+
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-17 fisherman R12 game-scale heavy fabric wear on tunic/sleeves, pants, hood and boots; own new AI texture assets, R12 build/review source and media, N-17 issue row and this claim.~~ PROPOSED four AI macro materials and registered height maps on preserved R11 outfit. Six 3D views plus 75-pixel R11/R12 comparison committed; 121-pose tub and 16-frame fish audits pass. No sprites or game install; author visual review pending.
 
 - ~~2026-10-11 — Sol (ChatGPT Codex): N-17 fisherman R11 flax rope and AI worn-linen material; own new R11 texture assets/build script/notes, ignored review media, N-17 issue row and this claim.~~ PROPOSED flax-blond braided rope and AI linen albedo/registered bump/wear maps on preserved R10 standing/carry scenes. Six review PNGs committed; 121-pose tub and 16-frame fish audits pass. No sprites or game install; author visual review pending.
