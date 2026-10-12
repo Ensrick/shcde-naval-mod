@@ -3,6 +3,11 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.8 - 2026-10-11 (Fish Market hash source fix; PROPOSED, not installed)
+
+- Fix the Fish Market extension refusing to start at every launch since 0.2.7 (`[NAVAL] Fish Market extension disabled; fishing and ships continue: System.ArgumentException: Path is empty`, author sessions 17:28 and 20:49). The UI contract check hashed `typeof(MainViewModel).Assembly.Location`, which is empty in game because the SE KillSwitch preloader patches Assembly-CSharp in memory (`LogOutput.log` line 11; `BepInEx.cfg` DumpAssemblies and LoadDumpedAssemblies are false). It now hashes `Managed/Assembly-CSharp.dll` through `BepInEx.Paths.ManagedPath`. The on-disk file already equals the existing pin `bc8b6a39...`, so no re-pin. Shared framework finding FWP-D1-02 (naval part); naval row N-19.
+- `tests/check_fish_market_contract.py` now refuses any `Assembly.Location` read in `runtime/src` and requires the panel's on-disk path: RED on the 0.2.7 source, GREEN here. Offline suite 31,941 assertions pass; the native Market behaviour is unchanged and still needs the author's in-game test.
+
 ## 0.2.7 - 2026-10-11 (Fish Market candidate; INSTALLED, author QA pending)
 
 - Promote the European-mackerel 48×32 icon into embedded normal/hover Fish art. The native Granary food report uses this icon; the Market Food and Prices panels gain a Fish entry in their existing grid.

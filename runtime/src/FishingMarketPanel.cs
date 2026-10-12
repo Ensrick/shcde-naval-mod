@@ -45,8 +45,11 @@ namespace ByzantineNaval
         internal FishingMarketPanel(FishingController source,string nativeXaml)
         {
             fishing=source;fishCommand=new FishCommand(Trade);cycleCommand=new FishCommand(Cycle);
+            // Hash the on-disk game assembly, never the loaded assembly's Location: the SE
+            // KillSwitch preloader patches Assembly-CSharp in memory, so its Location is
+            // empty and 0.2.7 disabled the Fish Market at every launch ("Path is empty", FWP-D1-02).
             using(var sha=SHA256.Create())
-                if(Hex(sha.ComputeHash(File.ReadAllBytes(typeof(MainViewModel).Assembly.Location)))!=
+                if(Hex(sha.ComputeHash(File.ReadAllBytes(ManagedAssemblyPath)))!=
                    "bc8b6a395f01d48557db413600c8dd8d1fdfd3abdf97bfbbb68a3c56b04fd789" ||
                    Hex(sha.ComputeHash(File.ReadAllBytes(nativeXaml)))!=
                    "2fc64ba15eed1db69aeae846379c0d2dff24b1df4dd1c070ab0c24cbd34a90c2")
@@ -56,6 +59,8 @@ namespace ByzantineNaval
             refreshHook=new Hook(method,(Refresh)AfterNativeRefresh);
             nativeRefresh=refreshHook.GenerateTrampoline<Refresh>();
         }
+        internal static string ManagedAssemblyPath =>
+            System.IO.Path.Combine(global::BepInEx.Paths.ManagedPath,"Assembly-CSharp.dll");
         public void Dispose(){Clear();refreshHook.Dispose();Detach();}
         private static string Hex(byte[] bytes)=>BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();
         private void AfterNativeRefresh(FatControler self){nativeRefresh(self);Update();}

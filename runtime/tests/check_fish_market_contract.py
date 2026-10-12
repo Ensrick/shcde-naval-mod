@@ -35,6 +35,15 @@ for name in controls:
     assert f'Name="{name}"' in xaml, name
 for binding in ("ButtonNewTradeGoodsTypeCommand", "ButtonCycleTradeGoodsTypeCommand", "ButtonBuySellCommand"):
     assert binding in xaml, binding
+# FWP-D1-02 (0.2.8): the SE KillSwitch preloader patches Assembly-CSharp in memory, so a
+# game type's Assembly.Location is empty in game and 0.2.7 failed with "Path is empty".
+# The pin above is for the on-disk Managed file; the panel must hash exactly that file.
+for source in sorted((ROOT / "runtime/src").glob("*.cs")):
+    assert "Assembly.Location" not in source.read_text(encoding="utf-8"), \
+        f"{source.name}: Assembly.Location is empty for an assembly patched in memory"
+panel = (ROOT / "runtime/src/FishingMarketPanel.cs").read_text(encoding="utf-8")
+assert 'System.IO.Path.Combine(global::BepInEx.Paths.ManagedPath,"Assembly-CSharp.dll")' in panel, \
+    "FishingMarketPanel must hash the on-disk Managed/Assembly-CSharp.dll"
 normal = ROOT / "runtime/assets/fish_market_normal.png"
 hover = ROOT / "runtime/assets/fish_market_hover.png"
 with Image.open(normal) as image:
@@ -45,5 +54,5 @@ for name in ("granary_low_64x32.png", "granary_mid_64x32.png", "granary_full_64x
     with Image.open(ROOT / "art/fishing/round10" / name) as image:
         assert image.size == (64, 32), name
 version = json.loads((ROOT / "runtime/info.json").read_text())["Version"]
-assert version == "0.2.7"
-print("PASS Fish native UI contract, food art dimensions and candidate version; live GUI unverified")
+assert version == "0.2.8"
+print("PASS Fish native UI contract, on-disk assembly hash source, food art dimensions and candidate version; live GUI unverified")

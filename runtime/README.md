@@ -1,5 +1,7 @@
 # ByzantineNaval (milestone 1 plugin)
 
+Source 0.2.8 is **PROPOSED, not installed** (2026-10-11): it fixes the Fish Market extension that 0.2.7 disabled at every launch with "Path is empty" (FWP-D1-02, ISSUES.md N-19) by hashing the on-disk `Managed/Assembly-CSharp.dll`. Staging and the install route are in the 0.2.8 CHANGELOG entry and the N-19 row.
+
 Version 0.2.7 is **INSTALLED, author QA pending** from committed source `7d4273a`: the European-mackerel icon now enters the native Market Food and Prices panels, and a separate Fish ledger backs manual 5/25-lot buy/sell actions in the native trade view. Prices are provisional (4 buy / 2 sell). The guarded installer changed only this plugin's DLL and manifest, kept a rollback, and passed whole-install AbiCheck. The game was not launched. Fish still does not affect rations or render a pile on the world Granary. The visual scale comparison under `art/fishing/review/fish_granary_native_comparison.png` is a local mockup, not a game screenshot. See `art/fishing/round11/changes.md`.
 
 Previous installation (2026-10-09): **0.2.6** for Wharf entrance/worker visibility and the read-only Fish report. `installed.json` now records 0.2.7 on official Script Extender 2.14.1. The prior native fishing fixture wrote PASS for two deliveries and save/load, though its old launcher timed out after that result; see [the completion incident](../docs/incidents/2026-10-09_FISHING_TEST_COMPLETION.md). Fish is still not edible. The older instructions below document the sailing baseline.
