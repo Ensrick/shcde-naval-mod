@@ -184,7 +184,14 @@ namespace ByzantineNaval
                 NavalLog.Info($"{kind.DisplayName}: full hull at {x},{y} overlaps shore, a structure, or another ship; not placed ({source})");
                 return;
             }
-            if (player < 1 || player > 8) player = Math.Max(1, GamePlayerManagerAPI.Instance.GetLocalPlayerId());
+            // U-37: a local id outside 1..8 (SE gives -1 with no local slot) refuses; 0.2.8 spawned for player 1.
+            int local = ShipSpawnOwner.IsPlayer(player) ? player : GamePlayerManagerAPI.Instance.GetLocalPlayerId();
+            if (!ShipSpawnOwner.TryResolve(player, local, out int owner))
+            {
+                NavalLog.Warn($"{kind.DisplayName}: owner {player} and local player id {local} are both outside players 1..8 (no local player slot); not placed ({source})");
+                return;
+            }
+            player = owner;
             long created = GameUnitManagerAPI.Instance.CreateUnitWorld(player, player, x * 8, y * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
             if (created <= 0 || created > int.MaxValue)
             {
