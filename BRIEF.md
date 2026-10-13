@@ -39,7 +39,7 @@ Read [Coastal structures and Fish](docs/COASTAL_STRUCTURES_AND_FISH.md) first, t
 - Never edit shcde-byzantine-mod files; read them for patterns (runtime/units, runtime/preview, runtime/GARRISON_INTEGRATION.md).
 - Cite RVAs/fields you rely on (Ghidra project C:\Tools\ghidra_projects\shcde.gpr, SE source shcde-script-extender/src, Assembly-CSharp via Cecil/ILSpy). Unverified = say [unverified].
 - Commit only your own paths: git commit -- <paths>.
-- No recursive deletes.
+- Deleting follows ../shcde-byzantine-mod/CONVENTIONS.md section 1: your own build output, scratch and caches only (list them first); never another session's files.
 
 ## Layout
 - docs/  research notes (NAVAL_FEASIBILITY.md, BUILDINGS_FEASIBILITY.md)
