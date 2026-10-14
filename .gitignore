@@ -4,3 +4,6 @@ obj/
 runtime/stage/
 runtime/test-output/
 *.blend1
+art/fishing/boat_work_r1/
+art/fishing/boat_work_r2/motion_*.png
+art/fishing/boat_work_r2/*.log
