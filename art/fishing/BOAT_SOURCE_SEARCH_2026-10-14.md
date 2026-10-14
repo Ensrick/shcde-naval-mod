@@ -66,3 +66,39 @@ textures or sprite output. Record original geometry, source citations, actual
 dimensions and the object's licence in `SOURCES.md` and `CREDITS.md`. Keep the
 existing installed boat as an explicitly rejected legacy visual until a
 replacement atlas is approved and installed under the shared game-install gate.
+
+## Renewed search: an actual model to test (2026-10-14)
+
+The first search imposed an unnecessarily narrow requirement: that a ready-made
+mesh itself document an AD 900–1400 fishing provenance. For a sprite source we
+can instead adapt a licensed Mediterranean hull if its proportions and deck
+actually work with the fisherman. This is a candidate, **not yet approved or
+verified in Blender**.
+
+**First candidate: [fan3d's Tartane on BlendSwap](https://blendswap.com/blend/14709).**
+The author provides a 5.47 MB Blender source under CC BY. This is an actual
+wooden Mediterranean lateen-sail vessel with much more potential deck room than
+the rejected Iolla. The Accademia della Crusca's maritime-history entry
+documents 14th-century Catalan references to tartana nets/fishers and the
+single-mast lateen form, though the *specific BlendSwap model* depicts a later
+17th-century tartane. A maritime-history catalogue describes later fishing
+tartanas as generally 16–20 m long; **that is a reference range, not a measured
+dimension of fan3d's mesh**. A free BlendSwap account is required to download;
+no account bypass or file was used here. Once obtained, check the exact source
+licence in the download and record it in CREDITS.md before model use.
+
+- Model/source/licence: https://blendswap.com/blend/14709
+- Download gate: https://blendswap.com/blend/14709/download
+- Period/type evidence: https://www.linguadelmare.it/schede-lessicali/tartana/20
+- Later boat size/use reference: https://storia.dh.unica.it/risorse/s/asmsa/item/6745
+
+**Validation gate:** open the old `.blend` with current headless Blender,
+identify/edit the hull, mast, sails and rigging, measure its native dimensions,
+and put five 1.7018 m fisherman stand-ins on the *usable* deck. If they fit
+without distorting the hull, simplify later-era rigging/deck ornaments, add
+fishing gear, then render a same-camera, all-facing sprite-size comparison.
+Do not stretch a small hull to manufacture crew space. If the source has
+compatibility or layout defects, the backup candidate is the [CC BY Greek
+kaiki](https://sketchfab.com/3d-models/low-poly-greek-fishing-boat-315a83fe28014d2f890acbe16f04a26f)
+(Blender/FBX/GLB, but scale and era unverified), and the original YK14-inspired
+hull remains the historically tighter fallback.
