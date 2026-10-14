@@ -1,5 +1,7 @@
 # Naval work claims
 
+- ~~2026-10-13 — Sol (ChatGPT Codex): N-21 author rejected the 9.14 m review as still too small; own R4 historically referenced crew-to-boat scale fitting, separate headless review media/scripts, N-21 row, and this claim. Preserve R2/R3 and the fisherman art; no game install.~~ RESULT: PROPOSED R4 13.95 × 4.56 m hull matched to a documented traditional net-fishing vessel's dimensions, same-camera R3/R4 views and 513-sample positional audit PASS; game art and movement footprint unchanged pending author review.
+
 - ~~2026-10-13 — Sol (ChatGPT Codex): N-21 fishing-boat scale review after author reported the hull looks tiny; own new R3 enlargement script and preview media, the N-21 issue row, and this claim. Preserve approved fisherman and R2 motion; no game install.~~ RESULT: PROPOSED R3 9.14 × 2.56 m two-crew hull, same-camera R2/R3 comparison and 513-sample positional audit PASS. Sprite and path footprint unchanged pending visual approval.
 
 - ~~2026-10-13 — Sol (ChatGPT Codex): N-21 fishing-boat art and onboard fisherman cast; own new R1/R2 boat scripts and R2 review media, `CREDITS.md` boat/animation rows, the N-21 issue row, `.gitignore`, and this claim. Preserve boat/source and approved R12 fisherman; no game install.~~ RESULT: PROPOSED R2 two-crew fishing state and 65-frame net cast; 17-frame GIF and three-angle stills; 513 eighth-frame cord/foot audit PASS. Haul, actual furled cloth, 8-facing art and game binding remain open.
