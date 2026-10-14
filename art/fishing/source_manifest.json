@@ -1,45 +1,7 @@
 {
-  "boat_archive": "C:\\Users\\danjo\\Downloads\\boat-iolla.zip",
-  "boat_sha256": "9f51dd62f5bde167f63aee511a17cda71433d45d300f8d87e1508e5dd8e02218",
-  "boat_license": "CC-BY-4.0, Satellitm, https://sketchfab.com/3d-models/boat-iolla-ff1cc34bdff94517abc7b521234606c8",
-  "quaternius_source": "C:\\Users\\danjo\\source\\repos\\shcde-byzantine-mod\\art\\shared_humanoid\\assets",
+  "quaternius_source": "../shcde-byzantine-mod/art/shared_humanoid/assets",
   "quaternius_license": "CC0-1.0",
   "files": [
-    {
-      "sha256": "490D4F812E3DAE0381260AC5B3D8E89F15E4E22FDC4C5F1F0FC88C4D5E9BEA20",
-      "bytes": 438624,
-      "path": "assets/iolla/source/Iolla.fbx"
-    },
-    {
-      "sha256": "19AF4E6B800A98160747A8585F518455CCD202938C93E0AEBD0F103A71E48B8E",
-      "bytes": 2597940,
-      "path": "assets/iolla/textures/AO.png"
-    },
-    {
-      "sha256": "61525847B24659620653FCC68204219E3CF2E2D9D7546E11442DC60AE04A83A6",
-      "bytes": 3323882,
-      "path": "assets/iolla/textures/lambert1_Base_color.png"
-    },
-    {
-      "sha256": "65109BF3586AAC722CB956284C2F148273657646D92C6B29D795D88A52B2C515",
-      "bytes": 994302,
-      "path": "assets/iolla/textures/lambert1_Metallic.png"
-    },
-    {
-      "sha256": "124030A99A14E538F9E78673F7759B08919BBE80622AF66D73363384A3FB8254",
-      "bytes": 6606531,
-      "path": "assets/iolla/textures/lambert1_Normal_OpenGL.png"
-    },
-    {
-      "sha256": "DC596B7B065309B124EFF0F4406C952DDE1CD12D23E9B35BC12B7E4D1F0E5BB2",
-      "bytes": 9306,
-      "path": "assets/iolla/textures/lambert1_Opacity.png"
-    },
-    {
-      "sha256": "AE0B14F13BAB98E408AC574136AF3BA8BE54579481D09A39E46966A41168FA0F",
-      "bytes": 2028616,
-      "path": "assets/iolla/textures/lambert1_Roughness.png"
-    },
     {
       "sha256": "7D2E0A7E8DF9E277C194E7EF1891C44DDC6C5075F5171479D612C24B3605AD31",
       "bytes": 329,

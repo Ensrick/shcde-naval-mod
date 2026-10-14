@@ -1,15 +1,12 @@
 # Fishing prototype sources
 
-- **Boat "Iolla"**, Satellitm, downloaded by the author as
-  `C:/Users/danjo/Downloads/boat-iolla.zip`.
-  [Original model](https://sketchfab.com/3d-models/boat-iolla-ff1cc34bdff94517abc7b521234606c8),
-  [creator](https://sketchfab.com/Satellitm),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  The creator's Sketchfab API record was checked 2026-10-03 and explicitly lists
-  CC Attribution, commercial use allowed, attribution required. Preserve this
-  credit with exported renders and distributed assets. The source describes a
-  Barents Sea museum boat: it is a test vessel, not a historical Byzantine reconstruction.
-  Modifications will include scale/orientation, fitted crew and fishing equipment.
+- **Fishing boat: source pending.** The author rejected the Iolla source and its
+  review rounds. Tracked boat-only review files and scripts are retired; local
+  ignored source/review files still await deletion. The earlier atlas remains
+  only as a legacy installed visual;
+  retain its attribution in `CREDITS.md` until replaced. Candidate research and
+  the proposed YK 14-inspired original hull are in
+  [BOAT_SOURCE_SEARCH_2026-10-14.md](BOAT_SOURCE_SEARCH_2026-10-14.md).
 - **Male Peasant outfit/body and Universal Animation Libraries 1/2**, Quaternius,
   CC0. Original source copies and accompanying licence texts are under
   `assets/quaternius/`, copied from the sibling's original assets, not its edited
@@ -32,9 +29,9 @@
   renders/assets, and record which model and texture files a render uses.
 
 This directory is a separate naval asset assembly. Never edit sibling models.
-`art/tools/render_fishing_sprites.py` places five copies of the source fisherman
-in the hull and renders eight directions with a gentle boat bob. The sailing
-crew posture is a static source-clip pose; net casting and hauling animations
-have not been built. Preserve hands; do not author fingers independently.
+The old boat assembly and sprite renderer were retired with Iolla. Keep the
+fisherman and fish source assets; build a replacement hull and renderer only
+after its model and crew scale are reviewed. Preserve hands; do not author
+fingers independently.
 Record source hashes, dimensions, seats, working positions, waterline and
 exported animation timing as the art is refined.

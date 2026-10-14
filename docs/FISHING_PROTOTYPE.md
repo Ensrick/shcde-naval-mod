@@ -1,5 +1,13 @@
 # Fishing dock prototype — 2026-10-03
 
+**Historical record only (2026-10-14):** the author rejected the Iolla boat and
+its tracked review/render scripts have been retired. The Iolla commands below no
+longer reproduce current art and must not be run. Preserve the fisherman and
+fish work; see `art/fishing/BOAT_SOURCE_SEARCH_2026-10-14.md` for replacement
+research. Ignored local source and preview files still await cleanup. The
+installed game still has the old fishing atlas until a reviewed
+replacement passes the shared install gate.
+
 Requested by the author: Quaternius fisherman, downloaded Iolla boat, several
 actual civilian workers gathering at a coastal fishing dock, boarding, making
 varied fishing trips close to home, returning, and carrying Fish to a granary.

@@ -1,5 +1,9 @@
 # Land fisherman outfit, round 1 — PROPOSED
 
+**Historical source note (2026-10-14):** The boat-source scene below was
+rejected and awaits local cleanup. The later fisherman scenes and fish
+source remain; this R1 reproduction command is obsolete. See `SOURCES.md`.
+
 This is a **3D review draft**, not an approved sprite set or installed worker.
 The author asked for a fisherman who can walk ashore, with tan skin, hair, a
 practical hat, and a revised top color while keeping the Quaternius peasant

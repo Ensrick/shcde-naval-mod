@@ -1,5 +1,13 @@
 # Fishing Wharf skirmish prototype
 
+**Historical prototype instructions (2026-10-14):** the author rejected the
+Iolla source. Its tracked renderer was retired; the ignored source scene still
+awaits cleanup. Do not run the
+old render/rebuild commands below. Fishing mechanics and the approved sailor
+and fish assets remain. The currently installed visual still uses the legacy
+Iolla atlas until a replacement is reviewed and installed. See
+`art/fishing/BOAT_SOURCE_SEARCH_2026-10-14.md`.
+
 The Fishing Wharf is an independent Hunter Hut variant in the **Food** build
 page. Ordinary Hunters retain their original button and work routine. On a
 valid coast, the game charges the native Hunter Hut cost, creates the owned

@@ -4,9 +4,10 @@ PLACEHOLDER art only: low-poly Blender primitives, flat colours, made from scrat
 Firefly assets. Renders go to `art/out/` (git-ignored); the installer copies
 reviewed packed atlases into the game.
 
-The Fishing Wharf is a separate licensed-source extension: Iolla boat (CC BY 4.0)
-and Quaternius crew (CC0). Its source and credits are in `art/fishing/SOURCES.md`;
-see `docs/FISHING_WHARF_SKIRMISH.md` for the render and packing commands.
+The Fishing Wharf's previous Iolla hull is rejected. Quaternius crew (CC0) and
+fish work remain. See `art/fishing/SOURCES.md` and
+`art/fishing/BOAT_SOURCE_SEARCH_2026-10-14.md`; fishing-boat render/packing
+is paused until the new hull passes author review.
 
 ## Run
 

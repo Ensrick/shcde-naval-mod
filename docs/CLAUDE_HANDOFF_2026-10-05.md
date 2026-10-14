@@ -1,5 +1,10 @@
 # Claude hand-off: Fishing Wharf and naval art QA
 
+**Superseded fishing-boat art direction (2026-10-14):** The author rejected the
+Iolla boat entirely. Ignore its recolor/render instructions below; see
+`art/fishing/BOAT_SOURCE_SEARCH_2026-10-14.md`. Retain fisherman/fish work and
+unrelated runtime findings.
+
 Historical hand-off recorded 2026-10-05. For live status, read the [installed receipt](../runtime/installed.json), [backlog](../ISSUES.md), and [brief](../BRIEF.md). This document records the author's latest in-game feedback; it is **not** a report that the requested fixes are implemented.
 
 ## Author's latest prompt (verbatim)
