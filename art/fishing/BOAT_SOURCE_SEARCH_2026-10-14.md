@@ -72,8 +72,9 @@ replacement atlas is approved and installed under the shared game-install gate.
 The first search imposed an unnecessarily narrow requirement: that a ready-made
 mesh itself document an AD 900–1400 fishing provenance. For a sprite source we
 can instead adapt a licensed Mediterranean hull if its proportions and deck
-actually work with the fisherman. This is a candidate, **not yet approved or
-verified in Blender**.
+actually work with the fisherman. The author subsequently supplied the file;
+the headless Blender audit is in [TARTANE_R1.md](TARTANE_R1.md). The model is
+**not yet author-approved or installed**.
 
 **First candidate: [fan3d's Tartane on BlendSwap](https://blendswap.com/blend/14709).**
 The author provides a 5.47 MB Blender source under CC BY. This is an actual
@@ -83,9 +84,8 @@ documents 14th-century Catalan references to tartana nets/fishers and the
 single-mast lateen form, though the *specific BlendSwap model* depicts a later
 17th-century tartane. A maritime-history catalogue describes later fishing
 tartanas as generally 16–20 m long; **that is a reference range, not a measured
-dimension of fan3d's mesh**. A free BlendSwap account is required to download;
-no account bypass or file was used here. Once obtained, check the exact source
-licence in the download and record it in CREDITS.md before model use.
+dimension of fan3d's mesh**. The author supplied the download. Its bundled
+licence specifies CC BY 3.0; provenance and hashes are in `CREDITS.md`.
 
 - Model/source/licence: https://blendswap.com/blend/14709
 - Download gate: https://blendswap.com/blend/14709/download

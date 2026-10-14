@@ -1,11 +1,15 @@
 # Fishing prototype sources
 
-- **Fishing boat: source pending.** The author rejected the Iolla source and its
-  review rounds. Tracked boat-only review files and scripts are retired; local
-  ignored source/review files still await deletion. The earlier atlas remains
-  only as a legacy installed visual;
-  retain its attribution in `CREDITS.md` until replaced. Candidate research and
-  the proposed YK 14-inspired original hull are in
+- **Fishing boat: Tartane source under review.** The author provided fan3d's
+  [Tartane](https://blendswap.com/blend/14709), bundled under CC BY 3.0.
+  Blender 4.4 opened the source, including its packed textures. The 22.36 m
+  hull is being evaluated uniformly scaled to 14.98 m with five 1.7018 m
+  crew markers; see [TARTANE_R1.md](TARTANE_R1.md). The source is a later
+  tartane, so its rigging/deck details need a period review. No replacement
+  sprite or game install exists yet. The author rejected Iolla and its review
+  rounds; its earlier atlas remains only as a legacy installed visual, and
+  its attribution stays in `CREDITS.md` until replaced. Historical research
+  and alternatives are in
   [BOAT_SOURCE_SEARCH_2026-10-14.md](BOAT_SOURCE_SEARCH_2026-10-14.md).
 - **Male Peasant outfit/body and Universal Animation Libraries 1/2**, Quaternius,
   CC0. Original source copies and accompanying licence texts are under
