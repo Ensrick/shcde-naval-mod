@@ -1,0 +1,47 @@
+{
+  "status": "PROPOSED_3D_ONLY",
+  "source": "fishing_boat_work_r2.blend",
+  "horizontal_scale_factor": 1.45,
+  "hull_bounds_before_m": [
+    [
+      -0.8831,
+      0.8831
+    ],
+    [
+      -3.152,
+      3.152
+    ],
+    [
+      -0.5451,
+      5.6092
+    ]
+  ],
+  "hull_bounds_after_m": [
+    [
+      -1.2804,
+      1.2804
+    ],
+    [
+      -4.4443,
+      4.6963
+    ],
+    [
+      -0.5451,
+      5.6092
+    ]
+  ],
+  "hull_dimensions_before_m": [
+    1.7662,
+    6.304,
+    6.1543
+  ],
+  "hull_dimensions_after_m": [
+    2.5608,
+    9.1406,
+    6.1543
+  ],
+  "crew_count": 2,
+  "crew_action": "Fishing_Net_Cast_R2_Planted_Lower_Body",
+  "floorboards": 26,
+  "note": "All boat mesh components and boards scale in XY; no crew mesh, rig or action changed. No game art installed."
+}
