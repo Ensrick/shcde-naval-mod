@@ -4,7 +4,9 @@
   [Tartane](https://blendswap.com/blend/14709), bundled under CC BY 3.0.
   Blender 4.4 opened the source, including its packed textures. The 22.36 m
   hull is being evaluated uniformly scaled to 14.98 m with five 1.7018 m
-  crew markers; see [TARTANE_R1.md](TARTANE_R1.md). The source is a later
+  crew markers; see [TARTANE_R1.md](TARTANE_R1.md). The author liked that hull
+  and crew scale, with scope recorded in [APPROVALS.md](APPROVALS.md). A separate
+  furled-rig candidate is in [TARTANE_R2.md](TARTANE_R2.md). The source is a later
   tartane, so its rigging/deck details need a period review. No replacement
   sprite or game install exists yet. The author rejected Iolla and its review
   rounds; its earlier atlas remains only as a legacy installed visual, and

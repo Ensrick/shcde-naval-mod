@@ -73,8 +73,9 @@ The first search imposed an unnecessarily narrow requirement: that a ready-made
 mesh itself document an AD 900–1400 fishing provenance. For a sprite source we
 can instead adapt a licensed Mediterranean hull if its proportions and deck
 actually work with the fisherman. The author subsequently supplied the file;
-the headless Blender audit is in [TARTANE_R1.md](TARTANE_R1.md). The model is
-**not yet author-approved or installed**.
+the headless Blender audit is in [TARTANE_R1.md](TARTANE_R1.md). On 2026-10-15,
+the author approved its hull and five-crew scale as a working base, recorded in
+[APPROVALS.md](APPROVALS.md); the full rig and game art are not approved or installed.
 
 **First candidate: [fan3d's Tartane on BlendSwap](https://blendswap.com/blend/14709).**
 The author provides a 5.47 MB Blender source under CC BY. This is an actual

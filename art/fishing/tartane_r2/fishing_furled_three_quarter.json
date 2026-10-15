@@ -1,0 +1,42 @@
+{
+  "state": "PROPOSED R2 fishing rig only",
+  "source_scale": 0.67,
+  "kept_source_meshes": 39,
+  "hidden_source_meshes": 142,
+  "preserved_hull": "coque",
+  "preserved_deck": "pont",
+  "mast_top_z": 8.5809965133667,
+  "crew": [
+    {
+      "slot": 1,
+      "x": -4.0200000000000005,
+      "y": -0.9715,
+      "deck_z": 0.6020700931549072
+    },
+    {
+      "slot": 2,
+      "x": -2.68,
+      "y": 0.9045000000000001,
+      "deck_z": 0.5180031657218933
+    },
+    {
+      "slot": 3,
+      "x": -1.34,
+      "y": -0.9715,
+      "deck_z": 0.47374671697616577
+    },
+    {
+      "slot": 4,
+      "x": 2.1775,
+      "y": 0.938,
+      "deck_z": 0.5314021706581116
+    },
+    {
+      "slot": 5,
+      "x": 4.154000000000001,
+      "y": -0.8710000000000001,
+      "deck_z": 0.7037052512168884
+    }
+  ],
+  "render": "fishing_furled_three_quarter.png"
+}

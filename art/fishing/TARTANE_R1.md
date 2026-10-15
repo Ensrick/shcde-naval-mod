@@ -1,5 +1,11 @@
 # Tartane R1: source and five-crew scale audit (PROPOSED, 2026-10-14)
 
+**2026-10-15 review:** the author said “Good, wonderful! I like it.” after
+seeing both R1 images. This approves the hull silhouette and five-crew scale as
+the working base; see [APPROVALS.md](APPROVALS.md). The vessel as a whole stays
+PROPOSED: the images were concept-scale Cycles previews, not several facings in
+the game's renderer, and the later-period rig/fishing pose was not accepted.
+
 The author provided `Tartane.zip` after rejecting the Iolla fishing boat. The
 source is fan3d's [Tartane](https://blendswap.com/blend/14709), with a bundled
 HTML licence naming **CC BY 3.0**. Archive/source hashes and attribution are in
@@ -51,7 +57,8 @@ configuration predates current Cycles. Neither preview modifies the source.
    reviewed hull and rig, then check the Wharf has a matching sea berth and
    keep-to-boat worker path. Do not install against the old 3 x 6 footprint.
 4. Present the modified model and all-facing, game-size stills for author
-   review. The author has not approved the Tartane's art or its scale yet.
+   review. The hull and scale have a limited author approval; rig and complete
+   art remain open.
 
 Reproduce the inventory with `tools/audit_boat_scene.py` and the headless scale
 views with `tools/render_tartane_scale_review.py`; the latter accepts the output
