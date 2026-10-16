@@ -38,9 +38,17 @@ of two deliveries, plus the existing native save/load and 12/24-Fish checks.
 | Sailing to a stop | Crew steady themselves; one tends the helm; no cast net deployed | R1 hull and R2 secured fishing rig are concept reviews; travel rig missing |
 | Arriving/stopping | Five fishermen walk to distinct rail stations rather than leaving four in placeholder idles | R5 gives each R12 fisherman a 1.32 m deck route; stations 1/3/5 face port and 2/4 face starboard. The 350 individual and 102 coordinated frames pass provisional deck-foot/crew-spacing checks. |
 | `Fishing` | All five cast weighted circular nets, with starts offset so they do not move in lockstep | R5 joins five R3 casts on one hull with independent handlines and nonoverlapping landing circles. This is a Cycles concept preview, not an eight-facing game sprite or a complete haul. |
-| `Hauling` | The same deckhand and an assistant recover the line/net and empty the catch into a tub | No convincing haul or fish-transfer action yet; available raw UAL clips were rejected |
+| `Hauling` | Each caster recovers his own line and net; a free sailor may help lift a heavy pouch; the catch is emptied into a tub | No convincing haul or fish-transfer action yet; raw UAL and R7 reverse-throw probes were rejected |
 | Sailing to next stop | Net secured; crew relocate naturally; boat turns and leaves | Runtime can choose a distinct next destination; no ship/crew transition art |
 | Returning to Wharf | Crew idle/travel pose, then carrier takes the full fish tub inland | Native carrier and Fish ledger exist; replacement Tartane and tub art not installed |
+
+The current gear is a hand-cast circular net. Research for the R7 retrieval
+probe establishes one hauler per net as the base action; a second sailor may
+assist at the rail for a heavy catch. Handline tension draws the weighted rim
+into a pouch, which is lifted over the gunwale and emptied into a tub. The R7
+reverse-throw probe did not produce a convincing pull or net silhouette and
+is explicitly **REJECTED**, not a visual completion of `Hauling`; see
+`art/fishing/tartane_r7/changes.md`.
 
 The current ship atlas supports five bob phases and eight facings, with no
 fishing-action channel. Do not select the R3 cast frames by overriding stock
