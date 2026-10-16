@@ -3,6 +3,12 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.10 - 2026-10-15 (multi-stop fishing voyage; PROPOSED, not installed)
+
+- A fully crewed fishing boat now plans two or three sea stops per voyage. At each clear, reachable stop it casts, then hauls; after the final haul it returns to the Wharf and its carrier delivers the catch. The second stop must be at least eight tiles from the previous one. If no further spot can be reached, the boat returns with the catch already aboard; a blocked home berth is retried without awarding Fish again.
+- Divide the existing **12 Fish per voyage** among the planned hauls, so multiple casts do not multiply Fish production. Divide the existing 480 work ticks across those stops; extra sailing adds travel time. The saved Fish data format is v3, with v1/v2 one-stop voyages loaded as one remaining cast. A persistent total-casts counter supports headless voyage evidence.
+- This changes timing and catch accounting only. The installed boat still has its legacy visual; Tartane deck movement, cast/haul sprite frames, eight facings and the larger hull/Wharf footprint are separate art/runtime gates. No game install or visible test has been performed. Offline tests include v2 migration, v3 roundtrip, per-voyage yield and over-haul rejection; the native batch fixture now requires repeated casts across both deliveries.
+
 ## 0.2.9 - 2026-10-11 (ship spawn owner guard; PROPOSED, staged, not installed)
 
 - Ship placement (`ShipPlacement.TrySpawn`, reached from the spawn hotkey and the map-editor click) no longer turns a local player id outside 1..8 into player 1. When the requested owner was not a player, 0.2.8 used `Math.Max(1, GetLocalPlayerId())`, so with no local slot the ship was created for player 1. SE v2.14.1 `GamePlayerManagerAPI.GetLocalPlayerId` returns the native slot unchecked (GamePlayerManagerAPI.cs:1600-1604) and `GameNetworkAPI.GetLocalPlayerId` returns -1 when no slot is known (GameNetworkAPI.cs:1278-1299). The owner now comes from the new `ShipSpawnOwner`: the requested owner if it is a player, else the local id if it is a player, else refuse with one `not placed` warning and spawn nothing. Players are 1..8 as in SE (`MAX_PLAYERS = 8`, GamePlayerManagerAPI.cs:103; `IsPlayerIdValid`, :1176-1178). No new per-tick work; multiplayer placement stays refused as before. Framework finding U-37 (naval part); naval row N-20.

@@ -189,6 +189,7 @@ namespace ByzantineNaval
                     var s=ships.TagShip(id,ShipCatalog.Kinds[3],"crewed fishery");if(s==null)return;d.Boat=s.GlobalId;
                     Note(d,"boat created only after full crew boarded");return;
                 }
+                if(d.Remaining>0){d.Remaining=Math.Max(0,d.Remaining-elapsed);return;}
                 BeginTrip(d);return;
             }
             GameUnit* boat=NativeUnit.AliveByGlobal(d.Boat,out _);
@@ -196,12 +197,37 @@ namespace ByzantineNaval
             if((tick&63)==0)GameUnitManagerAPI.Instance.SetSelectable(GameUnitManagerAPI.Instance.GetByGlobalId(d.Boat),false);
             if(d.Phase==FishingPhase.Outbound)
             {
-                if(Arrived(boat,d.TargetX,d.TargetY)){d.Phase=FishingPhase.Fishing;d.Remaining=FishingTicks;Note(d,"casting nets");}
+                if(Arrived(boat,d.TargetX,d.TargetY))
+                {
+                    d.Phase=FishingPhase.Fishing;d.Remaining=d.CastTicks(FishingTicks);
+                    Note(d,"casting net at stop "+(d.CastsCompleted+1)+"/"+d.CastsPlanned+" at "+d.TargetX+","+d.TargetY);
+                }
             }
             else if(d.Phase==FishingPhase.Fishing)
             {
                 d.Remaining=Math.Max(0,d.Remaining-elapsed);
-                if(d.Remaining==0){d.Cargo=CatchSize;if(ships.SailAutomatic(d.Boat,d.Site.BerthX,d.Site.BerthY)){d.Phase=FishingPhase.Returning;Note(d,"catch aboard; returning to home berth");}}
+                if(d.Remaining==0)
+                {
+                    d.Phase=FishingPhase.Hauling;d.Remaining=d.HaulTicks(FishingTicks);
+                    Note(d,"hauling net at stop "+(d.CastsCompleted+1)+"/"+d.CastsPlanned);
+                }
+            }
+            else if(d.Phase==FishingPhase.Hauling)
+            {
+                d.Remaining=Math.Max(0,d.Remaining-elapsed);
+                if(d.Remaining!=0)return;
+                d.FinishHaul(CatchSize);
+                Note(d,"net aboard; accumulated Fish="+d.Cargo+" after "+d.CastsCompleted+" stops");
+                if(d.CastsCompleted<d.CastsPlanned && TrySailToFishingSpot(d))return;
+                d.Phase=FishingPhase.ReturnPending;
+            }
+            if(d.Phase==FishingPhase.ReturnPending)
+            {
+                // Retry a blocked berth without awarding the same catch twice.
+                if(d.Remaining>0){d.Remaining=Math.Max(0,d.Remaining-elapsed);return;}
+                if(ships.SailAutomatic(d.Boat,d.Site.BerthX,d.Site.BerthY))
+                {d.Phase=FishingPhase.Returning;Note(d,"catch aboard; returning to home berth");}
+                else d.Remaining=64;
             }
             else if(d.Phase==FishingPhase.Returning)
             {
@@ -255,15 +281,24 @@ namespace ByzantineNaval
         private void BeginTrip(FishingDock d)
         {
             if(NativeUnit.AliveByGlobal(d.Boat,out _)==null)return;
+            d.PlanVoyage();
+            if(!TrySailToFishingSpot(d))d.Remaining=64;
+        }
+        private bool TrySailToFishingSpot(FishingDock d)
+        {
             for(int attempt=0;attempt<32;attempt++)
             {
                 int dx=d.Next(Range*2+1)-Range,dy=d.Next(Range*2+1)-Range;
                 if(dx*dx+dy*dy>Range*Range || dx*dx+dy*dy<64)continue;
                 int x=d.Site.BerthX+dx,y=d.Site.BerthY+dy;
+                if(d.CastsCompleted>0 && NativeUnit.Chebyshev(x,y,d.TargetX,d.TargetY)<8)continue;
                 if(!ShipFootprint.Fits(x,y,WaterMap.IsWater))continue;
                 if(!ships.SailAutomatic(d.Boat,x,y))continue;
-                d.TargetX=x;d.TargetY=y;d.Phase=FishingPhase.Outbound;Note(d,"departing to fishing water "+x+","+y);return;
+                d.TargetX=x;d.TargetY=y;d.Remaining=0;d.Phase=FishingPhase.Outbound;
+                Note(d,"departing to fishing water "+x+","+y+" for stop "+(d.CastsCompleted+1)+"/"+d.CastsPlanned);
+                return true;
             }
+            return false;
         }
         internal void Board(FishingDock d,int global)
         {
@@ -324,7 +359,7 @@ namespace ByzantineNaval
             int boatId=GameUnitManagerAPI.Instance.GetByGlobalId(d.Boat);
             if(boatId>0)GameUnitManagerAPI.Instance.DeleteUnitSafe(boatId);
             d.Crew.RemoveAll(g=>NativeUnit.AliveByGlobal(g,out _)==null);
-            d.Boat=d.Cargo=d.Granary=d.Remaining=0;
+            d.Boat=d.Cargo=d.Granary=d.Remaining=d.CastsPlanned=d.CastsCompleted=0;
             d.Phase=FishingPhase.Staffing;
             Note(d,reason);
         }

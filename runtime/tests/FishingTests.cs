@@ -74,10 +74,33 @@ internal static class FishingTests
         store.Fish.Remove(102);store.FishOwner.Remove(102);
         store.Reconcile(g=>g==100?1:g==101?2:0);
         check(store.StockFor(100,1)==5 && store.StockFor(101,2)==7,"Valid stock was pruned");
-        var dock=new FishingDock{Global=13,Owner=1,Boat=18,Site=new FishingSite{X=3,Y=7,Direction=2,BerthX=4,BerthY=14},Phase=FishingPhase.Fishing,Remaining=450,Cargo=0,RandomState=70};
+        var planned=new FishingDock{RandomState=70};
+        planned.PlanVoyage();
+        check(planned.CastsPlanned>=2 && planned.CastsPlanned<=3 && planned.Cargo==0,
+              "Fishing voyage did not plan multiple stops");
+        foreach(int stopCount in new[]{2,3})
+        {
+            var voyage=new FishingDock{CastsPlanned=stopCount};
+            int workTicks=0;
+            for(int stop=0;stop<stopCount;stop++)
+            {
+                workTicks+=voyage.CastTicks(480)+voyage.HaulTicks(480);
+                voyage.FinishHaul(12);
+                check(voyage.Cargo>0 && voyage.Cargo<=12,"Fish catch escaped voyage limit");
+            }
+            check(voyage.Cargo==12 && voyage.CastsCompleted==stopCount &&
+                  voyage.CastsTotal==stopCount && workTicks>=480 && workTicks<=482,
+                  "Repeated net hauls changed total Fish yield or work time for "+stopCount+" stops");
+            try{voyage.FinishHaul(12);check(false,"Extra net haul was accepted");}
+            catch(System.InvalidOperationException){}
+        }
+        var dock=new FishingDock{Global=13,Owner=1,Boat=18,Site=new FishingSite{X=3,Y=7,Direction=2,BerthX=4,BerthY=14},
+            Phase=FishingPhase.Hauling,Remaining=30,Cargo=4,CastsPlanned=3,CastsCompleted=1,CastsTotal=7,RandomState=70};
         dock.Crew.AddRange(new[]{20,21,22,23,24});dock.Aboard.UnionWith(dock.Crew);store.Docks.Add(dock);
         byte[] bytes=store.Save();var copy=new FishingStore();copy.Load(bytes);
-        check(copy.Save().SequenceEqual(bytes),"Full Fish save differs after roundtrip");
+        check(copy.Save().SequenceEqual(bytes) && copy.Docks[0].CastsPlanned==3 &&
+              copy.Docks[0].CastsCompleted==1 && copy.Docks[0].CastsTotal==7 &&
+              copy.Docks[0].Phase==FishingPhase.Hauling,"Multi-stop Fish save differs after roundtrip");
         for(int i=0;i<100;i++)check(dock.Next(49)==copy.Docks[0].Next(49),"Reload changed trip random stream");
         byte[] before=copy.Save();
         try{copy.Reconcile(g=>g==100?2:throw new System.InvalidOperationException("native lookup failed"));}
@@ -90,6 +113,20 @@ internal static class FishingTests
         copy.Reconcile(g=>g==100?2:0);
         check(copy.Fish.Count==0 && copy.FishOwner.Count==0,"Deleted or captured granary retained Fish");
         check(copy.Total(1)==0 && copy.Total(2)==0,"Pruned Fish remained in player total");
+        byte[] versionTwo;
+        using(var stream=new System.IO.MemoryStream())using(var writer=new System.IO.BinaryWriter(stream))
+        {
+            writer.Write(0x46495348);writer.Write(2);writer.Write(1);
+            foreach(int value in new[]{13,1,18,0,0,21,22,450,(int)FishingPhase.Fishing,1,12,3,7,2,4,14})writer.Write(value);
+            writer.Write(70u);writer.Write(0);writer.Write(0);versionTwo=stream.ToArray();
+        }
+        copy.Load(versionTwo);
+        check(copy.Docks.Count==1 && copy.Docks[0].CastsPlanned==1 && copy.Docks[0].CastsCompleted==0 &&
+              copy.Docks[0].CastsTotal==1 && copy.Docks[0].Remaining==450,
+              "Version-two fishing voyage was not migrated as one remaining cast");
+        copy.Docks[0].FinishHaul(12);
+        check(copy.Docks[0].Cargo==12 && copy.Docks[0].CastsCompleted==1,
+              "Migrated version-two voyage changed the twelve-Fish catch");
         byte[] legacy;
         using(var stream=new System.IO.MemoryStream())using(var writer=new System.IO.BinaryWriter(stream))
         {

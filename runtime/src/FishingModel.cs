@@ -4,7 +4,8 @@ using System.IO;
 
 namespace ByzantineNaval
 {
-    internal enum FishingPhase { Staffing, Outbound, Fishing, Returning, Delivery, ReturnCarrier, Blocked }
+    // Existing numeric values are saved in v1/v2 Fish data. Append new phases.
+    internal enum FishingPhase { Staffing, Outbound, Fishing, Returning, Delivery, ReturnCarrier, Blocked, Hauling, ReturnPending }
 
     internal sealed class FishingSite
     {
@@ -101,6 +102,7 @@ namespace ByzantineNaval
     internal sealed class FishingDock
     {
         internal int Global, Owner, Boat, Cargo, Granary, TargetX, TargetY, Remaining;
+        internal int CastsPlanned, CastsCompleted, CastsTotal;
         internal FishingSite Site;
         internal FishingPhase Phase;
         internal uint RandomState;
@@ -113,6 +115,29 @@ namespace ByzantineNaval
             uint x=RandomState==0 ? 0x9E3779B9u : RandomState;
             x^=x<<13;x^=x>>17;x^=x<<5;RandomState=x;
             return (int)(x%(uint)bound);
+        }
+        internal void PlanVoyage()
+        {
+            // Two or three stops per voyage, while the total catch stays at
+            // the existing twelve Fish. A saved RNG makes the choice stable.
+            CastsPlanned=2+Next(2);CastsCompleted=0;Cargo=Remaining=0;
+        }
+        internal int CastTicks(int voyageTicks)
+        {
+            int perStop=Math.Max(2,(voyageTicks+Math.Max(1,CastsPlanned)-1)/Math.Max(1,CastsPlanned));
+            return Math.Max(1,perStop*2/3);
+        }
+        internal int HaulTicks(int voyageTicks)
+        {
+            int perStop=Math.Max(2,(voyageTicks+Math.Max(1,CastsPlanned)-1)/Math.Max(1,CastsPlanned));
+            return perStop-CastTicks(voyageTicks);
+        }
+        internal void FinishHaul(int voyageCatch)
+        {
+            if(CastsPlanned<1 || CastsCompleted>=CastsPlanned || voyageCatch<0)
+                throw new InvalidOperationException("Invalid Fish haul state");
+            int share=voyageCatch/CastsPlanned+(CastsCompleted<voyageCatch%CastsPlanned?1:0);
+            Cargo=checked(Cargo+share);CastsCompleted++;CastsTotal=checked(CastsTotal+1);
         }
     }
 
@@ -202,12 +227,14 @@ namespace ByzantineNaval
         {
             using(var m=new MemoryStream()) using(var w=new BinaryWriter(m))
             {
-                w.Write(0x46495348);w.Write(2);w.Write(Docks.Count);
+                w.Write(0x46495348);w.Write(3);w.Write(Docks.Count);
                 foreach(var d in Docks)
                 {
                     foreach(int v in new[]{d.Global,d.Owner,d.Boat,d.Cargo,d.Granary,d.TargetX,d.TargetY,d.Remaining,(int)d.Phase,d.Trips,d.Delivered,
                         d.Site.X,d.Site.Y,d.Site.Direction,d.Site.BerthX,d.Site.BerthY}) w.Write(v);
-                    w.Write(d.RandomState);w.Write(d.Crew.Count);
+                    w.Write(d.RandomState);
+                    w.Write(d.CastsPlanned);w.Write(d.CastsCompleted);w.Write(d.CastsTotal);
+                    w.Write(d.Crew.Count);
                     foreach(int g in d.Crew){w.Write(g);w.Write(d.Aboard.Contains(g));}
                 }
                 w.Write(Fish.Count);foreach(var f in Fish){w.Write(f.Key);w.Write(f.Value);w.Write(FishOwner.TryGetValue(f.Key,out int owner)?owner:0);}return m.ToArray();
@@ -219,15 +246,32 @@ namespace ByzantineNaval
             using(var m=new MemoryStream(bytes,false)) using(var r=new BinaryReader(m))
             {
                 if(r.ReadInt32()!=0x46495348) throw new InvalidDataException("Unknown Fish data");
-                int version=r.ReadInt32();if(version!=1 && version!=2)throw new InvalidDataException("Unknown Fish version");
+                int version=r.ReadInt32();if(version!=1 && version!=2 && version!=3)throw new InvalidDataException("Unknown Fish version");
                 int count=Count(r,256);
                 for(int i=0;i<count;i++)
                 {
                     var d=new FishingDock {Global=r.ReadInt32(),Owner=r.ReadInt32(),Boat=r.ReadInt32(),Cargo=r.ReadInt32(),Granary=r.ReadInt32(),
                         TargetX=r.ReadInt32(),TargetY=r.ReadInt32(),Remaining=r.ReadInt32(),Phase=(FishingPhase)r.ReadInt32(),Trips=r.ReadInt32(),Delivered=r.ReadInt32(),
                         Site=new FishingSite {X=r.ReadInt32(),Y=r.ReadInt32(),Direction=r.ReadInt32(),BerthX=r.ReadInt32(),BerthY=r.ReadInt32()},RandomState=r.ReadUInt32()};
+                    if(version==3)
+                    {
+                        d.CastsPlanned=r.ReadInt32();d.CastsCompleted=r.ReadInt32();d.CastsTotal=r.ReadInt32();
+                    }
+                    else
+                    {
+                        // Old voyages had exactly one timer and one twelve-Fish
+                        // catch. Preserve their remaining phase/yield on load.
+                        d.CastsPlanned=d.Phase==FishingPhase.Staffing || d.Phase==FishingPhase.Blocked?0:1;
+                        d.CastsCompleted=d.Phase==FishingPhase.Returning || d.Phase==FishingPhase.Delivery ||
+                            d.Phase==FishingPhase.ReturnCarrier?1:0;
+                        d.CastsTotal=d.Trips+d.CastsCompleted;
+                    }
                     if(d.Global<=0 || !identities.Add(d.Global) || d.Owner<1 || d.Owner>8 || d.Cargo<0 || d.Cargo>12 || d.Remaining<0 || d.Remaining>100000 ||
+                        d.CastsPlanned<0 || d.CastsPlanned>3 || d.CastsCompleted<0 || d.CastsCompleted>d.CastsPlanned || d.CastsTotal<0 ||
                         !Enum.IsDefined(typeof(FishingPhase),d.Phase) || d.Site.Direction<0 || d.Site.Direction>3) throw new InvalidDataException("Invalid fishing dock");
+                    if((d.Phase==FishingPhase.Outbound || d.Phase==FishingPhase.Fishing || d.Phase==FishingPhase.Hauling) &&
+                        (d.CastsPlanned==0 || d.CastsCompleted==d.CastsPlanned))
+                        throw new InvalidDataException("Active fishing stop has no remaining cast");
                     int n=Count(r,5);
                     for(int j=0;j<n;j++){int g=r.ReadInt32();bool aboard=r.ReadBoolean();if(g<=0 || !crew.Add(g)) throw new InvalidDataException("Duplicate/invalid crew");d.Crew.Add(g);if(aboard)d.Aboard.Add(g);}
                     loaded.Docks.Add(d);
@@ -235,7 +279,7 @@ namespace ByzantineNaval
                 count=Count(r,2000);
                 for(int i=0;i<count;i++)
                 {
-                    int g=r.ReadInt32(),stock=r.ReadInt32(),owner=version==2?r.ReadInt32():0;
+                    int g=r.ReadInt32(),stock=r.ReadInt32(),owner=version>=2?r.ReadInt32():0;
                     if(g<=0 || stock<0 || stock>100000 || owner<0 || owner>8 || loaded.Fish.ContainsKey(g))throw new InvalidDataException("Invalid Fish stock");
                     loaded.Fish.Add(g,stock);loaded.FishOwner.Add(g,owner);
                 }

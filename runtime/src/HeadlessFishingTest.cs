@@ -53,7 +53,7 @@ namespace ByzantineNaval
                     string save=Path.Combine(Path.GetDirectoryName(result),"fishing-trip.sav");
                     Require(EngineInterface.SaveSaveGame(save,400,400,400,400),"Native fishing save failed");
                     lock(ships.EngineLock)EngineInterface.LoadSaveFile(save);
-                    Director.instance.ClearWaitCursor();stage=7;next=now+2;deadline=now+160;
+                    Director.instance.ClearWaitCursor();stage=7;next=now+2;deadline=now+240;
                     Note("Saved and loaded actual native fishing session");return;
                 }
                 if(stage==0)
@@ -139,7 +139,7 @@ namespace ByzantineNaval
                             Require(worker>0,"Peasant fixture failed");Note("Fixture peasant unit="+worker);
                         }
                         Note($"Paid Fishing Wharf queued from sea {waterX},{waterY} to shore {site.X},{site.Y}, berth {site.BerthX},{site.BerthY}; wood {woodBefore} cost {woodCost}; granary {gid}; seven native idle peasants");
-                        stage=4;deadline=now+220;return;
+                        stage=4;deadline=now+300;return;
                     }
                     if(stage==4)
                     {
@@ -173,11 +173,13 @@ namespace ByzantineNaval
                     {
                         if(dock.Trips<1)return;
                         Require(dock.Delivered==12 && dock.Cargo==0,"Catch accounting mismatch");
+                        Require(dock.CastsTotal>=2,"First voyage returned without multiple net casts");
                         Require(fishing.Store.StockFor(granary,1)==12,"Fish not delivered to correct owned granary");
                         GameBuilding* g=FishingController.Building(granary,out _);Require(g!=null && g->r_MeatAmount==originalMeat,"Native meat changed");
                         GameBuildingManagerAPI.Instance.TryGetBuildingById(ordinaryHunter,out GameBuilding* h);Require(h!=null && h->r_TotalWorkersRequired==1,"Ordinary hunter staffing changed");
                         var save=fishing.Store.Save();var loaded=new FishingStore();loaded.Load(save);Require(loaded.Fish[granary]==12 && loaded.Docks[0].Aboard.Count==4,"Fish save roundtrip mismatch");
-                        Note("Native crew gathered/boarded, boat sailed/fished/returned, carrier walked to granary, twelve Fish deposited, native meat unchanged");
+                        Note("Native crew gathered/boarded, boat visited "+dock.CastsTotal+
+                             " fishing spots with cast/haul phases, carrier walked to granary, twelve Fish deposited, native meat unchanged");
                         stage=6;return;
                     }
                     if(stage==7)
@@ -186,7 +188,8 @@ namespace ByzantineNaval
                         Require(dock.Delivered>=12 && fishing.Store.Fish[granary]>=12,"Saved Fish stock lost");
                         if(dock.Trips<2)return;
                         Require(dock.Delivered==24 && fishing.Store.Fish[granary]==24,"Post-load catch duplicated or lost");
-                        Finish(true,"Paid coastal wharf, two Fish deliveries and native save/load; granary HUD awaits manual review; Fish consumption not implemented");
+                        Require(dock.CastsTotal>=4,"Two voyages did not include repeated net casts");
+                        Finish(true,"Paid coastal wharf, two multi-stop Fish deliveries and native save/load; visible deck work and granary HUD await manual review; Fish consumption not implemented");
                     }
                 }
             }
