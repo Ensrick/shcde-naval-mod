@@ -1,0 +1,86 @@
+{
+  "schema": "byzantine_review_manifest/1",
+  "issue": "N-21",
+  "round": "Tartane R6 deck locomotion",
+  "state": "PROPOSED",
+  "failed_baseline_commit": "ea42d06",
+  "blender": "4.4.0",
+  "renderer": "cycles-review",
+  "author_verdict": null,
+  "inputs": {
+    "art/fishing/assets/fan3d_tartane/tartaneV2.blend": "9d6e047d5454f19690551d3658b4f7d342a1f7134e31f997b5f9a871a40c2562",
+    "art/fishing/review/fisherman_heavy_wear_r12_standing.blend": "a48a3383d10f387c43dc2c89e34e9521a1060bdb4898e1ca95636e87e8bb83f2",
+    "art/fishing/assets/quaternius/UAL1_Standard.glb": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+    "art/fishing/assets/quaternius/UAL2_Standard.glb": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+    "art/fishing/tools/render_tartane_cast_r3.py": "597eadda397c6a0cddc015ff541ae478ce0cced4d185c14fd40f1f3474d2ad4a",
+    "art/fishing/tools/render_tartane_deck_walk_r4.py": "1b1b8861e8139467c6ea0febd63d487e9f85c1d677d81aaa9e922c7023189916",
+    "art/fishing/tools/render_tartane_five_stations_r5.py": "1988506597150c17f317ddd3b650bcbe5374ab90eb543b56950a7f842d1ac0dc",
+    "art/fishing/tools/render_tartane_crew_cast_r5.py": "12ec501c89ecf25920039ea789a98b45d6250883535a8435855c4662031d6137",
+    "art/fishing/tools/audit_tartane_walk_source_r6.py": "8562780218f3125f1de1d8798512fae410b2bd7e13d362c78030b84ad835a947",
+    "art/fishing/tools/audit_tartane_locomotion_r6.py": "9efa068caf07bb5a4ee16340692c024d248eeef4012e5d5fee9be4f77c4ad47b",
+    "art/fishing/tools/tartane_crew_locomotion_r6.py": "7133b8fa18c34b0da2fcbddabe83d6174f16115ac896b9293d593eb743f83dc6",
+    "art/fishing/tools/render_tartane_crew_cast_r6.py": "c7a05cdcf94c05c875c9dae458219934e822d6f5566e8ce185dcb7d467a18708",
+    "art/fishing/tools/make_tartane_r6_review.py": "1b16876801641c7284722895ea8807870fcc33ef63945bdf74a984f0f463dd12"
+  },
+  "media": {
+    "five_crew_walk_turn_cast.gif": {
+      "sha256": "e2b7c338e275f97b839bb463c4e491e5ce1007f1595230e8daedee4894ecec6f",
+      "bytes": 2243234
+    },
+    "deck_walk_turn_close.gif": {
+      "sha256": "ca8dbfdcf0841538d3d2c45e35631b6967053781d123f025eaf58ca4efa77c30",
+      "bytes": 2540107
+    },
+    "walk_turn_cast_detail.jpg": {
+      "sha256": "efea731503b6fa9a03e8bc0100525eb2cfb2e3f6455d9254e981302e5eb3a0db",
+      "bytes": 698903
+    }
+  },
+  "gates": {
+    "failed_R5_reproduction": {
+      "frames": 31,
+      "crew": 5,
+      "rotation_modes": [
+        "QUATERNION"
+      ],
+      "heading_max_degrees": 90.0,
+      "heading_above_45_degrees": 120,
+      "planted_foot_samples": 127,
+      "planted_foot_max_m_per_frame": 0.06895,
+      "planted_foot_mean_m_per_frame": 0.06557,
+      "turn_planted_foot_samples": 40,
+      "turn_planted_foot_mean_m_per_frame": 0.05535,
+      "turn_planted_foot_max_m_per_frame": 0.12523,
+      "all_foot_max_m_per_frame": 0.14837
+    },
+    "candidate_R6_locomotion": {
+      "frames": 53,
+      "crew": 5,
+      "rotation_modes": [
+        "XYZ"
+      ],
+      "heading_max_degrees": 24.6477,
+      "heading_above_45_degrees": 0,
+      "planted_foot_samples": 222,
+      "planted_foot_max_m_per_frame": 0.08099,
+      "planted_foot_mean_m_per_frame": 0.01578,
+      "turn_planted_foot_samples": 84,
+      "turn_planted_foot_mean_m_per_frame": 0.01928,
+      "turn_planted_foot_max_m_per_frame": 0.03495,
+      "all_foot_max_m_per_frame": 0.22105
+    },
+    "full_sequence": {
+      "frames": 132,
+      "crew": 5,
+      "foot_bone_gap_m": [
+        0.0382,
+        0.3511
+      ],
+      "minimum_crew_root_distance_m": 1.956,
+      "deployed_nets": 5
+    },
+    "boot_mesh_rail_collision": "not_checked",
+    "eight_facing_sprite_atlas": "not_checked",
+    "native_game": "not_checked"
+  }
+}
