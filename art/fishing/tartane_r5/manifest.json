@@ -1,0 +1,89 @@
+{
+  "schema": "byzantine_review_manifest/1",
+  "round": "Tartane R5 five casting stations",
+  "state": "PROPOSED",
+  "author_facing": true,
+  "renderer": "cycles-review",
+  "renderer_gate": "pending: source review camera/lighting, not the final eight-facing atlas path",
+  "baseline_commit": "b4eabd4",
+  "blender": "4.4.0",
+  "inputs": {
+    "art/fishing/assets/fan3d_tartane/tartaneV2.blend": "9d6e047d5454f19690551d3658b4f7d342a1f7134e31f997b5f9a871a40c2562",
+    "art/fishing/review/fisherman_heavy_wear_r12_standing.blend": "a48a3383d10f387c43dc2c89e34e9521a1060bdb4898e1ca95636e87e8bb83f2",
+    "art/fishing/assets/quaternius/UAL1_Standard.glb": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+    "art/fishing/assets/quaternius/UAL2_Standard.glb": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+    "art/fishing/tools/render_tartane_cast_r3.py": "597eadda397c6a0cddc015ff541ae478ce0cced4d185c14fd40f1f3474d2ad4a",
+    "art/fishing/tools/render_tartane_deck_walk_r4.py": "1b1b8861e8139467c6ea0febd63d487e9f85c1d677d81aaa9e922c7023189916",
+    "art/fishing/tools/render_tartane_five_stations_r5.py": "1988506597150c17f317ddd3b650bcbe5374ab90eb543b56950a7f842d1ac0dc",
+    "art/fishing/tools/render_tartane_crew_cast_r5.py": "12ec501c89ecf25920039ea789a98b45d6250883535a8435855c4662031d6137",
+    "art/fishing/tools/make_tartane_r5_review.py": "b2508d5ebb0859104a71abfad39918b1809139b8ead5810c55428d98b0c6d0b1",
+    "art/fishing/tools/make_tartane_r5_crew_gif.py": "82cffca1193da8902e8096633416356826f0bbe372ecb5270383432e95b43b83"
+  },
+  "media": {
+    "crew_cast_staggered.gif": {
+      "sha256": "bcd8ebdd46e6ba70233583891cbc6830cf9b107825b97180ac12d65be5b3462f",
+      "bytes": 2700907
+    },
+    "all_five_nets_deployed.png": {
+      "sha256": "d038d75f854c8ba21a92e87f725e747c8378dfffc022bb8d9110a9af18951122",
+      "bytes": 921232
+    },
+    "crew_moving_to_stations.png": {
+      "sha256": "b5ed1fe78aec7f80f5f6d25458f42c040a63a0ab7c7f283ca5c1a1f6f938134c",
+      "bytes": 842425
+    },
+    "five_casting_stations.gif": {
+      "sha256": "e3faa21dda7caab08a786bf71460c2a9b4c32de55da95963aaeb5f6ffa9bf958",
+      "bytes": 4863305
+    },
+    "five_casting_stations.png": {
+      "sha256": "9daafdd4072505295325bcfdf6cf2f9dd47d3e2e67fcdeae7cbccb0136156532",
+      "bytes": 555889
+    },
+    "starboard_station2_net.png": {
+      "sha256": "f769124b3308be232d7117f4365bda2740301310040bf7476ebf3ff0e157ae31",
+      "bytes": 599951
+    },
+    "starboard_station4_net.png": {
+      "sha256": "f65a18e533ce610c9e4afc839d8a85ed4632d883e51c69a20d49c03a61083693",
+      "bytes": 599654
+    },
+    "port_station5_net.png": {
+      "sha256": "bbb18e3e4d84c87d1aac1a86790b34d7f2514aa851ce456525498f0ceb46a591",
+      "bytes": 586663
+    }
+  },
+  "gates": {
+    "foot_bone_deck_gap_m": {
+      "status": "provisional_pass",
+      "range": [
+        0.037,
+        0.3465
+      ],
+      "samples": 452
+    },
+    "crew_root_spacing_m": {
+      "status": "provisional_pass",
+      "minimum": 1.393
+    },
+    "handline_attachment": {
+      "status": "provisional_pass",
+      "coverage": "each active frame"
+    },
+    "net_landing_non_overlap": {
+      "status": "provisional_pass",
+      "deployed_nets": 5
+    },
+    "boot_mesh_rail_collision": {
+      "status": "not_checked"
+    },
+    "eight_facing_sprite_atlas": {
+      "status": "not_checked"
+    },
+    "native_game": {
+      "status": "not_checked"
+    }
+  },
+  "rounds_on_same_defect": 1,
+  "verdict": null
+}
