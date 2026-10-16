@@ -36,8 +36,8 @@ of two deliveries, plus the existing native save/load and 12/24-Fish checks.
 | Runtime moment | Proposed Tartane deck action | Current evidence |
 |---|---|---|
 | Sailing to a stop | Crew steady themselves; one tends the helm; no cast net deployed | R1 hull and R2 secured fishing rig are concept reviews; travel rig missing |
-| Arriving/stopping | One or two fishermen walk to the rail while the others work or watch | Five R12 rigs fit the deck in R3; deck walk path/contact not yet authored |
-| `Fishing` | Deckhand lifts and throws a weighted circular net clear of the rail; others should not cast in lockstep | R3 has a 39-frame cast-net concept and handline audit; it is not a game sprite |
+| Arriving/stopping | One or two fishermen walk to the rail while the others work or watch | R4 has a 24-frame, 1.32 m rail-side deck walk and six-frame settle/turn on the five-crew Tartane; all 70 sampled frames pass a provisional deck-foot/handline audit. The four other fishermen still use placeholder idles. |
+| `Fishing` | Deckhand lifts and throws a weighted circular net clear of the rail; others should not cast in lockstep | R4 joins that walk to the preserved R3 39-frame cast-net concept; neither is a game sprite. |
 | `Hauling` | The same deckhand and an assistant recover the line/net and empty the catch into a tub | No convincing haul or fish-transfer action yet; available raw UAL clips were rejected |
 | Sailing to next stop | Net secured; crew relocate naturally; boat turns and leaves | Runtime can choose a distinct next destination; no ship/crew transition art |
 | Returning to Wharf | Crew idle/travel pose, then carrier takes the full fish tub inland | Native carrier and Fish ledger exist; replacement Tartane and tub art not installed |
@@ -51,6 +51,11 @@ waterline/pivot and hull bounds, then log the active visual phase against the
 runtime dock phase. It also needs the reviewed ~15 m hull's matching atlas
 canvas, sea footprint and Wharf berth; the installed Iolla legacy remains
 until these gates pass.
+
+The R4 multi-angle review and reproducible headless render commands are in
+`art/fishing/tartane_r4/changes.md` (`d086300`). Its foot check is based on
+foot-bone ray casts, not complete boot/rail mesh collision. The travel, haul,
+fish-transfer and sprite-integration rows above remain open.
 
 This version is source-only. Offline tests prove deterministic accounting and
 save compatibility; they do not prove that the NPC actions or boat are visible
