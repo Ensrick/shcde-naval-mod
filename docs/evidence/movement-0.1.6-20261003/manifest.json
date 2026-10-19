@@ -1,0 +1,76 @@
+{
+  "schema": "naval_historical_evidence_bundle/1",
+  "issue": "N-13",
+  "run": "20261003-173526",
+  "collectionUTC": "2026-10-19T06:01:05.274328+00:00",
+  "historicalPluginVersion": "0.1.6",
+  "declaredPluginSha256": "9AE7CA4E3132B3DA5CF01311EF92155B67764E7059C2FDF555BF6F47231BDFC6",
+  "binaryRehashedNow": false,
+  "historicalReceiptSourceCommit": "217497625d35dca30dfc85e11c5228cd0489f41b",
+  "historicalReceiptWorkingTreeChanges": [
+    " M runtime/ByzantineNaval.csproj",
+    " M runtime/CHANGELOG.md",
+    " M runtime/README.md",
+    " M runtime/src/HeadlessMovementTest.cs",
+    " M runtime/src/ShipNativeNavigation.cs",
+    " M runtime/test-headless.ps1"
+  ],
+  "laterRecordedSourceStateCommit": "55b7a3465f19402c6bc38ecf09bde98999bb0973",
+  "sourceCommitExists": true,
+  "sourceStateCommitExists": true,
+  "sourceInputs": {
+    "result.txt": {
+      "bytes": 576,
+      "sha256": "d5860eacc933ab52e24e9882fd921eefe3024db1af26399739467699977490b9",
+      "path": "runtime/test-output/20261003-173526/result.txt"
+    },
+    "result.txt.trace": {
+      "bytes": 71166,
+      "sha256": "bcb74169fc43d7cc8ec297c8003087a833431a19955eadca5c6481c8265e2f2a",
+      "path": "runtime/test-output/20261003-173526/result.txt.trace"
+    },
+    "plugin.sha256": {
+      "bytes": 66,
+      "sha256": "fccc4bc2bad610f35b7c921ec7b662686d93932a33a31101f7c6c491174092b7",
+      "path": "runtime/test-output/20261003-173526/plugin.sha256"
+    },
+    "installed.json": {
+      "bytes": 5631,
+      "sha256": "1d146eaafa9f4609801411454dde4513dad89029f9f4a5773f073312d263b0b2",
+      "path": "runtime/test-output/20261003-173526/installed.json"
+    },
+    "accepted-deployment.json": {
+      "bytes": 4206,
+      "sha256": "9d06d9ad37aa8c94d02e1307e81f19ac2eab52f67fa6b385122ed6d6c0fb37f7",
+      "path": "runtime/test-output/20261003-173526/accepted-deployment.json"
+    }
+  },
+  "publishedFiles": {
+    "result.txt": {
+      "bytes": 576,
+      "sha256": "d5860eacc933ab52e24e9882fd921eefe3024db1af26399739467699977490b9"
+    },
+    "trace.txt": {
+      "bytes": 71166,
+      "sha256": "bcb74169fc43d7cc8ec297c8003087a833431a19955eadca5c6481c8265e2f2a"
+    },
+    "plugin.sha256": {
+      "bytes": 66,
+      "sha256": "fccc4bc2bad610f35b7c921ec7b662686d93932a33a31101f7c6c491174092b7"
+    },
+    "installation-receipt.json": {
+      "bytes": 5475,
+      "sha256": "a98646448b6b5c8c9bd5ba1c959016ff30b4418f254709525d542f22b2cf3634"
+    }
+  },
+  "receiptRedaction": {
+    "replacement": "<game-root>",
+    "occurrences": 2,
+    "semanticFieldsChanged": [
+      "game",
+      "earlierInstallMovedTo"
+    ],
+    "allOtherJSONValuesPreserved": true
+  },
+  "scope": "Historical movement evidence availability only. No current0.2.8/runtime compatibility or visual acceptance claim. The historical dirty build remains recorded; N-14 reproducibility is not repaired."
+}

@@ -1,0 +1,848 @@
+START batch-mode native integration test (complete native input cycle)
+Created disposable editor map
+painted sea flags=Sea
+FIXTURE edge at 439,439: Sea, MapBorder
+FIXTURE edge at 438,440: Sea, MapBorder
+FIXTURE edge at 439,440: RealityEdge
+FIXTURE edge at 437,441: Sea, MapBorder
+FIXTURE edge at 438,441: RealityEdge
+FIXTURE edge at 436,442: Sea, MapBorder
+FIXTURE edge at 437,442: RealityEdge
+HULL planner: seven-tile channel rejected (point control succeeds); shoreline placement rejected; island prepared
+Spawned three real native ship carriers, tribe=1
+Native selection=1,2,3
+Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.
+NATIVE CURSOR ships=True at 435,412: 107/0 error=0
+NATIVE CURSOR ships=True at 380,410: 172/65 error=-10
+NATIVE CURSOR ships=True at 387,400: 172/65 error=-10
+Issued real managed group mouse-order to 435,412; current tribe=499
+NATIVE tribe destination=435,412
+ship=1 tick=1819 tile=406,400 world=3248,3204 path=2 sub=3 index=1/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1819 tile=405,412 world=3240,3296 path=2 sub=3 index=1/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1819 tile=405,424 world=3248,3392 path=2 sub=3 index=1/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1829 tile=406,400 world=3252,3204 path=2 sub=7 index=1/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1829 tile=404,411 world=3236,3292 path=2 sub=7 index=1/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1829 tile=406,423 world=3252,3388 path=2 sub=7 index=1/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1839 tile=407,400 world=3256,3204 path=2 sub=3 index=2/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1839 tile=404,411 world=3232,3288 path=2 sub=3 index=2/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1839 tile=406,423 world=3256,3384 path=2 sub=3 index=2/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1849 tile=407,400 world=3260,3204 path=2 sub=7 index=2/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1849 tile=403,410 world=3228,3284 path=2 sub=7 index=2/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1849 tile=407,422 world=3260,3380 path=2 sub=7 index=2/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1859 tile=408,400 world=3264,3204 path=2 sub=3 index=3/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1859 tile=403,410 world=3224,3280 path=2 sub=3 index=3/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1859 tile=407,422 world=3264,3376 path=2 sub=3 index=3/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1869 tile=408,400 world=3268,3204 path=2 sub=7 index=3/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1869 tile=402,409 world=3220,3276 path=2 sub=7 index=3/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1869 tile=408,421 world=3268,3372 path=2 sub=7 index=3/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1879 tile=409,400 world=3272,3204 path=2 sub=3 index=4/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1879 tile=402,409 world=3216,3276 path=2 sub=3 index=4/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1879 tile=409,421 world=3272,3372 path=2 sub=3 index=4/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1889 tile=409,400 world=3276,3204 path=2 sub=7 index=4/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1889 tile=401,409 world=3212,3276 path=2 sub=7 index=4/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1889 tile=409,421 world=3276,3372 path=2 sub=7 index=4/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1900 tile=410,400 world=3280,3204 path=2 sub=3 index=5/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1900 tile=401,409 world=3208,3276 path=2 sub=3 index=5/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1900 tile=410,421 world=3280,3372 path=2 sub=3 index=5/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1909 tile=410,400 world=3284,3204 path=2 sub=7 index=5/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1909 tile=400,409 world=3204,3276 path=2 sub=7 index=5/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1910 tile=410,421 world=3284,3372 path=2 sub=7 index=5/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1919 tile=410,400 world=3286,3204 path=2 sub=1 index=6/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1919 tile=400,409 world=3202,3274 path=2 sub=1 index=6/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1919 tile=410,421 world=3286,3372 path=2 sub=1 index=6/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1927 tile=411,400 world=3290,3204 path=2 sub=5 index=6/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1927 tile=399,408 world=3198,3270 path=2 sub=5 index=6/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1927 tile=411,421 world=3290,3372 path=2 sub=5 index=6/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1937 tile=411,400 world=3294,3204 path=2 sub=1 index=7/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1937 tile=399,408 world=3194,3266 path=2 sub=1 index=7/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1937 tile=411,421 world=3294,3372 path=2 sub=1 index=7/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1947 tile=412,400 world=3298,3204 path=2 sub=5 index=7/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1947 tile=398,407 world=3190,3262 path=2 sub=5 index=7/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1947 tile=412,421 world=3298,3372 path=2 sub=5 index=7/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1957 tile=412,400 world=3302,3204 path=2 sub=1 index=8/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1957 tile=398,407 world=3186,3258 path=2 sub=1 index=8/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1957 tile=412,421 world=3302,3372 path=2 sub=1 index=8/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1967 tile=413,400 world=3306,3204 path=2 sub=5 index=8/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1967 tile=397,406 world=3182,3254 path=2 sub=5 index=8/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1967 tile=413,421 world=3306,3372 path=2 sub=5 index=8/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1977 tile=413,400 world=3310,3204 path=2 sub=1 index=9/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1977 tile=397,406 world=3178,3250 path=2 sub=1 index=9/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1977 tile=413,421 world=3310,3372 path=2 sub=1 index=9/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1987 tile=414,400 world=3314,3204 path=2 sub=5 index=9/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1987 tile=396,405 world=3174,3246 path=2 sub=5 index=9/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1987 tile=414,421 world=3314,3372 path=2 sub=5 index=9/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=1997 tile=414,400 world=3318,3204 path=2 sub=1 index=10/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=1997 tile=396,405 world=3172,3242 path=2 sub=1 index=10/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=1997 tile=414,421 world=3318,3372 path=2 sub=1 index=10/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2007 tile=415,400 world=3322,3204 path=2 sub=5 index=10/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2007 tile=396,404 world=3172,3238 path=2 sub=5 index=10/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2007 tile=415,421 world=3322,3372 path=2 sub=5 index=10/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2017 tile=415,400 world=3326,3204 path=2 sub=1 index=11/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2017 tile=396,404 world=3172,3234 path=2 sub=1 index=11/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2017 tile=415,421 world=3326,3372 path=2 sub=1 index=11/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2027 tile=416,400 world=3330,3204 path=2 sub=5 index=11/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2027 tile=396,403 world=3172,3230 path=2 sub=5 index=11/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2027 tile=416,421 world=3330,3372 path=2 sub=5 index=11/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2037 tile=416,400 world=3334,3204 path=2 sub=1 index=12/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2037 tile=396,403 world=3172,3226 path=2 sub=1 index=12/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2037 tile=416,421 world=3334,3372 path=2 sub=1 index=12/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2047 tile=417,400 world=3338,3204 path=2 sub=5 index=12/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2047 tile=396,402 world=3172,3222 path=2 sub=5 index=12/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2047 tile=417,421 world=3338,3372 path=2 sub=5 index=12/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2057 tile=417,400 world=3342,3204 path=2 sub=1 index=13/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2057 tile=396,402 world=3172,3218 path=2 sub=1 index=13/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2057 tile=417,421 world=3342,3372 path=2 sub=1 index=13/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2067 tile=418,400 world=3346,3204 path=2 sub=5 index=13/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2067 tile=396,401 world=3172,3214 path=2 sub=5 index=13/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2067 tile=418,421 world=3346,3372 path=2 sub=5 index=13/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2077 tile=418,400 world=3350,3204 path=2 sub=1 index=14/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2077 tile=396,401 world=3172,3210 path=2 sub=1 index=14/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2077 tile=418,421 world=3350,3372 path=2 sub=1 index=14/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2087 tile=419,400 world=3354,3204 path=2 sub=5 index=14/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2087 tile=396,400 world=3172,3206 path=2 sub=5 index=14/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2087 tile=419,421 world=3354,3372 path=2 sub=5 index=14/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2097 tile=419,400 world=3358,3204 path=2 sub=1 index=15/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2097 tile=396,400 world=3172,3202 path=2 sub=1 index=15/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2097 tile=419,421 world=3358,3372 path=2 sub=1 index=15/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2107 tile=420,400 world=3362,3204 path=2 sub=5 index=15/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2107 tile=396,399 world=3172,3198 path=2 sub=5 index=15/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2107 tile=420,421 world=3362,3372 path=2 sub=5 index=15/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2117 tile=420,400 world=3366,3204 path=2 sub=1 index=16/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2117 tile=396,399 world=3172,3194 path=2 sub=1 index=16/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2117 tile=420,421 world=3366,3372 path=2 sub=1 index=16/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2127 tile=421,400 world=3370,3204 path=2 sub=5 index=16/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2127 tile=396,398 world=3172,3190 path=2 sub=5 index=16/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2127 tile=421,421 world=3370,3372 path=2 sub=5 index=16/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2137 tile=421,400 world=3374,3204 path=2 sub=1 index=17/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2137 tile=396,398 world=3172,3186 path=2 sub=1 index=17/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2137 tile=421,421 world=3374,3372 path=2 sub=1 index=17/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2147 tile=422,400 world=3378,3204 path=2 sub=5 index=17/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2147 tile=396,397 world=3172,3182 path=2 sub=5 index=17/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2147 tile=422,421 world=3378,3372 path=2 sub=5 index=17/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2157 tile=422,400 world=3382,3204 path=2 sub=1 index=18/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2157 tile=396,397 world=3172,3178 path=2 sub=1 index=18/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2157 tile=422,421 world=3382,3372 path=2 sub=1 index=18/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2167 tile=423,400 world=3386,3204 path=2 sub=5 index=18/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2167 tile=396,396 world=3172,3174 path=2 sub=5 index=18/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2167 tile=423,421 world=3386,3372 path=2 sub=5 index=18/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2177 tile=423,400 world=3390,3206 path=2 sub=1 index=19/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2177 tile=396,396 world=3172,3170 path=2 sub=1 index=19/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2177 tile=423,421 world=3390,3372 path=2 sub=1 index=19/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2187 tile=424,401 world=3394,3210 path=2 sub=5 index=19/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2187 tile=396,395 world=3172,3166 path=2 sub=5 index=19/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2187 tile=424,421 world=3394,3372 path=2 sub=5 index=19/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2197 tile=424,401 world=3398,3214 path=2 sub=1 index=20/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2197 tile=396,395 world=3174,3162 path=2 sub=1 index=20/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2197 tile=424,421 world=3398,3372 path=2 sub=1 index=20/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2207 tile=425,402 world=3402,3218 path=2 sub=5 index=20/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2207 tile=397,394 world=3178,3158 path=2 sub=5 index=20/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2207 tile=425,421 world=3402,3372 path=2 sub=5 index=20/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2217 tile=425,402 world=3406,3220 path=2 sub=1 index=21/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2217 tile=397,394 world=3182,3154 path=2 sub=1 index=21/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2217 tile=425,421 world=3406,3372 path=2 sub=1 index=21/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2227 tile=426,402 world=3410,3220 path=2 sub=5 index=21/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2227 tile=398,393 world=3186,3150 path=2 sub=5 index=21/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2227 tile=426,421 world=3410,3372 path=2 sub=5 index=21/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2237 tile=426,402 world=3414,3222 path=2 sub=1 index=22/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2237 tile=398,393 world=3190,3146 path=2 sub=1 index=22/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2237 tile=426,421 world=3414,3370 path=2 sub=1 index=22/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2247 tile=427,403 world=3418,3226 path=2 sub=5 index=22/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2247 tile=399,392 world=3194,3142 path=2 sub=5 index=22/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2247 tile=427,420 world=3418,3366 path=2 sub=5 index=22/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2257 tile=427,403 world=3422,3230 path=2 sub=1 index=23/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2257 tile=399,392 world=3198,3138 path=2 sub=1 index=23/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2257 tile=427,420 world=3422,3362 path=2 sub=1 index=23/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2267 tile=428,404 world=3426,3234 path=2 sub=5 index=23/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2267 tile=400,391 world=3202,3134 path=2 sub=5 index=23/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2267 tile=428,419 world=3426,3358 path=2 sub=5 index=23/23 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2277 tile=428,404 world=3428,3238 path=2 sub=1 index=24/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2277 tile=400,391 world=3206,3132 path=2 sub=1 index=24/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2277 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2287 tile=428,405 world=3428,3242 path=2 sub=5 index=24/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2287 tile=401,391 world=3210,3132 path=2 sub=5 index=24/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2287 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2298 tile=428,405 world=3430,3246 path=2 sub=1 index=25/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2298 tile=401,391 world=3214,3132 path=2 sub=1 index=25/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2298 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2308 tile=429,406 world=3434,3250 path=2 sub=5 index=25/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2308 tile=402,391 world=3218,3132 path=2 sub=5 index=25/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2308 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2318 tile=429,406 world=3438,3254 path=2 sub=1 index=26/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2318 tile=402,391 world=3222,3132 path=2 sub=1 index=26/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2318 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2328 tile=430,407 world=3442,3258 path=2 sub=5 index=26/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2328 tile=403,391 world=3226,3132 path=2 sub=5 index=26/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2328 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2338 tile=430,407 world=3446,3262 path=2 sub=1 index=27/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2338 tile=403,391 world=3230,3132 path=2 sub=1 index=27/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2338 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2348 tile=431,408 world=3450,3266 path=2 sub=5 index=27/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2348 tile=404,391 world=3234,3132 path=2 sub=5 index=27/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2348 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2357 tile=431,408 world=3454,3270 path=2 sub=1 index=28/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2358 tile=404,391 world=3238,3132 path=2 sub=1 index=28/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2358 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2368 tile=432,409 world=3458,3274 path=2 sub=5 index=28/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2368 tile=405,391 world=3242,3132 path=2 sub=5 index=28/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2368 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2378 tile=432,409 world=3462,3278 path=2 sub=1 index=29/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2378 tile=405,391 world=3246,3132 path=2 sub=1 index=29/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2378 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2388 tile=433,410 world=3466,3282 path=2 sub=5 index=29/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2388 tile=406,391 world=3250,3132 path=2 sub=5 index=29/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2388 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2398 tile=433,410 world=3470,3286 path=2 sub=1 index=30/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2398 tile=406,391 world=3254,3132 path=2 sub=1 index=30/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2398 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2408 tile=434,411 world=3474,3290 path=2 sub=5 index=30/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2408 tile=407,391 world=3258,3132 path=2 sub=5 index=30/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2408 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2418 tile=434,411 world=3478,3294 path=2 sub=1 index=31/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2418 tile=407,391 world=3262,3132 path=2 sub=1 index=31/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2418 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2428 tile=435,412 world=3482,3298 path=2 sub=5 index=31/31 ai=101 frozen=0 unavailable=0
+ship=2 tick=2428 tile=408,391 world=3266,3132 path=2 sub=5 index=31/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2428 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2438 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2438 tile=408,391 world=3270,3132 path=2 sub=1 index=32/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2438 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2448 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2448 tile=409,391 world=3274,3132 path=2 sub=5 index=32/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2448 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2458 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2458 tile=409,391 world=3278,3132 path=2 sub=1 index=33/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2458 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2468 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2468 tile=410,391 world=3282,3132 path=2 sub=5 index=33/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2468 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2478 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2478 tile=410,391 world=3286,3132 path=2 sub=1 index=34/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2478 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2488 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2488 tile=411,391 world=3290,3132 path=2 sub=5 index=34/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2488 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2498 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2498 tile=411,391 world=3294,3132 path=2 sub=1 index=35/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2498 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2508 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2508 tile=412,391 world=3298,3132 path=2 sub=5 index=35/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2508 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2518 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2518 tile=412,391 world=3302,3132 path=2 sub=1 index=36/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2518 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2528 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2528 tile=413,391 world=3306,3132 path=2 sub=5 index=36/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2528 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2538 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2538 tile=413,391 world=3310,3132 path=2 sub=1 index=37/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2538 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2548 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2548 tile=414,391 world=3314,3132 path=2 sub=5 index=37/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2548 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2558 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2558 tile=414,391 world=3318,3134 path=2 sub=1 index=38/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2558 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2568 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2568 tile=415,392 world=3322,3138 path=2 sub=5 index=38/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2568 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2578 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2578 tile=415,392 world=3326,3142 path=2 sub=1 index=39/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2578 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2588 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2588 tile=416,393 world=3330,3146 path=2 sub=5 index=39/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2588 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2598 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2598 tile=416,393 world=3334,3150 path=2 sub=1 index=40/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2598 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2608 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2608 tile=417,394 world=3338,3154 path=2 sub=5 index=40/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2608 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2618 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2618 tile=417,394 world=3342,3158 path=2 sub=1 index=41/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2618 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2628 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2628 tile=418,395 world=3346,3162 path=2 sub=5 index=41/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2628 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2638 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2638 tile=418,395 world=3350,3166 path=2 sub=1 index=42/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2638 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2648 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2648 tile=419,396 world=3354,3170 path=2 sub=5 index=42/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2648 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2658 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2658 tile=419,396 world=3358,3174 path=2 sub=1 index=43/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2658 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2668 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2668 tile=420,397 world=3362,3178 path=2 sub=5 index=43/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2668 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2678 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2678 tile=420,397 world=3366,3182 path=2 sub=1 index=44/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2678 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2688 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2688 tile=421,398 world=3370,3186 path=2 sub=5 index=44/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2688 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2698 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2698 tile=421,398 world=3374,3190 path=2 sub=1 index=45/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2698 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2708 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2708 tile=422,399 world=3378,3194 path=2 sub=5 index=45/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2708 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2718 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2718 tile=422,399 world=3382,3198 path=2 sub=1 index=46/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2718 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2728 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2728 tile=423,400 world=3386,3202 path=2 sub=5 index=46/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2728 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2738 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2738 tile=423,400 world=3390,3206 path=2 sub=1 index=47/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2738 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2748 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2748 tile=424,401 world=3394,3210 path=2 sub=5 index=47/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2749 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2758 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2759 tile=424,401 world=3398,3214 path=2 sub=1 index=48/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2759 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2769 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2769 tile=425,402 world=3402,3218 path=2 sub=5 index=48/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2769 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2779 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2779 tile=426,402 world=3408,3220 path=2 sub=3 index=49/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2779 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2789 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2789 tile=426,402 world=3412,3220 path=2 sub=7 index=49/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2789 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2799 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2799 tile=427,403 world=3416,3224 path=2 sub=3 index=50/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2799 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2809 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2809 tile=427,403 world=3420,3228 path=2 sub=7 index=50/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2809 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2819 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2819 tile=428,404 world=3424,3232 path=2 sub=3 index=51/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2819 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2829 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2829 tile=428,404 world=3428,3236 path=2 sub=7 index=51/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2829 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2839 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2839 tile=428,405 world=3428,3240 path=2 sub=3 index=52/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2839 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2849 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2849 tile=428,405 world=3428,3244 path=2 sub=7 index=52/52 ai=101 frozen=0 unavailable=0
+ship=3 tick=2849 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=435,412
+ship=1 tick=2859 tile=435,412 world=3484,3300 path=0 sub=8 index=31/31 ai=6 frozen=0 unavailable=0
+ship=2 tick=2859 tile=428,405 world=3428,3244 path=0 sub=8 index=52/52 ai=6 frozen=0 unavailable=0
+ship=3 tick=2859 tile=428,419 world=3428,3356 path=0 sub=8 index=23/23 ai=6 frozen=0 unavailable=0
+ARRIVED leg=0 three separate berths near 435,412; hullChecks=427 waits=0
+Returning through a complete CLASSIC left-click cycle
+NATIVE tribe destination=401,401
+ship=1 tick=2869 tile=435,412 world=3486,3298 path=2 sub=1 index=1/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2869 tile=428,405 world=3428,3242 path=2 sub=1 index=1/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2869 tile=428,419 world=3426,3358 path=2 sub=1 index=1/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2879 tile=436,411 world=3490,3294 path=2 sub=5 index=1/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2879 tile=428,404 world=3428,3238 path=2 sub=5 index=1/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2879 tile=427,420 world=3422,3362 path=2 sub=5 index=1/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2889 tile=436,411 world=3494,3290 path=2 sub=1 index=2/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2889 tile=428,404 world=3426,3234 path=2 sub=1 index=2/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2889 tile=427,420 world=3418,3366 path=2 sub=1 index=2/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2899 tile=437,410 world=3498,3286 path=2 sub=5 index=2/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2899 tile=427,403 world=3422,3230 path=2 sub=5 index=2/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2899 tile=426,421 world=3414,3370 path=2 sub=5 index=2/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2909 tile=437,410 world=3500,3282 path=2 sub=1 index=3/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2909 tile=427,403 world=3418,3226 path=2 sub=1 index=3/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2909 tile=426,421 world=3410,3372 path=2 sub=1 index=3/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2919 tile=437,409 world=3500,3278 path=2 sub=5 index=3/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2919 tile=426,402 world=3414,3222 path=2 sub=5 index=3/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2919 tile=425,421 world=3406,3372 path=2 sub=5 index=3/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2929 tile=437,409 world=3500,3274 path=2 sub=1 index=4/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2929 tile=426,402 world=3410,3218 path=2 sub=1 index=4/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2929 tile=425,421 world=3402,3372 path=2 sub=1 index=4/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2939 tile=437,408 world=3500,3270 path=2 sub=5 index=4/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2939 tile=425,401 world=3406,3214 path=2 sub=5 index=4/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2939 tile=424,421 world=3398,3372 path=2 sub=5 index=4/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2949 tile=437,408 world=3500,3266 path=2 sub=1 index=5/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2949 tile=425,401 world=3402,3210 path=2 sub=1 index=5/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2949 tile=424,421 world=3394,3372 path=2 sub=1 index=5/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2959 tile=437,407 world=3500,3262 path=2 sub=5 index=5/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2959 tile=424,400 world=3398,3206 path=2 sub=5 index=5/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2959 tile=423,421 world=3390,3372 path=2 sub=5 index=5/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2969 tile=437,407 world=3500,3258 path=2 sub=1 index=6/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2969 tile=424,400 world=3394,3202 path=2 sub=1 index=6/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2969 tile=423,421 world=3386,3372 path=2 sub=1 index=6/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2979 tile=437,406 world=3500,3254 path=2 sub=5 index=6/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2979 tile=423,399 world=3390,3198 path=2 sub=5 index=6/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2980 tile=422,421 world=3382,3372 path=2 sub=5 index=6/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2989 tile=437,406 world=3500,3250 path=2 sub=1 index=7/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=2989 tile=423,399 world=3386,3194 path=2 sub=1 index=7/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=2989 tile=422,421 world=3378,3372 path=2 sub=1 index=7/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=2999 tile=437,405 world=3500,3246 path=2 sub=5 index=7/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3000 tile=422,398 world=3382,3190 path=2 sub=5 index=7/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3000 tile=421,421 world=3374,3372 path=2 sub=5 index=7/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3009 tile=437,405 world=3500,3242 path=2 sub=1 index=8/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3010 tile=422,398 world=3378,3186 path=2 sub=1 index=8/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3010 tile=421,421 world=3370,3372 path=2 sub=1 index=8/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3019 tile=437,404 world=3500,3238 path=2 sub=5 index=8/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3019 tile=421,397 world=3374,3182 path=2 sub=5 index=8/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3020 tile=420,421 world=3366,3372 path=2 sub=5 index=8/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3030 tile=437,404 world=3500,3234 path=2 sub=1 index=9/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3030 tile=421,397 world=3370,3178 path=2 sub=1 index=9/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3030 tile=420,421 world=3362,3372 path=2 sub=1 index=9/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3040 tile=437,403 world=3500,3230 path=2 sub=5 index=9/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3040 tile=420,396 world=3366,3174 path=2 sub=5 index=9/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3040 tile=419,421 world=3358,3372 path=2 sub=5 index=9/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3050 tile=437,403 world=3500,3226 path=2 sub=1 index=10/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3050 tile=420,396 world=3362,3170 path=2 sub=1 index=10/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3050 tile=419,421 world=3354,3372 path=2 sub=1 index=10/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3060 tile=437,402 world=3500,3222 path=2 sub=5 index=10/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3060 tile=419,395 world=3358,3166 path=2 sub=5 index=10/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3060 tile=418,421 world=3350,3372 path=2 sub=5 index=10/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3070 tile=437,402 world=3500,3218 path=2 sub=1 index=11/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3070 tile=419,395 world=3354,3162 path=2 sub=1 index=11/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3070 tile=418,421 world=3346,3372 path=2 sub=1 index=11/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3080 tile=437,401 world=3500,3214 path=2 sub=5 index=11/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3080 tile=418,394 world=3350,3158 path=2 sub=5 index=11/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3080 tile=417,421 world=3342,3372 path=2 sub=5 index=11/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3090 tile=437,401 world=3500,3210 path=2 sub=1 index=12/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3090 tile=418,394 world=3346,3156 path=2 sub=1 index=12/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3090 tile=417,421 world=3338,3372 path=2 sub=1 index=12/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3100 tile=437,400 world=3500,3206 path=2 sub=5 index=12/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3100 tile=417,394 world=3342,3156 path=2 sub=5 index=12/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3100 tile=416,421 world=3334,3372 path=2 sub=5 index=12/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3110 tile=437,400 world=3498,3202 path=2 sub=1 index=13/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3110 tile=417,394 world=3338,3156 path=2 sub=1 index=13/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3110 tile=416,421 world=3330,3372 path=2 sub=1 index=13/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3120 tile=436,399 world=3494,3198 path=2 sub=5 index=13/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3120 tile=416,394 world=3334,3156 path=2 sub=5 index=13/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3120 tile=415,421 world=3326,3372 path=2 sub=5 index=13/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3130 tile=436,399 world=3490,3194 path=2 sub=1 index=14/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3130 tile=416,394 world=3330,3156 path=2 sub=1 index=14/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3130 tile=415,421 world=3322,3370 path=2 sub=1 index=14/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3140 tile=435,398 world=3486,3190 path=2 sub=5 index=14/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3140 tile=415,394 world=3326,3156 path=2 sub=5 index=14/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3140 tile=414,420 world=3318,3366 path=2 sub=5 index=14/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3150 tile=435,398 world=3482,3186 path=2 sub=1 index=15/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3150 tile=415,394 world=3322,3156 path=2 sub=1 index=15/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3150 tile=414,420 world=3314,3362 path=2 sub=1 index=15/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3160 tile=434,397 world=3478,3182 path=2 sub=5 index=15/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3160 tile=414,394 world=3318,3156 path=2 sub=5 index=15/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3160 tile=413,419 world=3310,3358 path=2 sub=5 index=15/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3170 tile=434,397 world=3474,3178 path=2 sub=1 index=16/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3170 tile=414,394 world=3314,3156 path=2 sub=1 index=16/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3170 tile=413,419 world=3306,3354 path=2 sub=1 index=16/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3180 tile=433,396 world=3470,3174 path=2 sub=5 index=16/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3180 tile=413,394 world=3310,3156 path=2 sub=5 index=16/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3180 tile=412,418 world=3302,3350 path=2 sub=5 index=16/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3190 tile=433,396 world=3466,3172 path=2 sub=1 index=17/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3190 tile=413,394 world=3306,3156 path=2 sub=1 index=17/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3190 tile=412,418 world=3298,3346 path=2 sub=1 index=17/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3200 tile=432,396 world=3462,3172 path=2 sub=5 index=17/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3200 tile=412,394 world=3302,3156 path=2 sub=5 index=17/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3200 tile=411,417 world=3294,3342 path=2 sub=5 index=17/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3210 tile=432,396 world=3458,3172 path=2 sub=1 index=18/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3210 tile=412,394 world=3298,3156 path=2 sub=1 index=18/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3210 tile=411,417 world=3290,3338 path=2 sub=1 index=18/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3220 tile=431,396 world=3454,3172 path=2 sub=5 index=18/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3220 tile=411,394 world=3294,3156 path=2 sub=5 index=18/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3220 tile=410,416 world=3286,3334 path=2 sub=5 index=18/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3230 tile=431,396 world=3450,3172 path=2 sub=1 index=19/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3230 tile=411,394 world=3290,3156 path=2 sub=1 index=19/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3230 tile=410,416 world=3282,3330 path=2 sub=1 index=19/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3240 tile=430,396 world=3446,3172 path=2 sub=5 index=19/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3240 tile=410,394 world=3286,3156 path=2 sub=5 index=19/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3240 tile=409,415 world=3278,3326 path=2 sub=5 index=19/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3250 tile=430,396 world=3442,3172 path=2 sub=1 index=20/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3250 tile=410,394 world=3282,3156 path=2 sub=1 index=20/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3250 tile=409,415 world=3274,3322 path=2 sub=1 index=20/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3260 tile=429,396 world=3438,3172 path=2 sub=5 index=20/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3260 tile=409,394 world=3278,3156 path=2 sub=5 index=20/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3260 tile=408,414 world=3270,3318 path=2 sub=5 index=20/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3269 tile=429,396 world=3434,3172 path=2 sub=1 index=21/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3269 tile=409,394 world=3274,3156 path=2 sub=1 index=21/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3269 tile=408,414 world=3266,3314 path=2 sub=1 index=21/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3273 tile=429,396 world=3432,3172 path=2 sub=3 index=21/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3273 tile=409,394 world=3272,3156 path=2 sub=3 index=21/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3273 tile=408,414 world=3264,3312 path=2 sub=3 index=21/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3279 tile=428,396 world=3430,3172 path=2 sub=5 index=21/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3279 tile=408,394 world=3270,3156 path=2 sub=5 index=21/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3279 tile=407,413 world=3262,3310 path=2 sub=5 index=21/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3289 tile=428,396 world=3426,3172 path=2 sub=1 index=22/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3289 tile=408,394 world=3266,3154 path=2 sub=1 index=22/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3289 tile=407,413 world=3258,3306 path=2 sub=1 index=22/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3299 tile=427,396 world=3422,3172 path=2 sub=5 index=22/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3299 tile=407,393 world=3262,3150 path=2 sub=5 index=22/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3299 tile=406,412 world=3254,3302 path=2 sub=5 index=22/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3309 tile=427,396 world=3418,3172 path=2 sub=1 index=23/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3309 tile=407,393 world=3258,3146 path=2 sub=1 index=23/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3309 tile=406,412 world=3250,3298 path=2 sub=1 index=23/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3319 tile=426,396 world=3414,3172 path=2 sub=5 index=23/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3319 tile=406,392 world=3254,3142 path=2 sub=5 index=23/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3319 tile=405,411 world=3246,3294 path=2 sub=5 index=23/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3329 tile=426,396 world=3410,3172 path=2 sub=1 index=24/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3329 tile=406,392 world=3250,3140 path=2 sub=1 index=24/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3329 tile=405,411 world=3242,3290 path=2 sub=1 index=24/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3339 tile=425,396 world=3406,3172 path=2 sub=5 index=24/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3339 tile=405,392 world=3246,3140 path=2 sub=5 index=24/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3339 tile=404,410 world=3238,3286 path=2 sub=5 index=24/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3349 tile=425,396 world=3402,3172 path=2 sub=1 index=25/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3349 tile=405,392 world=3242,3140 path=2 sub=1 index=25/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3349 tile=404,410 world=3234,3284 path=2 sub=1 index=25/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3359 tile=424,396 world=3398,3172 path=2 sub=5 index=25/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3359 tile=404,392 world=3238,3140 path=2 sub=5 index=25/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3359 tile=403,410 world=3230,3284 path=2 sub=5 index=25/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3369 tile=424,396 world=3394,3172 path=2 sub=1 index=26/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3369 tile=404,392 world=3234,3140 path=2 sub=1 index=26/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3369 tile=403,410 world=3226,3284 path=2 sub=1 index=26/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3379 tile=423,396 world=3390,3172 path=2 sub=5 index=26/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3379 tile=403,392 world=3230,3140 path=2 sub=5 index=26/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3379 tile=402,410 world=3222,3284 path=2 sub=5 index=26/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3390 tile=423,396 world=3386,3172 path=2 sub=1 index=27/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3390 tile=403,392 world=3226,3140 path=2 sub=1 index=27/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3390 tile=402,410 world=3218,3284 path=2 sub=1 index=27/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3400 tile=422,396 world=3382,3172 path=2 sub=5 index=27/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3400 tile=402,392 world=3222,3140 path=2 sub=5 index=27/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3400 tile=401,410 world=3214,3284 path=2 sub=5 index=27/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3410 tile=422,396 world=3378,3172 path=2 sub=1 index=28/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3410 tile=402,392 world=3218,3140 path=2 sub=1 index=28/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3410 tile=401,410 world=3210,3284 path=2 sub=1 index=28/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3420 tile=421,396 world=3374,3172 path=2 sub=5 index=28/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3420 tile=401,392 world=3214,3140 path=2 sub=5 index=28/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3420 tile=400,410 world=3206,3284 path=2 sub=5 index=28/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3430 tile=421,396 world=3370,3172 path=2 sub=1 index=29/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3430 tile=401,392 world=3210,3140 path=2 sub=1 index=29/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3430 tile=400,410 world=3202,3284 path=2 sub=1 index=29/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3440 tile=420,396 world=3366,3172 path=2 sub=5 index=29/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3440 tile=400,392 world=3206,3140 path=2 sub=5 index=29/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3440 tile=399,410 world=3198,3284 path=2 sub=5 index=29/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3450 tile=420,396 world=3362,3172 path=2 sub=1 index=30/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3450 tile=400,392 world=3202,3140 path=2 sub=1 index=30/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3450 tile=399,410 world=3194,3284 path=2 sub=1 index=30/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3460 tile=419,396 world=3358,3172 path=2 sub=5 index=30/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3460 tile=399,392 world=3198,3140 path=2 sub=5 index=30/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3460 tile=398,410 world=3190,3284 path=2 sub=5 index=30/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3470 tile=419,396 world=3354,3172 path=2 sub=1 index=31/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3470 tile=399,392 world=3194,3140 path=2 sub=1 index=31/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3470 tile=398,410 world=3186,3284 path=2 sub=1 index=31/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3480 tile=418,396 world=3350,3172 path=2 sub=5 index=31/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3480 tile=398,392 world=3190,3140 path=2 sub=5 index=31/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3480 tile=397,410 world=3182,3284 path=2 sub=5 index=31/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3490 tile=418,396 world=3346,3172 path=2 sub=1 index=32/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3490 tile=398,392 world=3186,3140 path=2 sub=1 index=32/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3490 tile=397,410 world=3178,3284 path=2 sub=1 index=32/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3500 tile=417,396 world=3342,3172 path=2 sub=5 index=32/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3500 tile=397,392 world=3182,3140 path=2 sub=5 index=32/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3500 tile=396,410 world=3174,3284 path=2 sub=5 index=32/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3510 tile=417,396 world=3338,3172 path=2 sub=1 index=33/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3510 tile=397,392 world=3178,3140 path=2 sub=1 index=33/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3510 tile=396,410 world=3170,3282 path=2 sub=1 index=33/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3520 tile=416,396 world=3334,3172 path=2 sub=5 index=33/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3520 tile=396,392 world=3174,3140 path=2 sub=5 index=33/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3520 tile=395,409 world=3166,3278 path=2 sub=5 index=33/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3530 tile=416,396 world=3330,3172 path=2 sub=1 index=34/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3530 tile=396,392 world=3170,3142 path=2 sub=1 index=34/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3530 tile=395,409 world=3162,3274 path=2 sub=1 index=34/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3540 tile=415,396 world=3326,3172 path=2 sub=5 index=34/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3540 tile=395,393 world=3166,3146 path=2 sub=5 index=34/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3540 tile=394,408 world=3158,3270 path=2 sub=5 index=34/34 ai=101 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3550 tile=415,396 world=3322,3172 path=2 sub=1 index=35/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3550 tile=395,393 world=3162,3150 path=2 sub=1 index=35/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3550 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3560 tile=414,396 world=3318,3172 path=2 sub=5 index=35/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3560 tile=394,394 world=3158,3154 path=2 sub=5 index=35/35 ai=101 frozen=0 unavailable=0
+ship=3 tick=3560 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3570 tile=414,396 world=3314,3172 path=2 sub=1 index=36/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3570 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3570 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3580 tile=413,396 world=3310,3172 path=2 sub=5 index=36/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3580 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3580 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3590 tile=413,396 world=3306,3172 path=2 sub=1 index=37/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3590 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3590 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3600 tile=412,396 world=3302,3172 path=2 sub=5 index=37/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3600 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3600 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3610 tile=412,396 world=3298,3172 path=2 sub=1 index=38/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3610 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3610 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3620 tile=411,396 world=3294,3172 path=2 sub=5 index=38/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3620 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3620 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3630 tile=411,396 world=3290,3172 path=2 sub=1 index=39/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3630 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3630 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3640 tile=410,396 world=3286,3172 path=2 sub=5 index=39/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3640 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3640 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3650 tile=410,396 world=3282,3172 path=2 sub=1 index=40/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3650 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3650 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3660 tile=409,396 world=3278,3172 path=2 sub=5 index=40/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3660 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3660 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3670 tile=409,396 world=3274,3172 path=2 sub=1 index=41/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3670 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3670 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3680 tile=408,396 world=3270,3172 path=2 sub=5 index=41/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3680 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3681 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3690 tile=408,396 world=3266,3172 path=2 sub=1 index=42/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3691 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3691 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3701 tile=407,396 world=3262,3172 path=2 sub=5 index=42/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3701 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3701 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3711 tile=407,396 world=3258,3172 path=2 sub=1 index=43/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3711 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3711 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3721 tile=406,396 world=3254,3172 path=2 sub=5 index=43/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3721 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3721 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3731 tile=406,396 world=3250,3174 path=2 sub=1 index=44/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3731 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3731 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3742 tile=405,397 world=3246,3178 path=2 sub=5 index=44/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3742 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3742 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3752 tile=405,397 world=3240,3184 path=2 sub=3 index=45/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3752 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3752 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3760 tile=404,398 world=3238,3186 path=2 sub=5 index=45/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3760 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3760 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3769 tile=404,398 world=3234,3190 path=2 sub=1 index=46/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3769 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3769 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3779 tile=403,399 world=3230,3194 path=2 sub=5 index=46/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3779 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3779 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3789 tile=403,399 world=3226,3198 path=2 sub=1 index=47/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3789 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3789 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3799 tile=402,400 world=3222,3202 path=2 sub=5 index=47/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3799 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3799 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3809 tile=402,400 world=3218,3206 path=2 sub=1 index=48/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3809 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3809 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3819 tile=401,401 world=3214,3210 path=2 sub=5 index=48/48 ai=101 frozen=0 unavailable=0
+ship=2 tick=3819 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3819 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+NATIVE tribe destination=401,401
+ship=1 tick=3829 tile=401,401 world=3212,3212 path=0 sub=8 index=48/48 ai=6 frozen=0 unavailable=0
+ship=2 tick=3829 tile=394,394 world=3156,3156 path=0 sub=8 index=35/35 ai=6 frozen=0 unavailable=0
+ship=3 tick=3829 tile=394,408 world=3156,3268 path=0 sub=8 index=34/34 ai=6 frozen=0 unavailable=0
+ARRIVED leg=1 three separate berths near 401,401; hullChecks=898 waits=0
+Retargeted all three ships while moving
+Stopped; testing land rejection at 1:3260,3244;2:3220,3140;3:3188,3316
+NATIVE CURSOR control unchanged at 435,412: 107 error=0
+NATIVE CURSOR control unchanged at 380,410: 107 error=0
+NATIVE CURSOR control unchanged at 387,400: 107 error=0
+NATIVE CURSOR control unchanged at 435,412: 107 error=0
+NATIVE CURSOR control unchanged at 380,410: 107 error=0
+NATIVE CURSOR control unchanged at 387,400: 107 error=0
+HULL challenge: deliberately seeded a point path straight into an anchored ship
+HULL collision blocked safely at 3420,3444; obstacle deleted natively, testing reservation release
+Saved a moving ship, stopped it, and loaded the actual native save file
+Native pause held position; resumed at 80 simulation ticks per second
+SAVE/LOAD/Pause/speed voyage arrived correctly
+Native Shift-click retained both queued destinations
+PASS Dromon/Dhow/Cog: full modern and classic native clicks, accepted native speech (no refusal on valid orders), native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=1479, waits=22

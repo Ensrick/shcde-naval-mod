@@ -1,0 +1,2 @@
+PASS
+Dromon/Dhow/Cog: full modern and classic native clicks, accepted native speech (no refusal on valid orders), native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=1479, waits=22
