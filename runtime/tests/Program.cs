@@ -23,6 +23,7 @@ static unsafe class Program
         ShipyardTests.Run(Check);
         ShipyardModelTests.Run(Check);
         ShipSpawnOwnerTests.Run(Check);
+        ShipRegistryTests.Run(Check);
         Check(WaterMap.IsWaterFlags(TilePropertyFlag.Sea), "clear sea rejected");
         foreach (var bad in new[] { TilePropertyFlag.River, TilePropertyFlag.Ford, TilePropertyFlag.IsLand,
             TilePropertyFlag.IsMoat, TilePropertyFlag.IsSwamp, TilePropertyFlag.IsBuilding, TilePropertyFlag.IsWall,

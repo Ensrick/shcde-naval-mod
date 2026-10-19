@@ -11,7 +11,7 @@ tables stay as they are until their owner points them here. Row owner: the sessi
 | N-01 | Native ship orders and reliable movement | **accepted** for movement (0.1.6 native suite PASS; author 2026-10-03: "All seems to work!"). Mixed-domain orders and indefinite patrol remain open. |
 | N-02 | Sea-only terrain policy and valid start and destination checks | **QA**: the 0.1.6 suite passes real-sea sailing and land and river rejection. |
 | N-03 | Large hull clearance, turning, ship reservations | **QA**: 69-cell hull, swept collision and distinct destinations pass the suite; heavy-traffic recovery open; new art needs clearance review. |
-| N-04 | Passenger lifecycle and native spatial registration | **open**; required before trusting transport. |
+| N-04 | Passenger lifecycle and native spatial registration | **open; load-validation source correction 2026-10-19**: the actual registry now has a reviewed two-guard candidate rejecting self/future-ship passenger identity collisions before publication; baseline RED and corrected maintained suite 32,033 PASS. Source-only, not installed; native detach/attach/spatial registration, registry-mutator invariants and author acceptance remain open. See [load identity report](docs/engineering/N04_LOAD_IDENTITY_2026-10-19.md). |
 | N-05 | Capacity, UI, saves, sinking and recovery | **open**; required for transport QA at the intended scale. |
 | N-06 | Isolated naval targeting, damage and attacks | **later**; after N-01 to N-05, tested without replacing native troops. |
 | N-07 | One complete AI crossing | **later**; same orders as the player; explicit naval map profile first. |

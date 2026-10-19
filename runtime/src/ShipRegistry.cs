@@ -188,14 +188,15 @@ namespace ByzantineNaval
                         int passengers = reader.ReadInt32();
                         if (global <= 0) throw new InvalidDataException($"Invalid ship global ID {global}.");
                         if (!ShipCatalog.TryFind(key, out ShipKind kind)) throw new InvalidDataException($"Unknown ship kind '{key}'.");
-                        if (loadedShips.ContainsKey(global)) throw new InvalidDataException($"Ship {global} appears twice.");
+                        if (loadedShips.ContainsKey(global) || loadedPassengers.ContainsKey(global))
+                            throw new InvalidDataException($"Ship {global} appears twice or is also a passenger.");
                         if (passengers < 0 || passengers > MaxPassengers) throw new InvalidDataException($"Invalid passenger count {passengers}.");
                         var ship = new ShipRecord { GlobalId = global, Kind = kind, UnloadOnArrival = unload, UnloadX = unloadX, UnloadY = unloadY };
                         for (int p = 0; p < passengers; p++)
                         {
                             int passenger = reader.ReadInt32();
                             if (passenger <= 0) throw new InvalidDataException($"Invalid passenger global ID {passenger}.");
-                            if (loadedPassengers.ContainsKey(passenger) || loadedShips.ContainsKey(passenger))
+                            if (passenger == global || loadedPassengers.ContainsKey(passenger) || loadedShips.ContainsKey(passenger))
                                 throw new InvalidDataException($"Passenger {passenger} appears twice.");
                             ship.Passengers.Add(passenger);
                             loadedPassengers[passenger] = global;
