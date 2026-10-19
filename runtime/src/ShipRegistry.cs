@@ -77,6 +77,7 @@ namespace ByzantineNaval
             if (kind == null) throw new ArgumentNullException(nameof(kind));
             lock (gate)
             {
+                if (passengerShip.ContainsKey(globalId)) return null;
                 if (ships.TryGetValue(globalId, out ShipRecord existing)) return existing;
                 var ship = new ShipRecord { GlobalId = globalId, Kind = kind };
                 ships.Add(globalId, ship);
@@ -98,7 +99,8 @@ namespace ByzantineNaval
         {
             lock (gate)
             {
-                if (passengerShip.ContainsKey(globalId) || ship.Passengers.Contains(globalId)) return false;
+                if (!OwnsRecord(ship) || globalId <= 0 || ships.ContainsKey(globalId) ||
+                    passengerShip.ContainsKey(globalId) || ship.Passengers.Contains(globalId)) return false;
                 ship.Passengers.Add(globalId);
                 passengerShip[globalId] = ship.GlobalId;
                 return true;
@@ -109,10 +111,17 @@ namespace ByzantineNaval
         {
             lock (gate)
             {
+                if (!OwnsRecord(ship) || !passengerShip.TryGetValue(globalId, out int owner) ||
+                    owner != ship.GlobalId || !ship.Passengers.Contains(globalId)) return false;
+                ship.Passengers.Remove(globalId);
                 passengerShip.Remove(globalId);
-                return ship.Passengers.Remove(globalId);
+                return true;
             }
         }
+
+        // Call only while holding gate: record identity must match this registry generation.
+        private bool OwnsRecord(ShipRecord ship) => ship != null &&
+            ships.TryGetValue(ship.GlobalId, out ShipRecord current) && ReferenceEquals(current, ship);
 
         internal List<ShipRecord> Snapshot()
         {

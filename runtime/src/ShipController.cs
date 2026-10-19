@@ -215,6 +215,11 @@ namespace ByzantineNaval
                 int global = NativeUnit.Global(unit);
                 if (global <= 0) { NavalLog.Warn($"tag failed: unit {unitId} has no global ID ({source})"); return null; }
                 ShipRecord ship = registry.Add(global, kind);
+                if (ship == null)
+                {
+                    NavalLog.Warn($"tag failed: unit {unitId} global {global} is already an embarked passenger ({source})");
+                    return null;
+                }
                 ApplyShipFields(unit);
                 NavalLog.Info($"ship tagged: {kind.DisplayName} unit {unitId} global {global} owner {NativeUnit.Owner(unit)} at {NativeUnit.TileX(unit)},{NativeUnit.TileY(unit)} " +
                     $"movementMode={NativeUnit.ReadU16(unit, NativeUnit.MovementModeOffset)} speed={NativeUnit.ReadU16(unit, NativeUnit.BaseSpeedOffset)} capacity={kind.Capacity} ({source})");
