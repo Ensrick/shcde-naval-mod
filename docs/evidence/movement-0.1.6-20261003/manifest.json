@@ -47,20 +47,20 @@
   },
   "publishedFiles": {
     "result.txt": {
-      "bytes": 576,
-      "sha256": "d5860eacc933ab52e24e9882fd921eefe3024db1af26399739467699977490b9"
+      "bytes": 575,
+      "sha256": "6b0631a6af238bae1dd35c42f9f6486a9d3556cca4b908e01637573428486f1a"
     },
     "trace.txt": {
-      "bytes": 71166,
-      "sha256": "bcb74169fc43d7cc8ec297c8003087a833431a19955eadca5c6481c8265e2f2a"
+      "bytes": 70318,
+      "sha256": "879386234c462733a7706a0ef065c60fcd98b69fbfd10165a4a3e78bef5c3c6b"
     },
     "plugin.sha256": {
-      "bytes": 66,
-      "sha256": "fccc4bc2bad610f35b7c921ec7b662686d93932a33a31101f7c6c491174092b7"
+      "bytes": 65,
+      "sha256": "72b30f4195da57675c92ba90e2d90e5688b7ce7707715078da4a539f35a70b2b"
     },
     "installation-receipt.json": {
-      "bytes": 5475,
-      "sha256": "a98646448b6b5c8c9bd5ba1c959016ff30b4418f254709525d542f22b2cf3634"
+      "bytes": 5353,
+      "sha256": "da33b44d6d35b0b21698ed7f4eb702e1294adf87c55db8404f11d100aaf46cc0"
     }
   },
   "receiptRedaction": {
@@ -72,5 +72,6 @@
     ],
     "allOtherJSONValuesPreserved": true
   },
-  "scope": "Historical movement evidence availability only. No current0.2.8/runtime compatibility or visual acceptance claim. The historical dirty build remains recorded; N-14 reproducibility is not repaired."
+  "scope": "Historical movement evidence availability only. No current0.2.8/runtime compatibility or visual acceptance claim. The historical dirty build remains recorded; N-14 reproducibility is not repaired.",
+  "publishedTextPolicy": "Published UTF-8 text uses LF line endings to match committed Git blobs. Source-input hashes describe untouched original bytes; receipt also has the two declared game-root substitutions."
 }

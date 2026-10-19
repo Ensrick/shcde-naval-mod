@@ -13,11 +13,13 @@ pause/speed and Shift destinations. The declared tested DLL SHA-256 is
 The stored hash text and both historical receipt records agree. The old DLL
 was not independently rehashed during this documentation recovery.
 
-`result.txt`, `trace.txt` and `plugin.sha256` are byte-for-byte copies of the
-ignored run files. `installation-receipt.json` preserves the original receipt
-with its two machine-local game-root occurrences replaced by `<game-root>`.
-The manifest records original and published file hashes and the exact redaction
-scope. All other receipt values are preserved.
+`result.txt`, `trace.txt` and `plugin.sha256` retain the original run text with
+LF line endings matching committed Git blobs. `installation-receipt.json` also
+replaces its two machine-local game-root occurrences with `<game-root>`.
+The manifest records untouched original byte hashes, committed LF byte hashes
+and the exact redaction scope. All other receipt values are preserved. The
+first recovery commit pinned pre-Git CRLF copies; a subsequent clone check
+caught and corrected that mismatch without changing the historical result.
 
 The receipt declares source commit `217497625d35dca30dfc85e11c5228cd0489f41b`
 and six working-tree changes. A later `accepted-deployment.json` records source
