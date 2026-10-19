@@ -12,7 +12,7 @@ Previous installation (2026-10-09): **0.2.6** for Wharf entrance/worker visibili
 
 Source 0.2.6 is now installed. It adds owner-aware Fish stock and read-only Fish icons/counts to the native Granary food report and Trading Food overview. These UI placements need author review. The source also retains the strict opt-in Dock carrier probe and offline-tested paid ship order ledger from 0.2.5. `shipyard-audit` runs only in explicit batch mode on a map supplied through `-AuditMap`. It does not add a shipyard to normal play. See [the one-slot shipyard contract](../docs/SHIPYARD_ONE_SLOT.md).
 
-`install.ps1` has not yet been updated for the shared-install lock and ABI gate. Do not use it to deploy this candidate. After committing, `stage_from_commit.py` exports and builds that exact revision and emits a hash-pinned `new-files.json`. The main project's guarded `tools/abi/install_abi_migration.py` installs that two-file bundle under the game lock, preserving current ship atlases and other plugins. `record_install.py --game <game> --receipt <guarded receipt> --staging <staging.json> --se-currency <fresh official currency receipt>` verifies every installed naval file and updates this repo's canonical `installed.json`. No source build or install proves the author's visible Wharf test.
+`install.ps1` is retired: every mode, including `-DryRun`, refuses before helper loading, builds or game access. After committing, `stage_from_commit.py` exports and builds that exact revision and emits a hash-pinned `new-files.json`. The main project's guarded `tools/abi/install_abi_migration.py` installs that two-file bundle under the game lock, preserving current ship atlases and other plugins. `record_install.py --game <game> --receipt <guarded receipt> --staging <staging.json> --se-currency <fresh official currency receipt>` verifies every installed naval file and updates this repo's canonical `installed.json`. No source build or install proves the author's visible Wharf test.
 
 Placeholder ships on a tagged Catapult carrier for Stronghold Crusader DE. Native headless checks and
 author testing confirmed sailing in 0.1.3. Version 0.1.6 replaces the incomplete mouse interception
@@ -41,7 +41,9 @@ The 0.1.4/0.1.5 cursor substitution and mouse diversion are superseded. Passenge
 | `src/ShipSprites.cs`, `src/ShipArt.cs` | `SetBodySprite` hook and atlas loading. |
 | `src/EditorButtons.cs`, `src/NavalDriver.cs` | One ship button above each culture's editor troop row (Dromon gated on ByzantineUnits' `ByzantineEditorMenuApi` via reflection); per-frame driver. |
 | `tools/pack_ship_atlases.py` | Packs `art/out/ship_*/final` into `art/out/packed/` (atlas.png, atlas_m.png, atlas.txt, menu icons). |
-| `install.ps1`, `rollback.ps1`, `common.ps1` | Build + install (with `-DryRun`), remove; replaced folders go to `BepInEx\plugins_archive\`. |
+| `install.ps1` | Retired compatibility command; every mode refuses. Use the guarded staging/install route above. |
+| `stage_from_commit.py`, `record_install.py` | Prepare a committed-source bundle and reconcile its guarded install receipt. The main project owns locking, ABI checks, backup and journaling. |
+| `rollback.ps1`, `common.ps1` | Legacy rollback helpers for historical naval receipts. Deployment uses the guarded route above. |
 | `info.json`, `CHANGELOG.md` | Manifest and history; the version also lives in the csproj and `NavalPlugin.Version`. |
 
 Install layout in the game: `BepInEx\plugins\ByzantineNaval\{ByzantineNaval.dll, info.json,
