@@ -2,23 +2,23 @@
   "schema": "byzantine_naval_installed/1",
   "installed": true,
   "name": "Byzantine naval and Fishing Wharf",
-  "version": "0.2.8",
-  "installedAt": "2026-10-11T22:42:52.322129-05:00",
+  "version": "0.2.9.1",
+  "installedAt": "2026-11-27T13:02:56.196959-06:00",
   "game": "Stronghold Crusader Definitive Edition",
-  "scriptExtender": "2.14.1.0",
-  "sourceCommit": "1af3f118447c7ae340d234c675949f78b2c6d7a9",
+  "scriptExtender": "2.14.6.0",
+  "sourceCommit": "51139a4c15db7a3d9b3e66538baa575db681b33f",
   "workingTreeChanges": [],
   "pluginFolder": "BepInEx/plugins/ByzantineNaval",
   "files": [
     {
       "path": "ByzantineNaval.dll",
-      "sha256": "A8CDE536CF27A16AB5069377C603E3226CF35830236B93ABEBE61130E12B5673",
-      "bytes": 214016
+      "sha256": "5E1CBF5ADEF8FD7ED6D6C199207944A1265814A616EF1876A8FCC33A1A8BF758",
+      "bytes": 216064
     },
     {
       "path": "info.json",
-      "sha256": "9D4A434D148B7C421B9A03D214D8257E2F970E7E65AA23288D844F098A42657A",
-      "bytes": 359
+      "sha256": "A515CD9A64A2C00260E28A6620BF6B9A44921160FC9CD55E4A9F59B128834849",
+      "bytes": 361
     },
     {
       "path": "CREDITS_fishing.md",
@@ -139,14 +139,14 @@
     "existedBeforeFirstInstall": false
   },
   "replacedEarlierInstall": true,
-  "earlierInstallMovedTo": "BepInEx/plugins_archive/abi-migration-20261011-224235",
+  "earlierInstallMovedTo": "BepInEx/plugins_archive/abi-migration-20261127-130209",
   "validation": {
     "build": "committed-source, zero warnings/errors",
-    "otherFilesPreserved": 4609,
-    "abiCheck": "PASS: 28 assemblies link against SE 2.14.1.0; 5 warnings."
+    "otherFilesPreserved": 5368,
+    "abiCheck": "PASS: 34 assemblies link against SE 2.14.6.0; 34 warnings."
   },
   "gameStarted": false,
-  "scriptExtenderSha256": "B170F163E69F7E8F64BDA5874D282F4EB5AE5D9D1852E985ED6BEF194C80D780",
-  "byzantineSdkSha256": "C0C1FA7B4E082640D6390629E4DF2BCC7194B9A235CF586908E3363143B729A9",
+  "scriptExtenderSha256": "904F735ABAE1843D2FAA2C0229F060C129F0C4C455DB0EB5E9503019DAA3F61D",
+  "byzantineSdkSha256": "ED3B4AF6F37C7325A32D5561D0310A3136AE7827DA0E9C077894D78175D95BD0",
   "liveAcceptance": "pending author in-game review"
 }
