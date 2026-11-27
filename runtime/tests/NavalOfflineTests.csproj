@@ -13,7 +13,9 @@
     <Compile Include="ShipyardTests.cs" />
     <Compile Include="ShipyardModelTests.cs" />
     <Compile Include="ShipSpawnOwnerTests.cs" />
+    <Compile Include="ShipArrowGuardTests.cs" />
     <Compile Include="../src/ShipSpawnOwner.cs" Link="Production/ShipSpawnOwner.cs" />
+    <Compile Include="../src/ShipArrowGuard.cs" Link="Production/ShipArrowGuard.cs" />
     <Compile Include="../src/ShipyardPlan.cs" Link="Production/ShipyardPlan.cs" />
     <Compile Include="../src/ShipyardModel.cs" Link="Production/ShipyardModel.cs" />
     <Compile Include="../src/FishingModel.cs" Link="Production/FishingModel.cs" />
