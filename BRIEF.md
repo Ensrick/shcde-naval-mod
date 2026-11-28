@@ -1,5 +1,7 @@
 # SHCDE Naval mod - brief (companion to shcde-byzantine-mod)
 
+INSTALLED NAVAL IS ON A SIDE BRANCH (2026-11-28, Claude for the lead): the game runs ByzantineNaval 0.2.9.1 from commit `51139a4` on branch `claude/naval-0.2.9.1-arrow-guard` (0.2.9 `28e003b` + N-15 ship arrow immunity; installed 2026-11-27, silent G0 run-20261127-130356 PASS). That branch is NOT in main. It must be merged into main before the next naval build or the N-15 arrow immunity and the U-37b/N-20 spawn-owner guard are lost. The owner (Sol) merges; Claude did not touch main's working tree (your uncommitted Fish3 files are as you left them).
+
 CLAUDE HAND-OFF (2026-10-05): Read [the latest in-game Wharf and fishing feedback](docs/CLAUDE_HANDOFF_2026-10-05.md) before continuing. It records the author's access, worker visibility, arrow targeting, ship art and Fish economy requests. Version 0.2.1 was the installed baseline when that hand-off was written; those reports remain open until the author reviews the newer install.
 
 CURRENT NAVAL INSTALL (2026-10-08): [N-11 access incident](docs/incidents/2026-10-08_FISHING_WHARF_ACCESS.md) records the author's failed live review and the guarded 0.2.2 install from commit `dd6bceb`. The new Wharf access correction and worker visibility logging are ready for the author's in-game test; acceptance is pending.
