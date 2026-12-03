@@ -45,11 +45,14 @@ namespace ByzantineNaval
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineArmorerUI", BepInDependency.DependencyFlags.SoftDependency)]
+    // APIShared's LibraryLoaded handler must run first: its PclReachabilityBroker accepts
+    // registrations only inside APIShared's startup patch window (FWP-COINST-01).
+    [BepInDependency("APIShared_Serp", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class NavalPlugin : BaseUnityPlugin
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.9.1";
+        public const string Version = "0.2.9.2";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
