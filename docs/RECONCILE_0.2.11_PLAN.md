@@ -79,6 +79,9 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
    - 0.2.10's fishing voyage has no maintained-runner scenario. The fishing fixtures are refused, so it stays unverified in game. That is recorded as a gap and author testing, not claimed.
 6. Land: fast-forward main to the merge commit, only when main's working tree has no uncommitted changes in the merged paths. This is a ref update, not a sweep. Claim it in WORK_LOG first. Then tag the installed commit `naval-0.2.9.1-installed` (51139a4) and the two branch tips, before deleting their branches.
 7. Install: only after the section-3 gate, through the guarded installer, with a receipt, an AbiCheck, and the author's go for that version.
+   - Dependency: Sol's versioned Fish saves give 0.2.11 a hard `BepInDependency("APIShared_Serp", "0.54.0")` and a compile-time APIShared reference (VersionedSaveData).
+   - That is satisfied by the live install (APIShared 0.73.4) and the rig cohort (0.84.0). Older APIShared builds would make BepInEx skip Naval (team-lead, 2026-12-04).
+   - The broker binding itself stays reflection-only.
 
 ## 5. What does not change
 
