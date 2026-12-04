@@ -15,15 +15,22 @@ namespace ByzantineNaval
     // this launch mode?), then the ship order is judged by UnitVoiceEvents speech and by the move
     // stager's 0xE2610 input at return 0x195F4B (APIShared broker observer). Machine-readable trace
     // lines start with SPEECH- or BROKER-. Launch only through the maintained runner (test-headless.ps1).
+    // 0.2.9.5: the ship-cursor and ground-route checks before the first ship order are recorded
+    // (CHECK-FAIL, final verdict FAIL) instead of aborting, so the speech and 0x195F4B checks still run.
+    // Each ship hover logs a CURSOR-SHIP line: Naval's answer and the broker's final result at 0x8F1C4,
+    // the dispatcher's direct E2610 call that sets the cursor move flag.
     internal sealed unsafe class HeadlessMovementTest
     {
         internal const int MoveStagerReturnRva = 0x195F4B;
+        internal const int CursorFlagReturnRva = 0x8F1C4;
         private readonly ShipController controller;
         private readonly ShipNativeNavigation input;
         private readonly HeadlessOrderInput orderInput;
         private readonly HeadlessSpeechObserver speech;
         private readonly BrokerResultObserver broker;
-        private readonly string brokerRefusal;
+        private readonly BrokerResultObserver cursorBroker, hoverTrail;
+        private readonly string brokerRefusal, cursorRefusal;
+        private readonly System.Collections.Generic.List<string> checkFailures = new System.Collections.Generic.List<string>();
         private readonly bool harnessDriven;
         private int controlArcher, controlCatapult;
         private long controlMark, shipOrderMark, landOrderMark;
@@ -72,15 +79,28 @@ namespace ByzantineNaval
             {
                 broker = BrokerResultObserver.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid, MoveStagerReturnRva, out brokerRefusal);
                 broker?.Enable();
+                cursorBroker = BrokerResultObserver.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid, CursorFlagReturnRva, out cursorRefusal);
+                cursorBroker?.Enable();
+                hoverTrail = BrokerResultObserver.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid, BrokerResultObserver.AnyRva, out _);
+                hoverTrail?.Enable();
             }
-            else brokerRefusal = "legacy 0xE2610 route";
+            else brokerRefusal = cursorRefusal = "legacy 0xE2610 route";
             Note("START batch-mode native integration test (complete native input cycle)" + (harnessDriven ? " under the self-test harness" : ""));
             Note($"SPEECH-ROUTE route={speech.Route} bound={speech.Bound} {speech.State}");
             Note(broker != null ? $"BROKER-ROUTE bound=true observer=AllQueries rva=0x{MoveStagerReturnRva:X} ({broker.Describe}; callee flag {(broker.HasCalleeFlag ? "present" : "absent")})"
                 : $"BROKER-ROUTE bound=false reason={brokerRefusal}");
+            Note(cursorBroker != null ? $"CURSOR-ROUTE bound=true observer=AllQueries rva=0x{CursorFlagReturnRva:X} trail={(hoverTrail != null ? "bound" : "unbound")}"
+                : $"CURSOR-ROUTE bound=false rva=0x{CursorFlagReturnRva:X} reason={cursorRefusal}");
         }
         private void Note(string text) { NavalLog.Info("NATIVE_TEST " + text); File.AppendAllText(result + ".trace", text + Environment.NewLine); }
         private static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+        // A recorded failure: the fixture continues, and Finish reports FAIL with every recorded message.
+        private void Check(bool ok, string message)
+        {
+            if (ok) return;
+            checkFailures.Add(message);
+            Note("CHECK-FAIL " + message);
+        }
         internal void Tick()
         {
             if (done) return;
@@ -231,7 +251,7 @@ namespace ByzantineNaval
                         Require(FatControler.instance.getChimpActionText(state, false) != "At anchor", "Stock status text was overwritten");
                         Note("Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.");
                         CheckMovementCursor(true);
-                        Require(input.GroundRouteChecks > 0, "Real sea did not exercise native siege ground-route validation");
+                        Check(input.GroundRouteChecks > 0, "Real sea did not exercise native siege ground-route validation");
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         shipOrderMark = speech.Ledger.Mark;
                         broker?.Reset();
@@ -543,14 +563,29 @@ namespace ByzantineNaval
                     Note($"NATIVE CURSOR control unchanged at {target.Item1},{target.Item2}: {baselineFile} error={baselineError}");
                     continue;
                 }
-                input.ProbeHoverForTest(target.Item1, target.Item2);
+                int checksBefore = input.ConnectivityChecks, groundBefore = input.GroundRouteChecks;
+                cursorBroker?.Reset();
+                hoverTrail?.Record(true);
+                try { input.ProbeHoverForTest(target.Item1, target.Item2); }
+                finally { hoverTrail?.Record(false); }
+                bool agrees = target.Item3 ? input.LastError != -10 && input.LastCursorFile == 107 : input.LastCursorFile == 172;
                 Note($"NATIVE CURSOR ships={ships} at {target.Item1},{target.Item2}: {input.LastCursorFile}/{input.LastCursorFrame} error={input.LastError}");
-                Require(target.Item3 ? input.LastError != -10 && input.LastCursorFile == 107 : input.LastCursorFile == 172,
-                    "Native cursor validity disagrees with route availability");
+                Note($"CURSOR-SHIP at={target.Item1},{target.Item2} expect={(target.Item3 ? "valid" : "invalid")} " +
+                    $"cursor={input.LastCursorFile}/{input.LastCursorFrame} error={input.LastError} " +
+                    $"naval={input.ConnectivityChecks - checksBefore} answer={input.LastAnswer} ground={input.GroundRouteChecks - groundBefore} " +
+                    $"b{CursorFlagReturnRva:X}={(cursorBroker == null ? "unbound" : cursorBroker.Counts)} " +
+                    $"trail={(hoverTrail == null ? "unbound" : hoverTrail.Trail)} verdict={(agrees ? "PASS" : "FAIL")} " +
+                    $"reason={input.LastAnswerReason}");
+                Check(agrees, $"Native cursor validity disagrees with route availability at {target.Item1},{target.Item2}");
             }
         }
         private void Finish(bool passed, string details)
         {
+            if (checkFailures.Count > 0)
+            {
+                passed = false;
+                details = $"CHECK-FAIL x{checkFailures.Count}: {string.Join("; ", checkFailures)} | {details}";
+            }
             done = true; orderInput.Dispose(); speech.Dispose();
             if (!passed && observations.Length > 0) details += " [" + observations + "]";
             Note((passed ? "PASS " : "FAIL ") + details);

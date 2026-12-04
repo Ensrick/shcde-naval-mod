@@ -184,6 +184,15 @@ namespace ByzantineNaval
     {
         internal const string ObserverTypeName = "APIShared.Pathfinding.PclReachabilityObserver";
         internal const string RegistrationId = "naval-test-195f4b-observer";
+        // One registration per observed site; the broker keys registrations by (owner, id, order).
+        internal static string IdFor(int rva) => rva == 0x195F4B ? RegistrationId
+            : rva == AnyRva ? "naval-test-any-observer" : "naval-test-" + rva.ToString("x") + "-observer";
+        // AnyRva: a trail of every query (return RVA, original > final) while Record(true) is on; nothing otherwise.
+        internal const int AnyRva = -1;
+        internal const int TrailLimit = 48;
+        private volatile bool recording;
+        private int trailCount;
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> trail = new System.Collections.Concurrent.ConcurrentQueue<string>();
         internal delegate int IntGetter<T>(ref T self);
         internal delegate bool BoolGetter<T>(ref T self);
 
@@ -222,7 +231,7 @@ namespace ByzantineNaval
                 Delegate callback = Delegate.CreateDelegate(observerType, observer,
                     typeof(BrokerResultObserver).GetMethod(nameof(Observe), BindingFlags.NonPublic | BindingFlags.Instance).MakeGenericMethod(binding.Result));
                 object allQueries = Enum.Parse(binding.Scope, "AllQueries");
-                object[] args = { ownerGuid, RegistrationId, int.MaxValue, allQueries, callback, null, null };
+                object[] args = { ownerGuid, IdFor(rva), int.MaxValue, allQueries, callback, null, null };
                 if (!register(args) || args[5] == null)
                 { reason = binding.Describe + " refused the 0x" + rva.ToString("X") + " observer: " + (args[6] as string ?? "no reason"); return null; }
                 observer.Registration = args[5];
@@ -255,7 +264,15 @@ namespace ByzantineNaval
         // Runs on the native query thread for every query; no allocation outside the target RVA.
         private void Observe<T>(ref T query) where T : struct
         {
-            if (Getters<T>.ReturnRva(ref query) != Rva) return;
+            int returnRva = Getters<T>.ReturnRva(ref query);
+            if (Rva == AnyRva)
+            {
+                if (!recording) return;
+                if (Interlocked.Increment(ref trailCount) <= TrailLimit)
+                    trail.Enqueue($"{returnRva:X}:{Getters<T>.Original(ref query)}>{Getters<T>.Current(ref query)}");
+                return;
+            }
+            if (returnRva != Rva) return;
             int current = Getters<T>.Current(ref query);
             Interlocked.Increment(ref Calls);
             if (current == 1) Interlocked.Increment(ref Ones);
@@ -273,7 +290,29 @@ namespace ByzantineNaval
             Volatile.Write(ref LastOriginal, int.MinValue); Volatile.Write(ref LastCurrent, int.MinValue);
         }
 
+        // AnyRva observers only: start (clearing the trail) or stop recording.
+        internal void Record(bool on)
+        {
+            if (on) { while (trail.TryDequeue(out _)) { } Interlocked.Exchange(ref trailCount, 0); }
+            recording = on;
+        }
+
+        internal string Trail
+        {
+            get
+            {
+                int count = Volatile.Read(ref trailCount);
+                if (count == 0) return "none";
+                return string.Join(",", trail) + (count > TrailLimit ? $",+{count - TrailLimit}" : "");
+            }
+        }
+
         internal void Enable() => binding.SetEnabled.Invoke(Registration, new object[] { true });
+
+        // Compact window counts for diagnostic lines: calls/ones/zeros/others last=original/current.
+        internal string Counts =>
+            $"{Interlocked.Read(ref Calls)}/{Interlocked.Read(ref Ones)}/{Interlocked.Read(ref Zeros)}/{Interlocked.Read(ref Others)}" +
+            $" last={Volatile.Read(ref LastOriginal)}/{Volatile.Read(ref LastCurrent)}";
 
         internal string Summary(string verdict) =>
             $"BROKER-{Rva:X} bound=true calls={Interlocked.Read(ref Calls)} ones={Interlocked.Read(ref Ones)} zeros={Interlocked.Read(ref Zeros)} " +

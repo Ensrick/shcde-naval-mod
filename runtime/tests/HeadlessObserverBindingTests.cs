@@ -158,6 +158,18 @@ static class HeadlessObserverBindingTests
         if (observer == null) return;
         observer.Enable();
         check(!(bool)foreign.Invoke(registry, new object[] { "Pathfinding" }), label + ": the AllQueries observer counted as an unrestricted transform");
+        // 0.2.9.5: the cursor-flag observer (0x8F1C4) registers beside it under its own id.
+        check(BrokerResultObserver.IdFor(MoveStager) == "naval-test-195f4b-observer" &&
+            BrokerResultObserver.IdFor(0x8F1C4) == "naval-test-8f1c4-observer", label + ": per-site observer ids");
+        BrokerResultObserver cursorObserver = BrokerResultObserver.TryCreate(binding, "ByzantineNaval", 0x8F1C4,
+            args => (bool)tryObserve.Invoke(registry, args), out string cursorReason);
+        check(cursorObserver != null && cursorReason.Length == 0, label + ": 0x8F1C4 observer did not register beside 0x195F4B: " + cursorReason);
+        cursorObserver?.Enable();
+        BrokerResultObserver trail = BrokerResultObserver.TryCreate(binding, "ByzantineNaval", BrokerResultObserver.AnyRva,
+            args => (bool)tryObserve.Invoke(registry, args), out string trailReason);
+        check(trail != null && trailReason.Length == 0 && BrokerResultObserver.IdFor(BrokerResultObserver.AnyRva) == "naval-test-any-observer",
+            label + ": all-sites trail observer did not register: " + trailReason);
+        trail?.Enable();
 
         // A transform that answers 1 on the ship order, like Naval's callee registration, so the observer
         // must report the FINAL result rather than the original.
@@ -176,6 +188,22 @@ static class HeadlessObserverBindingTests
         check(observer.Verdict() == "NOT-REACHED", label + ": verdict before any query");
         foreach (int rva in new[] { -1, 0x8F1C4, 0x196528, 0x195F46 }) check(Query(rva, 0, true) == 1, label + ": transform result elsewhere");
         check(observer.Calls == 0, label + ": observer counted another return site");
+        check(trail != null && trail.Trail == "none" && trail.Calls == 0, label + ": the trail recorded while not recording: " + trail?.Trail);
+        trail?.Record(true);
+        Query(0x8F1C4, 0, false); Query(0xE7EC1, 1, true);
+        trail?.Record(false);
+        Query(0xEA23B, 1, true);
+        check(trail != null && trail.Trail == "8F1C4:0>0,E7EC1:1>1", label + ": trail must list (rva:original>final) only while recording: " + trail?.Trail);
+        trail?.Record(true);
+        for (int i = 0; i < BrokerResultObserver.TrailLimit + 3; i++) Query(0x8F1C4, 0, true);
+        trail?.Record(false);
+        check(trail != null && trail.Trail.EndsWith(",+3") && trail.Trail.Split(',').Length == BrokerResultObserver.TrailLimit + 1,
+            label + ": trail must stop at its limit and count the rest");
+        cursorObserver?.Reset();
+        check(cursorObserver != null && cursorObserver.Calls == 0, label + ": cursor observer reset");
+        Query(0x8F1C4, 0, true);
+        check(cursorObserver != null && cursorObserver.Calls == 1 && cursorObserver.Ones == 1 && cursorObserver.Counts == "1/1/0/0 last=0/1",
+            label + ": 0x8F1C4 observer must count exactly its own site, final result: " + cursorObserver?.Counts);
         check(Query(MoveStager, 0, true) == 1 && Query(MoveStager, 0, true) == 1, label + ": observer changed the result");
         check(observer.Calls == 2 && observer.Ones == 2 && observer.Zeros == 0 && observer.LastOriginal == 0 && observer.LastCurrent == 1 &&
             observer.Verdict() == "PASS", label + ": final result 1 not observed: " + observer.Summary(observer.Verdict()));
@@ -186,7 +214,8 @@ static class HeadlessObserverBindingTests
         string summary = observer.Summary(observer.Verdict());
         observer.Reset();
         check(observer.Calls == 0 && observer.Verdict() == "NOT-REACHED" && observer.LastCurrent == int.MinValue, label + ": reset");
-        Console.WriteLine($"BROKER-OBSERVER {label}: AllQueries observer counts only 0x195F4B, final result after transforms, never changes it; " +
+        check(cursorObserver != null && cursorObserver.Calls == 1, label + ": 0x8F1C4 observer counted a 0x195F4B query");
+        Console.WriteLine($"BROKER-OBSERVER {label}: AllQueries observers count only their own site (0x195F4B, 0x8F1C4 beside it), final result after transforms, never change it; " +
             $"callee flag {(calleeScope ? "set on 417c523-style broker" : "absent")}; sample {summary}");
     }
 }

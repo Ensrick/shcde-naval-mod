@@ -72,6 +72,9 @@ namespace ByzantineNaval
         private bool cachedResult, cacheValid, forcePreview;
         private string cachedReason;
         internal int LastCursorFile, LastCursorFrame, LastError, LastX, LastY;
+        // Test-only reads of the last computed ship answer (movement fixture diagnostics, 0.2.9.5).
+        internal bool LastAnswer => cachedResult;
+        internal string LastAnswerReason => cachedReason ?? "";
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {
