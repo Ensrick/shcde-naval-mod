@@ -40,7 +40,7 @@ namespace ByzantineNaval
         private readonly HeadlessOrderInput orderInput;
         private readonly HeadlessSpeechObserver speech;
         private readonly BrokerResultObserver broker;
-        private readonly BrokerResultObserver cursorBroker, hoverTrail;
+        private readonly BrokerResultObserver cursorBroker, hoverTrail, scopeCensus;
         private readonly string brokerRefusal, cursorRefusal;
         private readonly System.Collections.Generic.List<string> checkFailures = new System.Collections.Generic.List<string>();
         private readonly bool harnessDriven;
@@ -97,6 +97,8 @@ namespace ByzantineNaval
                 cursorBroker?.Enable();
                 hoverTrail = BrokerResultObserver.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid, BrokerResultObserver.AnyRva, out _);
                 hoverTrail?.Enable();
+                scopeCensus = BrokerResultObserver.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid, BrokerResultObserver.ScopeCensus, out _);
+                scopeCensus?.Enable();
             }
             else brokerRefusal = cursorRefusal = "legacy 0xE2610 route";
             Note("START batch-mode native integration test (complete native input cycle)" + (harnessDriven ? " under the self-test harness" : ""));
@@ -699,6 +701,23 @@ namespace ByzantineNaval
                 if (evaluated) Check(agrees, $"Native cursor validity disagrees with route availability at {target.Item1},{target.Item2}");
             }
         }
+        // 0.2.9.9 (#202, Serpens66: "check the unrelated reachability callers discussed in #200"). Outside Naval's
+        // witness sites no 0xE2610 result may differ from native when only Naval transforms (no SerpsMods
+        // Pathfinding); with Pathfinding loaded its own transform may, so the census is reported only.
+        // 0xDB650: Naval answers only the input-scope cursor destination and passes every other call to native.
+        private void ReportCallerScope()
+        {
+            bool pathfinding = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp");
+            if (scopeCensus != null)
+            {
+                Note($"E2610-OUTSIDE-SCOPE {scopeCensus.Census} judged={(pathfinding ? "report-only (Pathfinding_Serp loaded)" : "yes")}");
+                if (!pathfinding)
+                    Check(System.Threading.Interlocked.Read(ref scopeCensus.OutsideChanged) == 0,
+                        "A 0xE2610 result outside Naval's witness sites differed from native without SerpsMods Pathfinding");
+            }
+            else Note("E2610-OUTSIDE-SCOPE bound=false (legacy 0xE2610 route or no broker)");
+            Note($"DB650-SCOPE answered={input.GroundRouteChecks} passed_in_input={input.GroundRoutePassInInput} passed_outside={input.GroundRoutePassOutside}");
+        }
         // The cursor the native dispatcher left at the latest owned-ship release: 107 and no -10 error for a
         // reachable sea target, 172 with error -10 for land or river.
         private void CheckReleaseCursor(int x, int y, bool reachable)
@@ -712,6 +731,7 @@ namespace ByzantineNaval
         }
         private void Finish(bool passed, string details)
         {
+            ReportCallerScope();
             if (checkFailures.Count > 0)
             {
                 passed = false;

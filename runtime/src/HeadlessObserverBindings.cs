@@ -186,9 +186,17 @@ namespace ByzantineNaval
         internal const string RegistrationId = "naval-test-195f4b-observer";
         // One registration per observed site; the broker keys registrations by (owner, id, order).
         internal static string IdFor(int rva) => rva == 0x195F4B ? RegistrationId
-            : rva == AnyRva ? "naval-test-any-observer" : "naval-test-" + rva.ToString("x") + "-observer";
+            : rva == AnyRva ? "naval-test-any-observer" : rva == ScopeCensus ? "naval-test-scope-census"
+            : "naval-test-" + rva.ToString("x") + "-observer";
         // AnyRva: a trail of every query (return RVA, original > final) while Record(true) is on; nothing otherwise.
         internal const int AnyRva = -1;
+        // ScopeCensus (0.2.9.9): every query of the run, split into Naval's witness sites (the broker's dispatcher
+        // and dispatcher-callee boolean flags) and all other callers; for the others, how many final results
+        // differ from the native result, by return RVA.
+        internal const int ScopeCensus = -2;
+        internal long WitnessQueries, WitnessChanged, OutsideQueries, OutsideChanged;
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<int, int> outsideByRva = new System.Collections.Concurrent.ConcurrentDictionary<int, int>();
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<int, int> outsideChangedByRva = new System.Collections.Concurrent.ConcurrentDictionary<int, int>();
         internal const int TrailLimit = 48;
         private volatile bool recording;
         private int trailCount;
@@ -258,6 +266,7 @@ namespace ByzantineNaval
             internal static readonly IntGetter<T> Second = Int("SecondComponent");
             internal static readonly IntGetter<T> Mode = Int("Mode");
             internal static readonly BoolGetter<T> Callee = Bool("IsDispatcherCalleeBoolean");
+            internal static readonly BoolGetter<T> Dispatcher = Bool("IsDispatcherBoolean");
             private static IntGetter<T> Int(string name) =>
                 (IntGetter<T>)Delegate.CreateDelegate(typeof(IntGetter<T>), typeof(T).GetProperty(name).GetGetMethod());
             private static BoolGetter<T> Bool(string name)
@@ -276,6 +285,23 @@ namespace ByzantineNaval
                 if (!recording) return;
                 if (Interlocked.Increment(ref trailCount) <= TrailLimit)
                     trail.Enqueue($"{returnRva:X}:{Getters<T>.Original(ref query)}>{Getters<T>.Current(ref query)}");
+                return;
+            }
+            if (Rva == ScopeCensus)
+            {
+                bool witness = (Getters<T>.Dispatcher != null && Getters<T>.Dispatcher(ref query)) || (Getters<T>.Callee != null && Getters<T>.Callee(ref query));
+                bool changed = Getters<T>.Current(ref query) != Getters<T>.Original(ref query);
+                if (witness)
+                {
+                    Interlocked.Increment(ref WitnessQueries);
+                    if (changed) Interlocked.Increment(ref WitnessChanged);
+                    return;
+                }
+                Interlocked.Increment(ref OutsideQueries);
+                outsideByRva.AddOrUpdate(returnRva, 1, (k, v) => v + 1);
+                if (!changed) return;
+                Interlocked.Increment(ref OutsideChanged);
+                outsideChangedByRva.AddOrUpdate(returnRva, 1, (k, v) => v + 1);
                 return;
             }
             if (returnRva != Rva) return;
@@ -307,6 +333,18 @@ namespace ByzantineNaval
         {
             if (on) { while (trail.TryDequeue(out _)) { } Interlocked.Exchange(ref trailCount, 0); }
             recording = on;
+        }
+
+        internal string Census
+        {
+            get
+            {
+                string Top(System.Collections.Concurrent.ConcurrentDictionary<int, int> map) =>
+                    map.IsEmpty ? "none" : string.Join(",", map.OrderByDescending(e => e.Value).ThenBy(e => e.Key).Take(8).Select(e => $"{e.Key:X}:{e.Value}"));
+                return $"witness={Interlocked.Read(ref WitnessQueries)} witness_changed={Interlocked.Read(ref WitnessChanged)} " +
+                    $"outside={Interlocked.Read(ref OutsideQueries)} outside_changed={Interlocked.Read(ref OutsideChanged)} " +
+                    $"outside_top={Top(outsideByRva)} outside_changed_top={Top(outsideChangedByRva)}";
+            }
         }
 
         internal string Trail

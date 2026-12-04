@@ -81,6 +81,9 @@ namespace ByzantineNaval
         internal int TilePclForTest(int tileId) => Marshal.ReadInt16(image, 0x50EC690 + tileId * 2);
         // Movement fixture (0.2.9.7): how often native terrain validation reached one stock unit, and how often on PCL 0.
         internal int WatchUnitId, WatchChecks, WatchPcl0;
+        // 0.2.9.9: 0xDB650 calls Naval passed to native (inside owned-ship input dispatch but not the cursor
+        // destination, and outside it). GroundRouteChecks counts the ones Naval answered.
+        internal int GroundRoutePassInInput, GroundRoutePassOutside;
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {
@@ -315,6 +318,7 @@ namespace ByzantineNaval
                 GroundRouteChecks++;
                 return InputScopeReachable(); // = 0.2.9.1's Reachable(manager,0,0,0,0) in input scope
             }
+            if (inputDepth > 0) GroundRoutePassInInput++; else GroundRoutePassOutside++;
             return groundRoute.Original(manager, fromX, fromY, toX, toY, budget);
         }
         public void Dispose() { controller.NativeGroupMove = null; brokerRoute?.Dispose(); transaction?.Dispose(); region?.Dispose(); }

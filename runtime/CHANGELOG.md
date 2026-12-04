@@ -3,6 +3,18 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.9 - 2026-12-04 (movement fixture: unrelated reachability callers stay native; PROPOSED, staged, not installed)
+
+- Production behavior is unchanged. In `ShipNativeNavigation`, the 0xDB650 hook only also counts the calls it passes to native: inside owned-ship input dispatch but not at the cursor destination, and outside it.
+- Why: #202, Serpens66, after the identical-fixture pair: "let's also check the unrelated reachability callers discussed in #200".
+- E2610-OUTSIDE-SCOPE: a whole-run AllQueries census splits every 0xE2610 query into two groups.
+  - Naval's witness sites, by the broker's own `IsDispatcherBoolean` / `IsDispatcherCalleeBoolean` flags.
+  - Every other caller, counted with how many final results differ from native, and the top return RVAs for both.
+  - Finish logs `E2610-OUTSIDE-SCOPE witness=.. witness_changed=.. outside=.. outside_changed=.. outside_top=.. outside_changed_top=.. judged=..`.
+  - Without SerpsMods Pathfinding, `outside_changed` must be 0, recorded with `Check`. With Pathfinding loaded its own AllQueries transform may change results, so the line is reported only.
+- DB650-SCOPE: `answered` (input-scope cursor destination), `passed_in_input` and `passed_outside`. Every pass-through returns the native call's result unchanged.
+- Tests: `tests/check_headless_fixture.py` RED on 0.2.9.8, GREEN here. `HeadlessObserverBindingTests`: the census registers beside the other observers. It splits witness and outside queries (0x195F4B is a witness only with the callee scope) and lists changed outside sites by RVA. Offline suite 34,905 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.8 - 2026-12-04 (movement fixture: post-load speech control, post-load target, queue berth; PROPOSED, staged, not installed)
 
 - Production behavior is unchanged; only the fixture changes.

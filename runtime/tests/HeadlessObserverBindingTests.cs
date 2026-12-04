@@ -170,6 +170,11 @@ static class HeadlessObserverBindingTests
         check(trail != null && trailReason.Length == 0 && BrokerResultObserver.IdFor(BrokerResultObserver.AnyRva) == "naval-test-any-observer",
             label + ": all-sites trail observer did not register: " + trailReason);
         trail?.Enable();
+        BrokerResultObserver census = BrokerResultObserver.TryCreate(binding, "ByzantineNaval", BrokerResultObserver.ScopeCensus,
+            args => (bool)tryObserve.Invoke(registry, args), out string censusReason);
+        check(census != null && censusReason.Length == 0 && BrokerResultObserver.IdFor(BrokerResultObserver.ScopeCensus) == "naval-test-scope-census",
+            label + ": scope census observer did not register: " + censusReason);
+        census?.Enable();
 
         // A transform that answers 1 on the ship order, like Naval's callee registration, so the observer
         // must report the FINAL result rather than the original.
@@ -199,6 +204,25 @@ static class HeadlessObserverBindingTests
         trail?.Record(false);
         check(trail != null && trail.Trail.EndsWith(",+3") && trail.Trail.Split(',').Length == BrokerResultObserver.TrailLimit + 1,
             label + ": trail must stop at its limit and count the rest");
+        cursorObserver?.Reset();
+        // 0.2.9.9 scope census: witness sites (dispatcher 0x8F1C4; 0x195F4B only where the callee scope exists) vs
+        // every other return RVA; "changed" means the final result differs from native.
+        if (census != null)
+        {
+            long w0 = census.WitnessQueries, o0 = census.OutsideQueries, oc0 = census.OutsideChanged;
+            Query(0x8F1C4, 0, true); Query(0x11B785, 0, true); Query(0x11B785, 1, false); Query(0xE7EC1, 1, true);
+            check(census.WitnessQueries - w0 == 1 && census.OutsideQueries - o0 == 3 && census.OutsideChanged - oc0 == 1,
+                label + ": census split/changed counts: " + census.Census);
+            string changedTop = census.Census.Substring(census.Census.IndexOf("outside_changed_top=", StringComparison.Ordinal));
+            check(changedTop.Contains("11B785:") && !changedTop.Contains("E7EC1:") && census.Census.Contains("E7EC1:"),
+                label + ": census lists outside and changed outside sites by RVA: " + census.Census);
+            long wq = census.WitnessQueries;
+            Query(0x195F4B, 0, true);
+            bool calleeWitness = binding.DispatcherCalleeBoolean != null;
+            check(calleeWitness ? census.WitnessQueries == wq + 1 : census.WitnessQueries == wq,
+                label + $": 0x195F4B is a witness only with the callee scope (scope={calleeWitness})");
+            observer.Reset(); // the 0x195F4B observer counted that query; its own checks follow
+        }
         cursorObserver?.Reset();
         check(cursorObserver != null && cursorObserver.Calls == 0, label + ": cursor observer reset");
         Query(0x8F1C4, 0, true);
