@@ -1,6 +1,6 @@
-# ByzantineNaval reconciliation plan: one line again as 0.2.11 (PROPOSED, 2026-12-04)
+# ByzantineNaval reconciliation plan: one line again as 0.2.11 (ACCEPTED 2026-12-04)
 
-Status: PROPOSED by Claude (Opus 5.5, teammate naval-broker) for team-lead. Nothing is merged or installed by this
+Status: written by Claude (Opus 5.5, teammate naval-broker); accepted by team-lead 2026-12-04 with the fallback decision in section 3. Nothing is merged or installed by this
 document. The merge happens in a separate worktree branch only after this plan is accepted. Main's working tree is
 never touched by that work.
 
@@ -47,15 +47,21 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
   - Broker route only when the loaded APIShared exposes PclReachabilityBroker AND `PclReachabilityScope.DispatcherCalleeBoolean`. Both registrations are then required; if the callee registration is refused, fall back as below.
   - Otherwise the 0.2.9.1 legacy route: own 0xE2610 entry detour with its prologue check, exactly as today. APIShared 0.73.4/0.84.0 users keep today's behavior.
 - Known limitation of that rule: an APIShared that has the broker but not #202, combined with another broker owner such as SerpsMods Pathfinding develop. APIShared installs its 0xE2610 hook first, so Naval's prologue check fails and Naval refuses start-up ("start-up failed"; stock Catapults), instead of running with the refusal-speech regression. That combination does not co-install today either.
-  - Decision for team-lead/author: accept that, or keep a DispatcherBoolean-only fallback only when the broker hook is already demanded by another owner. That fallback means co-install with the speech regression.
+  - **DECIDED (team-lead, 2026-12-04): fallback allowed.**
+    - When APIShared lacks DispatcherCalleeBoolean and another owner already holds the 0xE2610 broker hook, Naval registers DispatcherBoolean only (the 0.2.9.2 route). It logs a clear startup warning naming the regression: valid ship orders on natural sea can get refusal speech, because 0x195F4B stays native.
+    - Reason: working ships with wrong refusal speech beat Naval refusing start-up for Pathfinding users, if APIShared 0.85.0 ships without #202.
+    - Without another owner, the legacy route is used, as above.
 - Install gate: no install of 0.2.11 on the live game until a released APIShared contains #202. The gate checks the release version plus scope presence, not develop. Before handing it to the author, run on that release:
   - the guarded installer with receipt, and AbiCheck;
   - the rig N1 pair and co-install run.
 
 ## 4. Merge order
 
-1. Precondition, owner action: Sol's line A' is committed on main by its owner, or by an explicit team-lead/author decision under Sol's apply manifest, until main's working tree is clean in the merge's paths. If it stays uncommitted, the merge still proceeds in step 2's worktree, and only step 6 waits.
-2. New worktree and branch `claude/naval-0.2.11-reconcile` from main, plus A' once committed. Merge `claude/naval-0.2.9.3-callee-scope`, which contains B and 0.2.9.2. Resolve the conflicts:
+1. Line A' as a branch (done 2026-12-04): the author handed Codex's work to Claude. `claude/sol-fish-save-wip` (20cf776, parent cca315b) carries Sol's work unchanged.
+   - Its tree is identical to the preserve-codex snapshot `refs/preserve/shcde-naval-mod-wip-20261203` (059af68).
+   - The main checkout's uncommitted files were byte-compared with it and were not touched.
+   - Main's working tree keeps its uncommitted copy until step 6.
+2. New worktree and branch `claude/naval-0.2.11-reconcile` from main. Merge `claude/sol-fish-save-wip`. Merge `claude/naval-0.2.9.3-callee-scope`, which contains B and 0.2.9.2. Resolve the conflicts:
    - version 0.2.11 everywhere;
    - CHANGELOG keeps both histories, with a 0.2.11 entry on top;
    - `tests/Program.cs` takes the union;
