@@ -55,5 +55,5 @@ for name in ("granary_low_64x32.png", "granary_mid_64x32.png", "granary_full_64x
     with Image.open(ROOT / "art/fishing/round10" / name) as image:
         assert image.size == (64, 32), name
 version = json.loads((ROOT / "runtime/info.json").read_text())["Version"]
-assert version == "0.2.11.2"
+assert version == "0.2.11.3"
 print("PASS Fish native UI contract, on-disk assembly hash source, food art dimensions and candidate version; live GUI unverified")

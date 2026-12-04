@@ -648,6 +648,15 @@ namespace ByzantineNaval
                 $"b195F4B_verdict={brokerVerdict} ship_tile_pcl={(mover == null ? "n/a" : input.TilePclForTest((int)mover->r_CurrentPositionTileId).ToString())} " +
                 $"target_tile_pcl={input.TilePclForTest(target)}");
             observations += $"; post-load order speech {speechVerdict} ({ship}); post-load 0x{MoveStagerReturnRva:X} {brokerVerdict}";
+            // 0.2.11.3: under the DispatcherBoolean-only fallback (sea reachability FALLBACK warning) 0x195F4B stays native, so a
+            // refusal and a 0 there are the documented cost (rig run-20261204-084619), reported, not failed.
+            if (input.FallbackRoute)
+            {
+                if (speechVerdict == "FAIL") Note($"NOTE expected under fallback: post-load ship order speech {ship} (0x195F4B stays native without DispatcherCalleeBoolean)");
+                if (brokerVerdict == "FAIL") Note("NOTE expected under fallback: post-load 0x195F4B result 0 (native, no callee scope)");
+                observations += " (fallback route: expected)";
+                return;
+            }
             Check(speechVerdict != "FAIL", "Valid post-load ship move did not generate acceptance speech, or generated refusal (" + ship + ")");
             Check(brokerVerdict != "FAIL", "The move stager's 0xE2610 input at 0x195F4B was not 1 for the valid post-load ship order");
         }

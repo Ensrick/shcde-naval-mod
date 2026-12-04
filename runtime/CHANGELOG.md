@@ -3,6 +3,17 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.11.3 - 2026-12-04 (movement fixture: fallback cost is a NOTE; PROPOSED, not built: built at the next build turn, line parked)
+
+- Production behavior is unchanged. `ShipNativeNavigation.FallbackRoute` is a test-only read.
+- Why: confirmation run-20261204-084619 on 0.2.11.2, with APIShared ed0c11c, Landscape themes 0.4.2.3 and the SerpsMods develop pack (without Bugfixes and QoL).
+  - The fallback was detected: the `sea reachability FALLBACK` warning was logged, and the route was DispatcherBoolean only.
+  - Pathfinding logged 0 MOD_FAILUREs (load positions: Naval #21, Pathfinding #34, LT #35), and Landscape themes started.
+  - The pre-reload land releases were NOT-JUDGED, and the post-reload land release read 172/65 error=-10 (PASS).
+  - The only FAILs were the documented fallback cost: refusal speech after the reload and 0x195F4B 0/0.
+- On the fallback route those two post-load results are now logged as `NOTE expected under fallback: ...` instead of `CHECK-FAIL`, so the run works as a regression check. On the full route they stay judged.
+- Tests: source checks updated. Offline suite and build: at the next build turn.
+
 ## 0.2.11.2 - 2026-12-04 (Pathfinding detection that does not depend on load order; pre-reload land releases not judged with Pathfinding; PROPOSED, staged, not installed)
 
 - Why: two rig runs on 0.2.11.1 with Landscape themes 0.4.2.3 and the SerpsMods develop pack (without Bugfixes and QoL).

@@ -61,6 +61,8 @@ namespace ByzantineNaval
         private readonly PclBrokerRoute brokerRoute;
         private readonly Func<long> inputScopeAnswer;
         internal string ReachabilityRoute { get; }
+        // 0.2.11.3, movement fixture: the documented DispatcherBoolean-only fallback (another broker owner, no callee scope).
+        internal bool FallbackRoute => brokerRoute != null && !brokerRoute.HasCalleeScope;
         [ThreadStatic] private static int inputDepth;
         [ThreadStatic] private static bool? reachable;
         internal int PressCount, ReleaseCount, ConnectivityChecks;

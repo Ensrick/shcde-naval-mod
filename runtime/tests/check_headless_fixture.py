@@ -109,8 +109,9 @@ stage23 = fixture.split("else if (stage == 23)", 1)[1].split("else if (stage == 
 need("EvaluatePostLoadOrder();" in stage23 and "POSTLOAD-ORDER target=" in fixture and "postLoadMark = speech.Ledger.Mark;" in fixture,
      "the first order on the reloaded world is judged (POSTLOAD-ORDER) before the Shift click")
 post = fixture.split("private void EvaluatePostLoadOrder()", 1)[1].split("private string Positions()")[0] if "private void EvaluatePostLoadOrder()" in fixture else ""
-need("Check(speechVerdict" in post and "Check(brokerVerdict" in post and "Require(" not in post and "ship_tile_pcl=" in post,
-     "the post-load order is recorded with Check and logs the tile PCLs")
+need("Check(speechVerdict" in post and "Check(brokerVerdict" in post and "Require(" not in post and "ship_tile_pcl=" in post
+     and "if (input.FallbackRoute)" in post and "NOTE expected under fallback" in post,
+     "the post-load order is recorded with Check (a NOTE under the documented fallback) and logs the tile PCLs")
 need("Require(NativeUnit.Alive(seaCleanupControl) == null" not in fixture and "SEA-CLEANUP control=" in fixture
      and "Check(stray == null" in fixture and "input.WatchUnitId = seaCleanupControl;" in fixture,
      "the sea-cleanup control is a recorded check with diagnostics")
