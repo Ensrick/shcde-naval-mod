@@ -225,7 +225,8 @@ namespace ByzantineNaval
             {
                 lock(GameSimulationAPI.SyncRoot)
                 {
-                    if(!CanTrade(out int player) || player!=owner){message="Build a market to trade Fish.";}
+                    if(!fishing.IsReady){message="Fish data is unavailable for this map.";}
+                    else if(!CanTrade(out int player) || player!=owner){message="Build a market to trade Fish.";}
                     else
                     {
                         fishing.Store.Reconcile(globalId=>
