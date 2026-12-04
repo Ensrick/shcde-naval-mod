@@ -25,6 +25,7 @@ static unsafe class Program
         ShipSpawnOwnerTests.Run(Check);
         ShipArrowGuardTests.Run(Check);
         PclBrokerRouteTests.Run(Check);
+        HeadlessObserverBindingTests.Run(Check);
         Check(WaterMap.IsWaterFlags(TilePropertyFlag.Sea), "clear sea rejected");
         foreach (var bad in new[] { TilePropertyFlag.River, TilePropertyFlag.Ford, TilePropertyFlag.IsLand,
             TilePropertyFlag.IsMoat, TilePropertyFlag.IsSwamp, TilePropertyFlag.IsBuilding, TilePropertyFlag.IsWall,

@@ -1,54 +1,54 @@
+<#
+.SYNOPSIS
+    Native naval movement fixture, launched ONLY through the Byzantine project's maintained silent runner.
+
+.DESCRIPTION
+    0.2.9.4 (FWP-COINST-01): the previous version started the game itself with Start-Process
+    -WindowStyle Hidden on the user's desktop, without a private desktop, the install lock, the
+    one-runner-per-PC lock, memory floors, log preservation or restoration. That breaks
+    ../shcde-byzantine-mod/CONVENTIONS.md section 10, so this script no longer launches anything.
+
+    -Scenario movement hands the run to shcde-byzantine-mod/tools/selftest/run_headless.ps1
+    -Scenario N1 (self-test harness 0.1.33 or later). The runner installs its test plugin, starts the game in
+    batch mode on a never-activated private desktop under the install lock, passes
+    -naval-movement-test -naval-test-result <run>\naval-result.txt to ByzantineNaval's fixture, maps the
+    fixture's verdict and SPEECH-/BROKER- trace lines into its checks and puts back everything the run
+    changed. Evidence: the runner's run folder (_work\selftest\run-<stamp> in shcde-byzantine-mod, or
+    -EvidenceRoot).
+
+    The fishing, shore-audit and shipyard-audit fixtures have no maintained-runner scenario yet and
+    are refused (they used the same non-compliant direct launch).
+
+.EXAMPLE
+    pwsh -NoProfile -File runtime\test-headless.ps1 -GameDir D:\SHCDE-rig\game -WorkLogClaim "<claim>" -DryRun
+.EXAMPLE
+    pwsh -NoProfile -File runtime\test-headless.ps1 -GameDir D:\SHCDE-rig\game -WorkLogClaim "<claim>" -Detach
+#>
 [CmdletBinding()]
-param([int]$TimeoutSeconds = 480, [ValidateSet('movement','fishing','shore-audit','shipyard-audit')][string]$Scenario='movement', [string]$AuditMap)
+param(
+    [ValidateSet('movement','fishing','shore-audit','shipyard-audit')][string]$Scenario = 'movement',
+    [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition',
+    [string]$WorkLogClaim = '',
+    [ValidateRange(0, 3690)][int]$TimeoutSeconds = 0,
+    [string]$EvidenceRoot = '',
+    [string]$ByzantineRepo = (Join-Path $PSScriptRoot '..\..\shcde-byzantine-mod'),
+    [string]$AuditMap,
+    [switch]$DryRun,
+    [switch]$Detach
+)
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'common.ps1')
-. (Join-Path $PSScriptRoot 'headless_result.ps1')
-Assert-GameClosed
-$game = $DefaultGamePath
-$exe = Join-Path $game 'Stronghold Crusader Definitive Edition.exe'
-$run = Join-Path $PSScriptRoot ('test-output\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-New-Item -ItemType Directory -Path $run -Force | Out-Null
-$run = [IO.Path]::GetFullPath($run)
-$result = Join-Path $run 'result.txt'
-$plugin = Join-Path $game 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.dll'
-if($Scenario -in @('shore-audit','shipyard-audit') -and (-not $AuditMap -or -not (Test-Path -LiteralPath $AuditMap))){throw 'Coast audit requires an existing -AuditMap path'}
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'installed.json') -Destination (Join-Path $run 'installed.json')
-(Get-FileHash -LiteralPath $plugin -Algorithm SHA256).Hash | Set-Content -LiteralPath (Join-Path $run 'plugin.sha256')
-foreach ($log in @('BepInEx\LogOutput.log', 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.log')) {
-    $source = Join-Path $game $log
-    if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $run ('before-' + [IO.Path]::GetFileName($source))) }
+if ($Scenario -ne 'movement') {
+    throw "The $Scenario fixture has no maintained-runner scenario yet. Its old direct game launch (hidden window on the user's desktop, no private desktop, install lock or restore) broke CONVENTIONS.md section 10 and was removed in ByzantineNaval 0.2.9.4."
 }
-$oldApp = $env:SteamAppId
-$oldGame = $env:SteamGameId
-try {
-    $env:SteamAppId = '3024040'; $env:SteamGameId = '3024040'
-    $arguments = '-batchmode -nosound -silent-crashes -naval-' + $Scenario + '-test -naval-test-result "' + $result + '" -logFile "' + (Join-Path $run 'Unity.log') + '"'
-    if($Scenario -in @('shore-audit','shipyard-audit')){$arguments += ' -naval-audit-map "' + ([IO.Path]::GetFullPath($AuditMap)) + '"'}
-    $process = Start-Process -FilePath $exe -WorkingDirectory $game -ArgumentList $arguments -WindowStyle Hidden -PassThru
-} finally { $env:SteamAppId = $oldApp; $env:SteamGameId = $oldGame }
-$ownedId = $process.Id
-Write-Host "Headless native test PID $ownedId; evidence $run"
-try {
-    try { $process.PriorityClass = 'BelowNormal' } catch { }
-    $until = (Get-Date).AddSeconds($TimeoutSeconds)
-    $resultReady = $false
-    while (!$process.HasExited -and (Get-Date) -lt $until) {
-        $process.Refresh()
-        if ($process.MainWindowHandle -ne 0) { throw 'Headless safety check failed: owned process exposed a window.' }
-        # The native fixture writes its verdict before requesting Unity quit.
-        # Some batch-mode runs leave the Unity process alive after a complete
-        # verdict; the owned process is stopped in finally, not left on desktop.
-        if (Read-CompletedNavalResult -Path $result) { $resultReady = $true; break }
-        Start-Sleep -Milliseconds 1000
-    }
-    if (!$process.HasExited -and !$resultReady) { throw "Headless test timed out; see $run" }
-    if (!(Read-CompletedNavalResult -Path $result)) { throw "No complete result from headless process; see $run" }
-    Get-Content -LiteralPath $result
-    if ((Get-Content -LiteralPath $result -First 1) -ne 'PASS') { throw "Native test failed; see $run" }
-} finally {
-    if (!$process.HasExited) { Stop-Process -Id $ownedId -Force }
-    foreach ($log in @('BepInEx\LogOutput.log', 'BepInEx\plugins\ByzantineNaval\ByzantineNaval.log')) {
-        $source = Join-Path $game $log
-        if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $run ([IO.Path]::GetFileName($source))) }
-    }
-}
+if ($AuditMap) { throw '-AuditMap applies only to the refused coast audits.' }
+$runner = Join-Path ([IO.Path]::GetFullPath($ByzantineRepo)) 'tools\selftest\run_headless.ps1'
+if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw "Maintained runner not found: $runner (pass -ByzantineRepo)." }
+$arguments = @('-NoProfile', '-NonInteractive', '-File', $runner, '-Scenario', 'N1', '-GamePath', ([IO.Path]::GetFullPath($GameDir)))
+if ($WorkLogClaim) { $arguments += @('-WorkLogClaim', $WorkLogClaim) }
+if ($TimeoutSeconds -gt 0) { $arguments += @('-TimeoutSeconds', [string]$TimeoutSeconds) }
+if ($EvidenceRoot) { $arguments += @('-EvidenceRoot', $EvidenceRoot) }
+if ($DryRun) { $arguments += '-DryRun' }
+if ($Detach) { $arguments += '-Detach' }
+Write-Host ('Delegating to the maintained runner: pwsh ' + ($arguments -join ' '))
+& pwsh @arguments
+exit $LASTEXITCODE

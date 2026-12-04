@@ -2,7 +2,7 @@
 and the broker route also registers scope DispatcherCalleeBoolean when the loaded APIShared has it.
 
 RED on 0.2.9.1 (51139a4: unconditional AddDetour at 0xE2610, no broker route) and on 0.2.9.2 (461af8b: no callee
-scope), GREEN on 0.2.9.3.
+scope), GREEN on 0.2.9.3 and later.
 Usage: py -3 runtime/tests/check_pcl_broker_route.py
 """
 import json
@@ -52,11 +52,11 @@ need('CalleeScopeMember = "DispatcherCalleeBoolean"' in route and
      "the broker route must also register the same transform in scope DispatcherCalleeBoolean when present")
 need("brokerRoute.Scopes" in nav, "the route line must name the registered scopes")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.9.3" and "<Version>0.2.9.3</Version>" in project and 'Version = "0.2.9.3"' in plugin,
-     "version pins must all be 0.2.9.3")
+need(version == "0.2.9.4" and "<Version>0.2.9.4</Version>" in project and 'Version = "0.2.9.4"' in plugin,
+     "version pins must all be 0.2.9.4")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
       "plus DispatcherCalleeBoolean when present; no APIShared reference; soft dependency APIShared_Serp; route line logged; "
-      "version 0.2.9.3")
+      "version 0.2.9.4")

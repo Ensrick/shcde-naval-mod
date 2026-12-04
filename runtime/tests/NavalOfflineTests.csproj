@@ -16,6 +16,8 @@
     <Compile Include="ShipArrowGuardTests.cs" />
     <Compile Include="PclBrokerRouteTests.cs" />
     <Compile Include="../src/PclBrokerRoute.cs" Link="Production/PclBrokerRoute.cs" />
+    <Compile Include="HeadlessObserverBindingTests.cs" />
+    <Compile Include="../src/HeadlessObserverBindings.cs" Link="Production/HeadlessObserverBindings.cs" />
     <None Include="fixtures/e2610_call_scope_FBCB9319.json" Link="fixtures/e2610_call_scope_FBCB9319.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../src/ShipSpawnOwner.cs" Link="Production/ShipSpawnOwner.cs" />
     <Compile Include="../src/ShipArrowGuard.cs" Link="Production/ShipArrowGuard.cs" />
