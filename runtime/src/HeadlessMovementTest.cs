@@ -24,6 +24,9 @@ namespace ByzantineNaval
     // is reported HOVER-NOT-EVALUATED instead of failing. The ground-route check moved after the first
     // release. The save is loaded through the stock in-game route (EditorDirector.loadSaveGame), not a
     // direct EngineInterface.LoadSaveFile, and the restored voyage logs RESTORED-VOYAGE progress.
+    // 0.2.9.7: the first order on the reloaded world is judged like the first order (POSTLOAD-ORDER: speech,
+    // 0x195F4B result/args, tile PCLs); the sea-cleanup control is a recorded check with SEA-CLEANUP
+    // diagnostics; with SerpsMods Pathfinding loaded the Shift queue is judged by the visited destinations.
     internal sealed unsafe class HeadlessMovementTest
     {
         internal const int MoveStagerReturnRva = 0x195F4B;
@@ -38,7 +41,7 @@ namespace ByzantineNaval
         private readonly System.Collections.Generic.List<string> checkFailures = new System.Collections.Generic.List<string>();
         private readonly bool harnessDriven;
         private int controlArcher, controlCatapult;
-        private long controlMark, shipOrderMark, landOrderMark;
+        private long controlMark, shipOrderMark, landOrderMark, postLoadMark;
         private SpeechLedger.Counts archerControl, catapultControl;
         private bool speechObservable, shipOrderChecked, landOrderChecked;
         private float shipOrderEvaluateAt;
@@ -218,6 +221,7 @@ namespace ByzantineNaval
                         // An ordinary land unit on sea must retain native invalid-terrain
                         // cleanup after load rebuilds PCL. It is deliberately NOT tagged.
                         seaCleanupControl = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 455 * 8, 415 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
+                        input.WatchUnitId = seaCleanupControl;
                         // Speech controls on land, never ordered again: a stock Archer and a second stock Catapult.
                         controlArcher = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 376 * 8, 412 * 8, 8, eChimps.CHIMP_TYPE_ARCHER);
                         controlCatapult = (int)GameUnitManagerAPI.Instance.CreateUnitWorld(1, 1, 378 * 8, 418 * 8, 8, eChimps.CHIMP_TYPE_CATAPULT);
@@ -495,7 +499,17 @@ namespace ByzantineNaval
                         Require(input.TerrainDomainChecks > 0, "Restored sea did not exercise native terrain-domain validation");
                         Require(ids.All(id => NativeUnit.Alive(id) != null), "An anchored saved ship was deleted by native terrain cleanup");
                         Require(NativeUnit.Alive(controlId) != null, "Ordinary catapult on valid land disappeared");
-                        Require(NativeUnit.Alive(seaCleanupControl) == null, "Ship terrain override leaked to an ordinary catapult on sea");
+                        GameUnit* stray = NativeUnit.Alive(seaCleanupControl);
+                        if (stray == null) Note($"SEA-CLEANUP control={seaCleanupControl} deleted validations={input.WatchChecks} pcl0={input.WatchPcl0}");
+                        else
+                        {
+                            int strayTile = (int)stray->r_CurrentPositionTileId;
+                            Note($"SEA-CLEANUP control={seaCleanupControl} ALIVE tile={stray->r_CurrentTilePositionX},{stray->r_CurrentTilePositionY} " +
+                                $"pcl={input.TilePclForTest(strayTile)} flags={GameTileManagerAPI.Instance.GetTilePropertyFlag(strayTile)} " +
+                                $"registered_ship={controller.Registry.IsShip(NativeUnit.Global(stray))} type={stray->r_UnitChimp} owner={NativeUnit.Owner(stray)} " +
+                                $"validations={input.WatchChecks} pcl0={input.WatchPcl0} moving={NativeUnit.IsMoving(stray)}");
+                        }
+                        Check(stray == null, "Ship terrain override leaked to an ordinary catapult on sea, or native cleanup did not remove it");
                         Director.instance.SetEngineFrameRate(previousFrameRate);
                         GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
                         deadline = now + 300;
@@ -503,11 +517,15 @@ namespace ByzantineNaval
                     }
                     else if (stage == 22)
                     {
+                        // The first order on the reloaded world, whose PCL table the native load rebuilt.
+                        postLoadMark = speech.Ledger.Mark;
+                        broker?.Reset();
                         ClickMove(405, 425);
                         stage = 23; next = now + 1;
                     }
                     else if (stage == 23)
                     {
+                        EvaluatePostLoadOrder();
                         expectedReleases++;
                         orderInput.Click(438, 425, queue: true);
                         stage = 24;
@@ -516,8 +534,15 @@ namespace ByzantineNaval
                     {
                         GameUnit* mover = NativeUnit.Alive(collisionMover);
                         var points = GameTribeManagerAPI.Instance.GetPatrolPath(mover->r_TribeId);
-                        Require(points.Any(p => p.X == 405 && p.Y == 425) && points.Any(p => p.X == 438 && p.Y == 425), "Shift-click did not retain both native waypoints");
-                        stage = 25; Note("Native Shift-click retained both queued destinations");
+                        bool both = points.Any(p => p.X == 405 && p.Y == 425) && points.Any(p => p.X == 438 && p.Y == 425);
+                        // SerpsMods Pathfinding replaces the native Shift queue (its ExtendedShiftCommandQueueRuntime hooks the
+                        // waypoint append and holds the queued orders itself): judge the visited destinations (stage 25) instead.
+                        bool pathfindingQueue = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp");
+                        Note($"SHIFT-QUEUE owner={(pathfindingQueue ? "Pathfinding_Serp" : "native")} native_waypoints=" +
+                            (both ? "both" : string.Join(";", points.Select(p => p.X + "," + p.Y))));
+                        if (!pathfindingQueue) Require(both, "Shift-click did not retain both native waypoints");
+                        stage = 25; Note(pathfindingQueue ? "Shift-click queue owned by Pathfinding_Serp; judged by the visited destinations"
+                            : "Native Shift-click retained both queued destinations");
                     }
                     else if (stage == 25)
                     {
@@ -549,6 +574,23 @@ namespace ByzantineNaval
             observations += $"; ship order speech {speechVerdict} ({ship}); 0x{MoveStagerReturnRva:X} {brokerVerdict}";
             Require(speechVerdict != "FAIL", "Valid native move did not generate acceptance speech, or generated refusal (" + ship + ")");
             Require(brokerVerdict != "FAIL", "The move stager's 0xE2610 input at 0x195F4B was not 1 for a valid ship order");
+        }
+        // 0.2.9.7: the same speech and 0x195F4B judgment as the first order, on the reloaded world. Painted sea keeps
+        // the land PCL until a load rebuilds the table, so this order is the fixture's natural-sea (PCL 0) case.
+        private void EvaluatePostLoadOrder()
+        {
+            SpeechLedger.Counts ship = speech.Ledger.Count(postLoadMark, ShipCatalog.CarrierChimp);
+            string speechVerdict = !speechObservable && ship.Total == 0 ? "UNOBSERVED" : ship.Accepted > 0 && ship.Refused == 0 ? "PASS" : "FAIL";
+            string brokerVerdict = broker == null ? "UNBOUND" : broker.Verdict();
+            GameUnit* mover = NativeUnit.Alive(collisionMover);
+            int target = (int)GameTileManagerAPI.Instance.GetTileId(405, 425);
+            Note($"POSTLOAD-ORDER target=405,425 speech={ship} hist={speech.Ledger.Histogram(postLoadMark)} speech_verdict={speechVerdict} " +
+                $"b195F4B={(broker == null ? "unbound" : broker.Counts + $" args={broker.LastPlayer}/{broker.LastFirst}/{broker.LastSecond}/{broker.LastMode}")} " +
+                $"b195F4B_verdict={brokerVerdict} ship_tile_pcl={(mover == null ? "n/a" : input.TilePclForTest((int)mover->r_CurrentPositionTileId).ToString())} " +
+                $"target_tile_pcl={input.TilePclForTest(target)}");
+            observations += $"; post-load order speech {speechVerdict} ({ship}); post-load 0x{MoveStagerReturnRva:X} {brokerVerdict}";
+            Check(speechVerdict != "FAIL", "Valid post-load ship move did not generate acceptance speech, or generated refusal (" + ship + ")");
+            Check(brokerVerdict != "FAIL", "The move stager's 0xE2610 input at 0x195F4B was not 1 for the valid post-load ship order");
         }
         private string Positions() => string.Join(";", ids.Select(id => { GameUnit* u = NativeUnit.Alive(id); Require(u != null, "Ship vanished"); return $"{id}:{u->r_CurrentWorldPositionX},{u->r_CurrentWorldPositionY}"; }));
         private void CheckHullSeparation()

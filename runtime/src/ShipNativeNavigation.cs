@@ -79,6 +79,8 @@ namespace ByzantineNaval
         internal int LastReleaseCursorFile, LastReleaseCursorFrame, LastReleaseError, LastReleaseX, LastReleaseY;
         // Native path component (PCL) of a tile, the table the move stager reads for 0x195F4B's second argument.
         internal int TilePclForTest(int tileId) => Marshal.ReadInt16(image, 0x50EC690 + tileId * 2);
+        // Movement fixture (0.2.9.7): how often native terrain validation reached one stock unit, and how often on PCL 0.
+        internal int WatchUnitId, WatchChecks, WatchPcl0;
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {
@@ -170,6 +172,7 @@ namespace ByzantineNaval
         {
             try
             {
+                if (WatchUnitId != 0 && id == WatchUnitId) CountWatched(id);
                 if (manager != IntPtr.Add(image, 0x67E8400) || controller.Registry.Count == 0 || GameNetworkAPI.IsMultiplayerGame()) return 0;
                 GameUnit* u = NativeUnit.Alive(id);
                 if (u == null || !NativeUnit.IsCarrier(u) || !controller.Registry.IsShip(NativeUnit.Global(u)) ||
@@ -178,6 +181,13 @@ namespace ByzantineNaval
                 return 1;
             }
             catch (Exception ex) { NavalLog.Once("terrain-domain", "Native terrain validation retained after error: " + ex, true); return 0; }
+        }
+        private void CountWatched(int id)
+        {
+            GameUnit* w = NativeUnit.Alive(id);
+            if (w == null) return;
+            WatchChecks++;
+            if (Marshal.ReadInt16(image, 0x50EC690 + (int)w->r_CurrentPositionTileId * 2) == 0) WatchPcl0++;
         }
         private int Read(int rva) => Marshal.ReadInt32(image, rva);
         internal void ProbeHoverForTest(int x, int y)

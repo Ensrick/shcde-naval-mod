@@ -3,6 +3,21 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.7 - 2026-12-04 (movement fixture: judged post-load order on rebuilt PCLs, sea-cleanup diagnostics, Pathfinding-aware Shift queue; PROPOSED, staged, not installed)
+
+- Production behavior unchanged. `ShipNativeNavigation` only also counts how often native terrain validation (0x182EE6) reached one watched stock unit (`WatchUnitId`, test-only), and how often on PCL 0.
+- Why: two rig runs on 0.2.9.6.
+  - run-20261204-040212: APIShared 417c523 plus the nobqol pack.
+  - run-20261204-041046: develop ed0c11c, no pack.
+  - Both ran the stock load correctly. The restored voyage arrived and simulation ticks advanced.
+  - Both judged the only ship order on painted sea, which keeps the land PCL until a load rebuilds the table: `SHIP-ORDER-PCL 1/1`, `args=1/1/1/0`. Native 0xE2610 returned 1 there, so #200's refusal cannot occur. The order after the reload, on the rebuilt table, was not judged.
+  - With Pathfinding loaded, the Shift click left no native queued waypoint. Pathfinding's `ExtendedShiftCommandQueueRuntime` hooks the native waypoint append and holds queued orders itself.
+  - Without the pack, the stock Catapult placed on sea was still alive after the restored voyage, and the run aborted there without diagnostics.
+- POSTLOAD-ORDER: the first order on the reloaded world (405,425) is judged like the first order. The line carries speech, the 0x195F4B result and `args=player/first/second/mode`, and the ship and target tile PCLs. Failures are recorded with `Check`. If its PCL is 0, an A/B over APIShared 417c523 and ed0c11c is the real negative control for #202.
+- SEA-CLEANUP: the stock Catapult on sea is a recorded check. If it is still alive, the line logs its tile, PCL, flags, whether it is a registered ship, type, owner, the native validations of that unit and how many of them saw PCL 0.
+- SHIFT-QUEUE: with `Pathfinding_Serp` loaded, the line names Pathfinding as the queue owner and lists the native waypoints. The native-waypoint requirement is skipped, and stage 25 judges whether the ship visits 405,425 and then 438,425. Without Pathfinding, the native-waypoint requirement still applies.
+- Tests: `tests/check_headless_fixture.py` is RED on 0.2.9.6 (5 findings) and GREEN here. Offline suite 34,897 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.6 - 2026-12-04 (movement fixture: cursor judged at real releases, stock save load route, restored-voyage progress; PROPOSED, staged, not installed)
 
 - Production behavior unchanged. `ShipNativeNavigation` only also keeps the cursor state of the latest owned-ship release (`LastRelease*`) for the fixture.

@@ -1,4 +1,4 @@
-"""Source check for the native movement fixture (0.2.9.6, FWP-COINST-01 / APIShared #200 acceptance).
+"""Source check for the native movement fixture (0.2.9.7, FWP-COINST-01 / APIShared #200 acceptance).
 
 RED on 0.2.9.3 (392e429: Preview-only speech hook, direct Start-Process launch). 0.2.9.4 (342c47b) is RED
 on the 0.2.9.5 checks: the ship-cursor check aborted before the speech and 0x195F4B checks (rig N1 runs
@@ -6,7 +6,10 @@ run-20261204-025203 and -025654), and no line said which answer set the cursor. 
 on the 0.2.9.6 checks: its synthetic hover made no reachability query on that rig (trail=none, naval=0;
 run-20261204-031952) yet failed the cursor, the ground-route check ran before any release, and the direct
 EngineInterface.LoadSaveFile left APIShared's AiMilitary without its prepared state and the simulation
-without ticks. GREEN on 0.2.9.6.
+without ticks. 0.2.9.6 (6be8ec3) is RED on the 0.2.9.7 checks: its only judged ship order ran on painted sea
+(PCL 1, args 1/1/1/0), the post-load order on the rebuilt table was not judged, Pathfinding's own Shift queue
+failed the native-waypoint check (run-20261204-040212) and the sea-cleanup control aborted the run without
+diagnostics (run-20261204-041046). GREEN on 0.2.9.7.
 Usage: py -3 runtime/tests/check_headless_fixture.py
 """
 import re
@@ -95,6 +98,20 @@ need(load != "" and "lock (" not in load, "the stock load runs without the engin
 need("RESTORED-VOYAGE tile=" in fixture and "LOAD-ROUTE stock" in fixture, "restored voyage progress and the load route are logged")
 need("SHIP-ORDER-PCL ship_tile_pcl=" in fixture and "args={Volatile.Read(ref LastPlayer)}" in bindings,
      "the ship order logs the native tile PCLs and the 0x195F4B query arguments")
+# 0.2.9.7: judged post-load order, recorded sea-cleanup check with diagnostics, Pathfinding-aware Shift queue.
+stage23 = fixture.split("else if (stage == 23)", 1)[1].split("else if (stage == 24)")[0] if "else if (stage == 23)" in fixture else ""
+need("EvaluatePostLoadOrder();" in stage23 and "POSTLOAD-ORDER target=" in fixture and "postLoadMark = speech.Ledger.Mark;" in fixture,
+     "the first order on the reloaded world is judged (POSTLOAD-ORDER) before the Shift click")
+post = fixture.split("private void EvaluatePostLoadOrder()", 1)[1].split("private string Positions()")[0] if "private void EvaluatePostLoadOrder()" in fixture else ""
+need("Check(speechVerdict" in post and "Check(brokerVerdict" in post and "Require(" not in post and "ship_tile_pcl=" in post,
+     "the post-load order is recorded with Check and logs the tile PCLs")
+need("Require(NativeUnit.Alive(seaCleanupControl) == null" not in fixture and "SEA-CLEANUP control=" in fixture
+     and "Check(stray == null" in fixture and "input.WatchUnitId = seaCleanupControl;" in fixture,
+     "the sea-cleanup control is a recorded check with diagnostics")
+need("if (WatchUnitId != 0 && id == WatchUnitId) CountWatched(id);" in read("src/ShipNativeNavigation.cs"),
+     "native terrain validation of the watched stock unit is counted")
+need('Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")' in fixture and "if (!pathfindingQueue) Require(both" in fixture
+     and "SHIFT-QUEUE owner=" in fixture, "with Pathfinding_Serp loaded the Shift queue is judged by the visited destinations")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
@@ -102,4 +119,4 @@ print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
       "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
-      "stock load route and RESTORED-VOYAGE progress")
+      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE")
