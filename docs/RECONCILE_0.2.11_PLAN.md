@@ -100,3 +100,25 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
   - Within 0.2.11, the legacy route is identical to 0.2.9.1's and applies to 0.85 or later builds without #202.
 - Fish data compatibility: 0.2.10 reads v1/v2 saves and writes v3. The live 0.2.9.1 saves are v2 or earlier, so they load. Sol's A' work defines the canonical versioned format and must stay authoritative where it differs.
 - No upstream issue, PR or comment comes from this plan. #202's own thread continues separately.
+
+## 6. State on 2026-12-04: PARKED until a released APIShared carries #202, or Serpens comments on #202
+
+Branch `claude/naval-0.2.11-reconcile` (worktree `../shcde-naval-mod-reconcile`). Steps 1-5 are done; step 6 (advance main) and step 7 (install) wait.
+
+| Version | Commit | What | Rig evidence |
+|---|---|---|---|
+| merge | e1154a4, f6e03bd | Sol's branch, then the broker line onto main 0.2.10 | n/a |
+| 0.2.11 | 078b417 | both-scope route rule with fallback; APIShared minimum 0.85.0 (MissionSessionId) | 072046 full PASS; 072626 legacy PASS; 073226 fallback; 073843 full + pack |
+| 0.2.11.1 | 096c117 | no Pathfinding load-order dependency; post-reload land-release check | 075307 (417c523 + LT 0.4.2.3 + pack): post-reload land 172 PASS; 080040: legacy (detection missed Pathfinding) |
+| 0.2.11.2 | 75cce26 | Pathfinding also detected on disk; pre-reload land releases NOT-JUDGED with Pathfinding | 084619 (ed0c11c + LT 0.4.2.3 + pack): FALLBACK detected, 0 Pathfinding MOD_FAILURE, LT started, post-reload land 172 PASS; only FAILs = documented fallback cost |
+| 0.2.11.3 | 873dc99 | fixture: fallback cost reported as NOTE | not built yet (next build turn) |
+
+Findings that changed the plan:
+- **APIShared minimum.** 0.2.11 needs APIShared 0.85.0 (Sol's Fish saves read `MissionSessionId`). The live game stays on 0.2.9.1 until an APIShared 0.85+ release.
+- **Pathfinding's three init failures** on the rig came from the 0xD90D0 clash with Landscape themes, not from Pathfinding develop (FWP-COINST-03). Landscape themes 0.4.2.3 (framework-stack) moves Landscape themes to APIShared's TileRefresh broker.
+- **Land-order concern resolved (team-lead).** With Pathfinding fully active, the pre-reload land cursor reads valid only because the fixture's painted sea shares land's PCL 1. Post-reload on natural sea it reads 172, and ships never moved onto land in any run.
+- **Fallback decision stands.** It is detected without forcing load order, and its only cost is the documented post-load refusal speech.
+
+Resume when one of these happens:
+- A released APIShared contains #202: build 0.2.11.3, rerun N1 on that release with and without the pack, then do step 6 once main's working tree is clean in the merged paths, then step 7 with the author's go.
+- Serpens comments on #202: answer, then reassess.
