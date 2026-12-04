@@ -93,7 +93,7 @@ need("hoverTrail?.Record(true);" in ship_part and "finally { hoverTrail?.Record(
 need("IdFor(rva)" in bindings and 'rva == 0x195F4B ? RegistrationId' in bindings,
      "broker observers register one id per site, keeping the 0x195F4B id")
 # 0.2.9.6: release cursor checks at land and river, stock load route, restored-voyage progress.
-need("CheckReleaseCursor(380, 410, false);" in fixture and "CheckReleaseCursor(430, 401, false);" in fixture
+need("CheckReleaseCursor(380, 410, false" in fixture and "CheckReleaseCursor(430, 401, false" in fixture
      and "CURSOR-RELEASE at=" in fixture, "land and river releases must be judged by their release cursor")
 need("LastReleaseCursorFile = LastCursorFile;" in read("src/ShipNativeNavigation.cs"), "the release cursor is captured at the release")
 need("EngineInterface.LoadSaveFile(" not in fixture and "EditorDirector.instance.loadSaveGame(header.filePath, header.standAlone_filename, header);" in fixture
@@ -152,6 +152,10 @@ need("POSTLOAD-LAND-RELEASE ship_tile_pcl=" in fixture and "else if (stage == 44
      and "CheckReleaseCursor(380, 410, false);" in fixture.split("else if (stage == 44)", 1)[-1]
      and "Ship moved after the post-load land order" in fixture,
      "a post-load land release must read the refusal cursor and leave the ship in place")
+# 0.2.11.2: pre-reload land/river releases are not judged with Pathfinding loaded (painted sea shares land PCL 1).
+need("CheckReleaseCursor(380, 410, false, !PathfindingLoaded);" in fixture and "CheckReleaseCursor(430, 401, false, !PathfindingLoaded);" in fixture
+     and "if (judged) Check(agrees," in fixture and "NOT-JUDGED (painted sea with Pathfinding_Serp" in fixture,
+     "pre-reload land/river releases are reported, not judged, when Pathfinding is loaded; the post-reload release stays judged")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)

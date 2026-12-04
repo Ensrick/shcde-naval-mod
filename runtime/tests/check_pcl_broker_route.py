@@ -43,7 +43,7 @@ need('[BepInDependency("APIShared_Serp", "0.85.0")]' in plugin,
      "the APIShared_Serp dependency (0.85.0+: Sol's versioned Fish saves read VersionedSaveLoad.MissionSessionId) also orders LibraryLoaded")
 need("Pathfinding_Serp" not in re.sub(r"//[^\n]*", "", plugin),
      "0.2.11.1: no load-order dependency on SerpsMods Pathfinding (it moved Pathfinding ahead of Landscape themes, 0xD90D0)")
-need('ContainsKey("Pathfinding_Serp")' in nav and "otherOwnerInstalled" in route,
+need('ContainsKey("Pathfinding_Serp")' in nav and 'EnumerateFiles(BepInEx.Paths.PluginPath, "Pathfinding.dll"' in nav and "PathfindingInstalled);" in nav and "otherOwnerInstalled" in route,
      "0.2.11.1: an installed SerpsMods Pathfinding counts as another broker owner without forcing the load order")
 need('public const string Guid = "ByzantineNaval";' in plugin and 'NavalPlugin_Guid = "ByzantineNaval"' in tests,
      "plugin GUID and the test's restated owner GUID must match")
@@ -67,11 +67,11 @@ need("if (binding.DispatcherCalleeBoolean == null && !foreign)" in route and "if
 need('NavalLog.Warn("sea reachability FALLBACK: "' in nav and "refusal speech" in nav and "if (brokerRoute != null && !brokerRoute.HasCalleeScope)" in nav,
      "the DispatcherBoolean-only fallback logs a startup warning naming the speech regression")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.11.1" and "<Version>0.2.11.1</Version>" in project and 'Version = "0.2.11.1"' in plugin,
-     "version pins must all be 0.2.11.1")
+need(version == "0.2.11.2" and "<Version>0.2.11.2</Version>" in project and 'Version = "0.2.11.2"' in plugin,
+     "version pins must all be 0.2.11.2")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
       "plus DispatcherCalleeBoolean when present; reflection-only broker binding; APIShared 0.85.0+ and Pathfinding load order; 0.2.11 fallback rule; route line logged; "
-      "version 0.2.11.1")
+      "version 0.2.11.2")

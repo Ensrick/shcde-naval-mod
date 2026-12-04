@@ -103,7 +103,7 @@ namespace ByzantineNaval
             // SerpsMods Pathfinding owns a broker transform for 0xE2610; it may register after this plugin.
             brokerRoute = PclBrokerRoute.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid,
                 () => PclBrokerRoute.Decide(inputDepth, inputScopeAnswer), out string brokerRefusal,
-                () => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp"));
+                PathfindingInstalled);
             if (brokerRoute == null)
                 Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
             Verify(0xDB650, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57");
@@ -204,6 +204,19 @@ namespace ByzantineNaval
             if (Marshal.ReadInt16(image, 0x50EC690 + (int)w->r_CurrentPositionTileId * 2) == 0) WatchPcl0++;
         }
         private int Read(int rva) => Marshal.ReadInt32(image, rva);
+        // 0.2.11.2: this runs inside LibraryLoaded while the chainloader is still loading plugins, before a later
+        // Pathfinding is in Chainloader.PluginInfos (rig run-20261204-080040 took the legacy route with
+        // Pathfinding installed). So also look for Pathfinding's assembly on disk under the plugin path.
+        internal static bool PathfindingInstalled()
+        {
+            if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")) return true;
+            try
+            {
+                return System.IO.Directory.EnumerateFiles(BepInEx.Paths.PluginPath, "Pathfinding.dll",
+                    System.IO.SearchOption.AllDirectories).Any();
+            }
+            catch (Exception ex) { NavalLog.Once("pathfinding-probe", "Pathfinding install probe failed: " + ex.Message, true); return false; }
+        }
         internal void ProbeHoverForTest(int x, int y)
         {
             Marshal.GetDelegateForFunctionPointer<MouseTarget>(IntPtr.Add(image, 0x459D0))(IntPtr.Add(image, 0x3A11DC0), x, y);

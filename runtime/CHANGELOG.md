@@ -3,6 +3,19 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.11.2 - 2026-12-04 (Pathfinding detection that does not depend on load order; pre-reload land releases not judged with Pathfinding; PROPOSED, staged, not installed)
+
+- Why: two rig runs on 0.2.11.1 with Landscape themes 0.4.2.3 and the SerpsMods develop pack (without Bugfixes and QoL).
+  - run-20261204-080040 (APIShared ed0c11c) took the LEGACY route although Pathfinding was installed, and Pathfinding logged 4 MOD_FAILUREs.
+    - Naval decides its route inside LibraryLoaded while the chainloader is still loading plugins. Naval's route line is LogOutput L3306, before `Loading [Pathfinding 0.1.18]` at L3833.
+    - So `Chainloader.PluginInfos` did not contain the later Pathfinding yet.
+  - run-20261204-075307 (APIShared 417c523, full route) shows the result that matters: with Pathfinding active, the post-reload land release at 380,410 reads 172/65 error=-10 (PASS).
+- Detection: an installed Pathfinding now also counts when `Pathfinding.dll` is found under `BepInEx.Paths.PluginPath`, so the answer no longer depends on load order. The broker query and `PluginInfos` stay.
+- Fixture: with `Pathfinding_Serp` loaded, the pre-reload land and river releases are logged with `verdict=NOT-JUDGED (painted sea ...)` instead of failing.
+  - Pathfinding's 0xE2CA0 replacement authorizes equal positive regions, and the painted sea shares land's PCL 1. Those releases read 107 on both Naval routes (075307 full, 080040 legacy).
+  - The post-reload release on natural PCL 0 sea stays judged.
+- Tests: source checks updated. Offline suite 35,027 assertions PASS. The plugin compiles against 417c523 with 0 warnings and 0 errors.
+
 ## 0.2.11.1 - 2026-12-04 (no load-order dependency on Pathfinding; post-load land-release check; PROPOSED, staged, not installed)
 
 - Why: rig run-20261204-073226 ran 0.2.11 on APIShared ed0c11c with the SerpsMods develop pack (without Bugfixes and QoL), on the fallback route.

@@ -380,7 +380,7 @@ namespace ByzantineNaval
                         Require(stoppedPositions == Positions(), "Ship moved after land order");
                         if (!landOrderChecked)
                         {
-                            CheckReleaseCursor(380, 410, false);
+                            CheckReleaseCursor(380, 410, false, !PathfindingLoaded);
                             landOrderChecked = true; // Informational: whether native refuses an unreachable ship order by speech is unverified.
                             Note($"SPEECH-LAND-ORDER type={ShipCatalog.CarrierChimp} {speech.Ledger.Count(landOrderMark, ShipCatalog.CarrierChimp)} all={speech.Ledger.Count(landOrderMark, null)}");
                         }
@@ -391,7 +391,7 @@ namespace ByzantineNaval
                     else if (stage == 8)
                     {
                         Require(stoppedPositions == Positions(), "Ship moved after river order");
-                        CheckReleaseCursor(430, 401, false);
+                        CheckReleaseCursor(430, 401, false, !PathfindingLoaded);
                         Require(crewRequirement.ReadNativeRequired(controlId) == 2, "Stock Catapult crew changed");
                         Require(NativeUnit.Alive(controlId)->r_CurrentTilePositionX == 380, "Stock Catapult moved");
                         foreach (int id in ids)
@@ -748,15 +748,21 @@ namespace ByzantineNaval
         }
         // The cursor the native dispatcher left at the latest owned-ship release: 107 and no -10 error for a
         // reachable sea target, 172 with error -10 for land or river.
-        private void CheckReleaseCursor(int x, int y, bool reachable)
+        // judged=false: a pre-reload land/river release while SerpsMods Pathfinding is loaded. Its 0xE2CA0 replacement
+        // authorizes equal positive regions and the painted sea shares land's PCL 1 until a load rebuilds the table,
+        // so that cursor reads valid on both Naval routes (rig runs 075307 and 080040). The post-reload release on
+        // natural PCL 0 sea is the judged check (0.2.11.2).
+        private void CheckReleaseCursor(int x, int y, bool reachable, bool judged = true)
         {
             bool same = input.LastReleaseX == x && input.LastReleaseY == y;
             bool agrees = same && (reachable ? input.LastReleaseCursorFile == 107 && input.LastReleaseError != -10
                 : input.LastReleaseCursorFile == 172 && input.LastReleaseError == -10);
+            string verdict = !judged ? "NOT-JUDGED (painted sea with Pathfinding_Serp; the post-reload release is judged)" : agrees ? "PASS" : "FAIL";
             Note($"CURSOR-RELEASE at={x},{y} expect={(reachable ? "valid" : "invalid")} release={input.LastReleaseX},{input.LastReleaseY} " +
-                $"cursor={input.LastReleaseCursorFile}/{input.LastReleaseCursorFrame} error={input.LastReleaseError} releases={input.ReleaseCount} verdict={(agrees ? "PASS" : "FAIL")}");
-            Check(agrees, $"Release cursor at {x},{y} was {input.LastReleaseCursorFile}/error {input.LastReleaseError} (release at {input.LastReleaseX},{input.LastReleaseY})");
+                $"cursor={input.LastReleaseCursorFile}/{input.LastReleaseCursorFrame} error={input.LastReleaseError} releases={input.ReleaseCount} verdict={verdict}");
+            if (judged) Check(agrees, $"Release cursor at {x},{y} was {input.LastReleaseCursorFile}/error {input.LastReleaseError} (release at {input.LastReleaseX},{input.LastReleaseY})");
         }
+        private static bool PathfindingLoaded => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp");
         private void Finish(bool passed, string details)
         {
             ReportCallerScope();
