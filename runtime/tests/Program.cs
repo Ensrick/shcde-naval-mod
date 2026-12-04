@@ -56,6 +56,23 @@ static unsafe class Program
         Check(!WaterMap.TryFindPath(0,0,99,99,10,out _,out int expanded) && expanded <= 10, "node budget exceeded");
         Check(Path(0,0,99,99,out route), "limited search polluted next search");
         Validate(route,0,0,99,99);
+        // A clearance failure after expansion starts must propagate unchanged and
+        // leave the shared production search buffers usable by the next order.
+        Map.Reset(8,8,TilePropertyFlag.Sea);
+        var clearanceFailure = new InvalidOperationException("injected sea-path clearance failure");
+        Exception observedFailure = null;
+        int clearanceCalls = 0;
+        try
+        {
+            WaterMap.TryFindPath(0,0,7,7,60000,out _,out _, (x,y) =>
+            {
+                if (++clearanceCalls == 3) throw clearanceFailure;
+                return true;
+            });
+        }
+        catch (Exception error) { observedFailure = error; }
+        Check(ReferenceEquals(observedFailure,clearanceFailure), "clearance failure identity changed or was swallowed");
+        Check(Path(0,0,7,7,out route), "exceptional search polluted next search");
         Map.Reset(700,7,TilePropertyFlag.IsLand);
         for(int x=0;x<700;x++) foreach(int y in new[]{1,3,5}) Set(x,y,TilePropertyFlag.Sea);
         Set(699,2,TilePropertyFlag.Sea); Set(0,4,TilePropertyFlag.Sea);

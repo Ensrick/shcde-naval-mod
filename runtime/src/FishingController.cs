@@ -20,7 +20,9 @@ namespace ByzantineNaval
     {
         internal const string SaveKey="ByzantineNaval.Fisheries";
         internal const int CrewRequired=5, CatchSize=12, Range=24;
-        internal readonly FishingStore Store=new FishingStore();
+        private readonly FishingSaveState saveState;
+        internal FishingStore Store=>saveState.Store;
+        internal bool IsReady=>saveState.IsReady;
         private readonly ShipController ships;
         private readonly IntPtr units, current, currentBuilding, requiredWorkforce;
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int Assign(IntPtr m,ushort type,int b,int owner,int slot);
@@ -37,9 +39,12 @@ namespace ByzantineNaval
         private readonly HookTransaction hooks;
         private readonly ScanRegion region;
         private int lastTick,activeTicks;
+        private long saveEpoch;
         internal int FishingTicks=480;
-        internal FishingController(ShipController controller,IntPtr module)
+        internal FishingController(ShipController controller,IntPtr module,FishingSaveState state)
         {
+            saveState=state??throw new ArgumentNullException(nameof(state));
+            saveEpoch=state.Epoch;
             ships=controller;units=IntPtr.Add(module,0x67E8400);current=IntPtr.Add(module,0x9302C4);
             currentBuilding=IntPtr.Add(module,0x8F9BE4);requiredWorkforce=IntPtr.Add(module,0x379AE38);
             assign=Marshal.GetDelegateForFunctionPointer<Assign>(IntPtr.Add(module,0x190B30));
@@ -52,11 +57,9 @@ namespace ByzantineNaval
             buildingCallback=Hut;hooks.AddDetour(hut,HookTarget.FromRva(0xAE570),buildingCallback);
             workforceCallback=Workforce;hooks.AddDetour(workforce,HookTarget.FromRva(0xC98A0),workforceCallback);
             if(!hooks.Commit().IsCompleteSuccess)throw new InvalidOperationException("Fishing worker hook failed");
-            if(!ModSaveDataAPI.Instance.RegisterModDataHandler(SaveKey,c=>Store.Save(),(b,c)=>{Store.Load(b);lastTick=activeTicks=0;},()=>{Store.Docks.Clear();Store.Fish.Clear();Store.FishOwner.Clear();lastTick=activeTicks=0;}))
-                throw new InvalidOperationException("Fish save key already registered");
             GameTimeManagerAPI.Instance.OnTick+=Tick;
         }
-        public void Dispose(){GameTimeManagerAPI.Instance.OnTick-=Tick;ModSaveDataAPI.Instance.UnregisterModDataHandler(SaveKey);hooks.Dispose();region.Dispose();}
+        public void Dispose(){GameTimeManagerAPI.Instance.OnTick-=Tick;hooks.Dispose();region.Dispose();}
 
         internal static GameBuilding* Building(int global,out int id)
         {
@@ -68,10 +71,14 @@ namespace ByzantineNaval
         }
         internal FishingDock TagDock(int id,FishingSite site)
         {
+            lock(ByzantineSdk.GameSimulationAPI.SyncRoot)
+            {
+            if(!IsReady)return null;
             if(!GameBuildingManagerAPI.Instance.TryGetBuildingById(id,out GameBuilding* b) || b->r_BuildingType!=eStructs.STRUCT_HUNTERS_HUT || b->r_PlayerIdOwner<1) return null;
             if(Store.Docks.Any(d=>d.Global==(int)b->r_GlobalId))return null;
             var d=new FishingDock {Global=(int)b->r_GlobalId,Owner=b->r_PlayerIdOwner,Site=site,RandomState=b->r_GlobalId^0xA5D3F719u};
             b->r_TotalWorkersRequired=CrewRequired;Store.Docks.Add(d);Note(d,"tagged Hunter's Hut placeholder, five real worker slots");return d;
+            }
         }
         private void Hunter()
         {
@@ -119,6 +126,12 @@ namespace ByzantineNaval
         }
         private void Tick(int tick)
         {
+            if(!IsReady)return;
+            lock(ByzantineSdk.GameSimulationAPI.SyncRoot)
+            {
+            if(!IsReady)return;
+            long epoch=saveState.Epoch;
+            if(saveEpoch!=epoch){saveEpoch=epoch;lastTick=activeTicks=0;}
             if(GameNetworkAPI.IsMultiplayerGame())return;
             int elapsed=lastTick==0?1:Math.Max(0,Math.Min(64,tick-lastTick));lastTick=tick;
             if(GameData.Instance?.app_mode==16 && GameData.Instance.lastGameState!=null)
@@ -136,6 +149,7 @@ namespace ByzantineNaval
                 catch(Exception ex){NavalLog.Once("fish-reconcile","Fish stock reconciliation deferred: "+ex,true);}
             foreach(var d in Store.Docks.ToArray())
                 try{Update(d,tick,elapsed);}catch(Exception ex){d.Phase=FishingPhase.Blocked;NavalLog.Once("fish-"+d.Global,"Fishery safely stopped: "+ex,true);}
+            }
         }
         private void Update(FishingDock d,int tick,int elapsed)
         {

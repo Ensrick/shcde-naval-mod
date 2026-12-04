@@ -39,7 +39,7 @@ namespace ByzantineNaval
         }
         internal bool CanAfford(int owner)
         {
-            if(disposed || owner<1 || owner>8 || GameNetworkAPI.IsMultiplayerGame())return false;
+            if(disposed || !fishing.IsReady || owner<1 || owner>8 || GameNetworkAPI.IsMultiplayerGame())return false;
             var p=GamePlayerManagerAPI.Instance;var b=GameBuildingManagerAPI.Instance;
             return p.GetGoodAmount(owner,eGoods.STORED_WOOD_PLANKS)>=b.GetWoodCost(Type) &&
                 p.GetGoodAmount(owner,eGoods.STORED_STONE_BLOCKS)>=b.GetStoneCost(Type) &&
@@ -105,7 +105,7 @@ namespace ByzantineNaval
         }
         private bool QueueSite(FishingSite site,int owner)
         {
-            if(pending.Count>=64)return false;
+            if(!fishing.IsReady || pending.Count>=64)return false;
             pending.Enqueue(new Request{X=site.X,Y=site.Y,Direction=site.Direction,Owner=owner,
                 Epoch=epoch,MapSize=GameTileManagerAPI.Instance.GetCurrentMapSize()});
             return true;
@@ -124,7 +124,10 @@ namespace ByzantineNaval
         }
         private void Tick(int tick)
         {
-            if(disposed || pending.Count==0)return;
+            if(disposed || !fishing.IsReady || pending.Count==0)return;
+            lock(GameSimulationAPI.SyncRoot)
+            {
+            if(disposed || !fishing.IsReady || pending.Count==0)return;
             if(GameNetworkAPI.IsMultiplayerGame()){pending.Clear();return;}
             for(int n=0;n<8 && pending.Count>0;n++)
             {
@@ -173,6 +176,7 @@ namespace ByzantineNaval
                 }
                 catch(Exception ex){NavalLog.Error("Fishing Wharf placement failed: "+ex);}
                 finally{creating=false;}
+            }
             }
         }
         private static bool HasExpectedNativeAccess(int id,int x,int y)
