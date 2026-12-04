@@ -25,6 +25,8 @@ namespace ByzantineNaval
     // That scope omits ten boolean E2610 calls in 0x8C5F0's direct callees that the legacy detour
     // also answered (runtime/tests/fixtures/e2610_call_scope_FBCB9319.json), among them the move
     // stager 0x195E30's acknowledgment check at return 0x195F4B.
+    // 0.2.9.3: when the broker also has DispatcherCalleeBoolean (APIShared PR #202), the same
+    // transform is registered there too, which restores 0.2.9.1's answer at 0x195F4B.
     internal sealed unsafe class ShipNativeNavigation : IDisposable
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -135,7 +137,7 @@ namespace ByzantineNaval
                 nativeGroupMove(IntPtr.Add(image, 0x7CC6720), tribe, (short)x, (short)y, patrol, newOrder ? 1 : 0);
             NavalLog.Info("native navigation extension: cursor target + scoped sea reachability; original input dispatcher retained");
             ReachabilityRoute = brokerRoute != null
-                ? $"sea reachability route: broker ({brokerRoute.Describe} PclReachabilityBroker, scope DispatcherBoolean, id {PclBrokerContract.RegistrationId}); no 0xE2610 entry detour"
+                ? $"sea reachability route: broker ({brokerRoute.Describe} PclReachabilityBroker, {brokerRoute.Scopes}); no 0xE2610 entry detour"
                 : $"sea reachability route: legacy 0xE2610 entry detour (broker unavailable: {brokerRefusal})";
             NavalLog.Info(ReachabilityRoute);
         }

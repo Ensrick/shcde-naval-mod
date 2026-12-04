@@ -5,7 +5,9 @@ using System.Reflection;
 namespace ByzantineNaval
 {
     // Optional route for the ship sea-reachability answer through APIShared's shared
-    // PclReachabilityBroker (APIShared develop 0.85.0, PR #168), scope DispatcherBoolean.
+    // PclReachabilityBroker (APIShared develop 0.85.0, PR #168), scope DispatcherBoolean, plus
+    // scope DispatcherCalleeBoolean when the loaded APIShared has it (APIShared PR #202, 0.2.9.3):
+    // that scope admits the move stager's acknowledgment check (return 0x195F4B).
     // Bound only by reflection: ByzantineNaval keeps no APIShared reference, so it still loads
     // and passes AbiCheck with APIShared 0.73.4 and 0.84.0, which have no broker. When the
     // contract below is missing or the broker refuses the registration, ShipNativeNavigation
@@ -20,7 +22,9 @@ namespace ByzantineNaval
         internal const string ResultTypeName = "APIShared.Pathfinding.PclReachabilityResult";
         internal const string RegistrationTypeName = "APIShared.Pathfinding.PclReachabilityRegistration";
         internal const string ScopeMember = "DispatcherBoolean";
+        internal const string CalleeScopeMember = "DispatcherCalleeBoolean";
         internal const string RegistrationId = "naval-ship-sea-reachability";
+        internal const string CalleeRegistrationId = "naval-ship-sea-reachability-callee";
         internal const int Order = 0;
 
         internal sealed class Binding
@@ -28,6 +32,8 @@ namespace ByzantineNaval
             internal Assembly Api;
             internal Type Scope, Transform, Result, Registration;
             internal object DispatcherBoolean;
+            // Null when the loaded APIShared predates the callee scope (develop 0.85.0 at ed0c11c).
+            internal object DispatcherCalleeBoolean;
             internal MethodInfo TryRegister, SetEnabled, Dispose;
             internal string Describe => $"{Api.GetName().Name} {Api.GetName().Version}";
         }
@@ -65,8 +71,9 @@ namespace ByzantineNaval
             reason = string.Empty;
             return new Binding {
                 Api = api, Scope = scope, Transform = transform, Result = result, Registration = registration,
-                DispatcherBoolean = Enum.Parse(scope, ScopeMember), TryRegister = tryRegister,
-                SetEnabled = setEnabled, Dispose = dispose
+                DispatcherBoolean = Enum.Parse(scope, ScopeMember),
+                DispatcherCalleeBoolean = Enum.GetNames(scope).Contains(CalleeScopeMember) ? Enum.Parse(scope, CalleeScopeMember) : null,
+                TryRegister = tryRegister, SetEnabled = setEnabled, Dispose = dispose
             };
         }
 
@@ -92,57 +99,106 @@ namespace ByzantineNaval
     internal sealed class PclBrokerRoute : IDisposable
     {
         private readonly PclBrokerContract.Binding binding;
-        private object registration;
+        private object registration, calleeRegistration;
         internal readonly PclTransformAdapter Adapter;
+        // Empty when both scopes are registered. Otherwise why 0x195F4B stays native (0.2.9.2 behavior).
+        internal readonly string CalleeGap;
 
-        private PclBrokerRoute(PclBrokerContract.Binding binding, object registration, PclTransformAdapter adapter)
+        private PclBrokerRoute(PclBrokerContract.Binding binding, object registration, object calleeRegistration,
+            PclTransformAdapter adapter, string calleeGap)
         {
-            this.binding = binding; this.registration = registration; Adapter = adapter;
+            this.binding = binding; this.registration = registration; this.calleeRegistration = calleeRegistration;
+            Adapter = adapter; CalleeGap = calleeGap;
         }
 
         internal string Describe => binding.Describe;
+        internal bool HasCalleeScope => calleeRegistration != null;
+        internal string Scopes => HasCalleeScope
+            ? $"scopes {PclBrokerContract.ScopeMember} + {PclBrokerContract.CalleeScopeMember}, ids {PclBrokerContract.RegistrationId} + {PclBrokerContract.CalleeRegistrationId}"
+            : $"scope {PclBrokerContract.ScopeMember} only, id {PclBrokerContract.RegistrationId}; move acknowledgment 0x195F4B stays native: {CalleeGap}";
 
         // The ship answer. Outside Naval's own input scope (inputDepth 0) the broker's current
         // result stands. Inside it, the same cached answer the legacy detour returned.
         internal static int? Decide(int inputDepth, Func<long> inputScopeReachable) =>
             inputDepth > 0 ? (int)inputScopeReachable() : (int?)null;
 
-        // Registers the initially disabled transform. Must run on the Unity thread inside the
+        // Registers the initially disabled transforms. Must run on the Unity thread inside the
         // LibraryLoaded run, after APIShared's handler (its startup patch window).
         // Returns null with a reason for every refusal or failure; never throws.
         internal static PclBrokerRoute TryCreate(Assembly api, string ownerGuid, Func<int?> decide, out string reason)
         {
+            PclBrokerContract.Binding binding;
+            try { binding = PclBrokerContract.Resolve(api, out reason); }
+            catch (Exception ex) { reason = Failure(ex); return null; }
+            if (binding == null) return null;
+            return TryCreate(binding, ownerGuid, decide, args => (bool)binding.TryRegister.Invoke(null, args), out reason);
+        }
+
+        // register receives TryRegister's seven arguments (owner, id, order, scope, transform, out
+        // registration, out reason); production passes the static broker, the offline test the
+        // broker's own registry. DispatcherBoolean decides the route: once it is registered APIShared
+        // owns 0xE2610, so a refused or missing callee scope only leaves 0x195F4B native, as in 0.2.9.2.
+        internal static PclBrokerRoute TryCreate(PclBrokerContract.Binding binding, string ownerGuid, Func<int?> decide,
+            Func<object[], bool> register, out string reason)
+        {
+            object first;
+            PclTransformAdapter adapter;
+            Delegate transform;
             try
             {
-                PclBrokerContract.Binding binding = PclBrokerContract.Resolve(api, out reason);
-                if (binding == null) return null;
-                var adapter = new PclTransformAdapter(decide);
-                Delegate transform = PclBrokerContract.CreateTransform(binding, adapter);
+                adapter = new PclTransformAdapter(decide);
+                transform = PclBrokerContract.CreateTransform(binding, adapter);
                 object[] args = { ownerGuid, PclBrokerContract.RegistrationId, PclBrokerContract.Order,
                     binding.DispatcherBoolean, transform, null, null };
-                bool ok = (bool)binding.TryRegister.Invoke(null, args);
-                if (!ok || args[5] == null)
+                if (!register(args) || args[5] == null)
                 {
                     reason = binding.Describe + " refused the registration: " + (args[6] as string ?? "no reason");
                     return null;
                 }
-                reason = string.Empty;
-                return new PclBrokerRoute(binding, args[5], adapter);
+                first = args[5];
             }
-            catch (Exception ex)
+            catch (Exception ex) { reason = Failure(ex); return null; }
+
+            object callee = null;
+            string gap;
+            if (binding.DispatcherCalleeBoolean == null) gap = binding.Describe + " has no " + PclBrokerContract.CalleeScopeMember;
+            else
             {
-                Exception inner = ex is TargetInvocationException && ex.InnerException != null ? ex.InnerException : ex;
-                reason = "broker binding failed: " + inner.GetType().Name + ": " + inner.Message;
-                return null;
+                try
+                {
+                    object[] args = { ownerGuid, PclBrokerContract.CalleeRegistrationId, PclBrokerContract.Order,
+                        binding.DispatcherCalleeBoolean, transform, null, null };
+                    if (register(args) && args[5] != null) { callee = args[5]; gap = string.Empty; }
+                    else gap = binding.Describe + " refused the callee registration: " + (args[6] as string ?? "no reason");
+                }
+                catch (Exception ex) { gap = Failure(ex); }
             }
+            reason = string.Empty;
+            return new PclBrokerRoute(binding, first, callee, adapter, gap);
         }
 
-        internal void Enable() => binding.SetEnabled.Invoke(registration, new object[] { true });
+        private static string Failure(Exception ex)
+        {
+            Exception inner = ex is TargetInvocationException && ex.InnerException != null ? ex.InnerException : ex;
+            return "broker binding failed: " + inner.GetType().Name + ": " + inner.Message;
+        }
+
+        internal void Enable()
+        {
+            binding.SetEnabled.Invoke(registration, new object[] { true });
+            if (calleeRegistration != null) binding.SetEnabled.Invoke(calleeRegistration, new object[] { true });
+        }
 
         public void Dispose()
         {
-            object current = registration;
-            registration = null;
+            Release(ref calleeRegistration);
+            Release(ref registration);
+        }
+
+        private void Release(ref object handle)
+        {
+            object current = handle;
+            handle = null;
             if (current == null) return;
             try { binding.Dispose.Invoke(current, null); }
             catch { /* the broker keeps its native entry; disposal only leaves future snapshots */ }

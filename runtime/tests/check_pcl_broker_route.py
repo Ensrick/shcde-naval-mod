@@ -1,6 +1,8 @@
-"""Source check for FWP-COINST-01 (0.2.9.2): the 0xE2610 entry detour exists only on the legacy route.
+"""Source check for FWP-COINST-01 (0.2.9.2, 0.2.9.3): the 0xE2610 entry detour exists only on the legacy route,
+and the broker route also registers scope DispatcherCalleeBoolean when the loaded APIShared has it.
 
-RED on 0.2.9.1 (51139a4: unconditional AddDetour at 0xE2610, no broker route), GREEN on 0.2.9.2.
+RED on 0.2.9.1 (51139a4: unconditional AddDetour at 0xE2610, no broker route) and on 0.2.9.2 (461af8b: no callee
+scope), GREEN on 0.2.9.3.
 Usage: py -3 runtime/tests/check_pcl_broker_route.py
 """
 import json
@@ -43,12 +45,18 @@ need('public const string Guid = "ByzantineNaval";' in plugin and 'NavalPlugin_G
      "plugin GUID and the test's restated owner GUID must match")
 need("APIShared" not in re.sub(r"<!--.*?-->", "", project, flags=re.S), "ByzantineNaval.csproj must not reference APIShared")
 need('ScopeMember = "DispatcherBoolean"' in route and "AllQueries" not in route,
-     "the broker route must register only scope DispatcherBoolean")
+     "the broker route must register scope DispatcherBoolean and never AllQueries")
+need('CalleeScopeMember = "DispatcherCalleeBoolean"' in route and
+     'CalleeRegistrationId = "naval-ship-sea-reachability-callee"' in route and
+     "binding.DispatcherCalleeBoolean, transform" in route,
+     "the broker route must also register the same transform in scope DispatcherCalleeBoolean when present")
+need("brokerRoute.Scopes" in nav, "the route line must name the registered scopes")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.9.2" and "<Version>0.2.9.2</Version>" in project and 'Version = "0.2.9.2"' in plugin,
-     "version pins must all be 0.2.9.2")
+need(version == "0.2.9.3" and "<Version>0.2.9.3</Version>" in project and 'Version = "0.2.9.3"' in plugin,
+     "version pins must all be 0.2.9.3")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
-print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean; "
-      "no APIShared reference; soft dependency APIShared_Serp; route line logged; version 0.2.9.2")
+print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
+      "plus DispatcherCalleeBoolean when present; no APIShared reference; soft dependency APIShared_Serp; route line logged; "
+      "version 0.2.9.3")
