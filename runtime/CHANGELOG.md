@@ -3,6 +3,18 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.10 - 2026-12-04 (movement fixture: positive control for the outside-scope census; PROPOSED, staged, not installed)
+
+- Production behavior is unchanged. `ShipNativeNavigation` only also exposes a test call of the patched 0xE2610 entry.
+- Why: 0.2.9.9's A' run (run-20261204-052847, 417c523, no SerpsMods) PASSed with `witness=99 witness_changed=44 outside=0 outside_changed=0`.
+  - The APIShared source shows the census is not structurally scoped. The entry bridge forwards every call while demand is set: `PclQueryBridge` guards only the demand byte and has no return-address filter. `Invoke`/`Apply` then notify AllQueries observers for every query. Only nested queries on the same thread skip, because `notifying` is `[ThreadStatic]`.
+  - Still, nothing in that run showed the census can see an outside caller. That run had no AI lords and only short land moves.
+- E2610-OUTSIDE-CONTROL: at Finish, before the census line, the fixture calls the patched entry 3 times from managed code.
+  - It uses the native callers' manager `image + 0x60AD660` and first == second == 1, which returns at 0xE2641 without reading the manager.
+  - These calls have no native return site, so they are never witnesses. Each must appear as exactly one outside query with result 1. Without Pathfinding, none may be changed.
+  - The line also reports `natural_outside`, the outside queries before the control.
+- Tests: `tests/check_headless_fixture.py` RED on 0.2.9.9, GREEN here. Offline suite 34,905 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.9 - 2026-12-04 (movement fixture: unrelated reachability callers stay native; PROPOSED, staged, not installed)
 
 - Production behavior is unchanged. In `ShipNativeNavigation`, the 0xDB650 hook only also counts the calls it passes to native: inside owned-ship input dispatch but not at the cursor destination, and outside it.

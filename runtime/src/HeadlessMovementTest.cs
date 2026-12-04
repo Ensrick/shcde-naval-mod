@@ -710,6 +710,17 @@ namespace ByzantineNaval
             bool pathfinding = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp");
             if (scopeCensus != null)
             {
+                // Positive control: three direct entry calls must each appear as one outside query, unchanged.
+                long outsideBefore = System.Threading.Interlocked.Read(ref scopeCensus.OutsideQueries);
+                long changedBefore = System.Threading.Interlocked.Read(ref scopeCensus.OutsideChanged);
+                var results = new System.Collections.Generic.List<long>();
+                for (int i = 0; i < 3; i++) results.Add(input.CallReachabilityEntryForTest(1));
+                long seen = System.Threading.Interlocked.Read(ref scopeCensus.OutsideQueries) - outsideBefore;
+                long changed = System.Threading.Interlocked.Read(ref scopeCensus.OutsideChanged) - changedBefore;
+                Note($"E2610-OUTSIDE-CONTROL direct_calls=3 seen_outside={seen} changed={changed} results={string.Join(",", results)} " +
+                    $"natural_outside={outsideBefore} natural_outside_changed={changedBefore}");
+                Check(seen == 3 && results.All(r => r == 1), "The outside-scope census did not see the direct 0xE2610 control calls");
+                if (!pathfinding) Check(changed == 0, "A direct 0xE2610 control call's result differed from native without SerpsMods Pathfinding");
                 Note($"E2610-OUTSIDE-SCOPE {scopeCensus.Census} judged={(pathfinding ? "report-only (Pathfinding_Serp loaded)" : "yes")}");
                 if (!pathfinding)
                     Check(System.Threading.Interlocked.Read(ref scopeCensus.OutsideChanged) == 0,

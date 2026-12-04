@@ -84,6 +84,11 @@ namespace ByzantineNaval
         // 0.2.9.9: 0xDB650 calls Naval passed to native (inside owned-ship input dispatch but not the cursor
         // destination, and outside it). GroundRouteChecks counts the ones Naval answered.
         internal int GroundRoutePassInInput, GroundRoutePassOutside;
+        // 0.2.9.10 positive control for the outside-scope census: a direct call of the patched 0xE2610 entry from
+        // managed code (no native return site, so never a witness). first == second returns `first` at once
+        // (0xE2641) without reading the manager; the manager is the native callers' own (image + 0x60AD660).
+        internal long CallReachabilityEntryForTest(int component) =>
+            Marshal.GetDelegateForFunctionPointer<Connected>(IntPtr.Add(image, 0xE2610))(IntPtr.Add(image, 0x60AD660), 1, component, component, 0);
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {

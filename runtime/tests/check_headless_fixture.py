@@ -1,4 +1,4 @@
-"""Source check for the native movement fixture (0.2.9.9, FWP-COINST-01 / APIShared #200 acceptance).
+"""Source check for the native movement fixture (0.2.9.10, FWP-COINST-01 / APIShared #200 acceptance).
 
 RED on 0.2.9.3 (392e429: Preview-only speech hook, direct Start-Process launch). 0.2.9.4 (342c47b) is RED
 on the 0.2.9.5 checks: the ship-cursor check aborted before the speech and 0x195F4B checks (rig N1 runs
@@ -12,7 +12,9 @@ failed the native-waypoint check (run-20261204-040212) and the sea-cleanup contr
 diagnostics (run-20261204-041046). 0.2.9.7 (7a50526) is RED on the 0.2.9.8 check: it judged post-load speech by the
 pre-load controls although no voice post of any type reached the observer after the reload (run-20261204-045109).
 0.2.9.8 (a675dde) is RED on the 0.2.9.9 check: nothing measured whether results outside Naval's witness sites
-or other 0xDB650 callers stay native (#202, Serpens66). GREEN on 0.2.9.9.
+or other 0xDB650 callers stay native (#202, Serpens66). 0.2.9.9 (b00c77f) is RED on the 0.2.9.10 check: its census
+saw outside=0 over a whole no-SerpsMods run (run-20261204-052847), and nothing showed it could see an outside caller.
+GREEN on 0.2.9.10.
 Usage: py -3 runtime/tests/check_headless_fixture.py
 """
 import re
@@ -129,6 +131,10 @@ need("ReportCallerScope();" in finish and "E2610-OUTSIDE-SCOPE" in fixture and "
 need("if (Rva == ScopeCensus)" in bindings and "OutsideChanged" in bindings
      and "if (inputDepth > 0) GroundRoutePassInInput++; else GroundRoutePassOutside++;" in read("src/ShipNativeNavigation.cs"),
      "the census splits witness and outside queries, and 0xDB650 pass-throughs are counted")
+# 0.2.9.10: positive control for the census.
+need("E2610-OUTSIDE-CONTROL direct_calls=3" in fixture and "Check(seen == 3" in fixture
+     and "CallReachabilityEntryForTest" in read("src/ShipNativeNavigation.cs"),
+     "the census proves it sees outside callers with direct 0xE2610 control calls")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
@@ -136,4 +142,4 @@ print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
       "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
-      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE")
+      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE; 0.2.9.10 E2610-OUTSIDE-CONTROL")
