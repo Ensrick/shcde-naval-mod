@@ -211,11 +211,14 @@ static class HeadlessObserverBindingTests
         {
             long w0 = census.WitnessQueries, o0 = census.OutsideQueries, oc0 = census.OutsideChanged;
             Query(0x8F1C4, 0, true); Query(0x11B785, 0, true); Query(0x11B785, 1, false); Query(0xE7EC1, 1, true);
+            int per0 = census.OutsideCountFor(0x11B785), perChanged0 = census.OutsideChangedCountFor(0x11B785);
             check(census.WitnessQueries - w0 == 1 && census.OutsideQueries - o0 == 3 && census.OutsideChanged - oc0 == 1,
                 label + ": census split/changed counts: " + census.Census);
             string changedTop = census.Census.Substring(census.Census.IndexOf("outside_changed_top=", StringComparison.Ordinal));
             check(changedTop.Contains("11B785:") && !changedTop.Contains("E7EC1:") && census.Census.Contains("E7EC1:"),
                 label + ": census lists outside and changed outside sites by RVA: " + census.Census);
+            check(census.OutsideCountFor(0x11B785) == 2 && census.OutsideChangedCountFor(0x11B785) == 1 && census.OutsideCountFor(0x12345) == 0,
+                label + $": per-RVA outside counts ({per0}/{perChanged0} before the block)");
             long wq = census.WitnessQueries;
             Query(0x195F4B, 0, true);
             bool calleeWitness = binding.DispatcherCalleeBoolean != null;

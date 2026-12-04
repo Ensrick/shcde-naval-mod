@@ -3,6 +3,17 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.11 - 2026-12-04 (test-only reachability census mode for scenarios with AI lords; PROPOSED, staged, not installed)
+
+- Production behavior is unchanged. Without `-naval-reachability-census` on the command line nothing new is created.
+- Why: #202 item 2 (Serpens66) asks for the unrelated reachability callers from #200. 0.2.9.10's movement fixture proved the census sees outside calls (`E2610-OUTSIDE-CONTROL seen_outside=3`). In that AI-free fixture, though, no unrelated caller ran (`natural_outside=0`, run-20261204-061517).
+- `src/HeadlessReachabilityCensus.cs`: with the flag, Naval registers the same AllQueries scope census during its LibraryLoaded start-up. On the legacy route it logs `bound=false`. Naval then logs:
+  - `REACHABILITY-CENSUS-ROUTE` once.
+  - `REACHABILITY-CENSUS-CONTROL direct_calls=3 seen=.. changed=.. results_ok=..` once a simulation runs. The direct entry calls are filed under return RVA -1, so concurrent AI queries cannot blur the count.
+  - `REACHABILITY-CENSUS reason=periodic|quit witness=.. witness_changed=.. outside=.. outside_changed=.. outside_top=.. outside_changed_top=.. db650_answered=.. db650_passed_in_input=.. db650_passed_outside=.. control_seen=n/3 control_changed=..` every 30 s and when the game quits.
+- Intended run: harness S5 with 2 AI lords, Naval enabled, no SerpsMods, APIShared 417c523. The harness passes the flag through an optional switch, agreed with stress-harness. The answer for item 2 is `outside > 0` with `outside_changed=0` and `control_seen=3/3`.
+- Tests: `tests/check_headless_fixture.py` RED on 0.2.9.10, GREEN here. `HeadlessObserverBindingTests` adds per-RVA outside counts. Offline suite 34,907 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.10 - 2026-12-04 (movement fixture: positive control for the outside-scope census; PROPOSED, staged, not installed)
 
 - Production behavior is unchanged. `ShipNativeNavigation` only also exposes a test call of the patched 0xE2610 entry.

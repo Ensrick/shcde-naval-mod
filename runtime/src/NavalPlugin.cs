@@ -52,7 +52,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.9.10";
+        public const string Version = "0.2.9.11";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -220,12 +220,14 @@ namespace ByzantineNaval
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
+                HeadlessReachabilityCensus reachabilityCensus = HeadlessReachabilityCensus.Create(navigation);
                 HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, fishing, fishPlacement);
                 HeadlessShoreAudit shoreAudit = HeadlessShoreAudit.Create(controller);
                 HeadlessShipyardAudit shipyardAudit = HeadlessShipyardAudit.Create(controller);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
+                    reachabilityCensus?.Tick();
                     fishingTest?.Tick();
                     shoreAudit?.Tick();
                     shipyardAudit?.Tick();

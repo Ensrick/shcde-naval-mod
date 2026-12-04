@@ -1,4 +1,4 @@
-"""Source check for the native movement fixture (0.2.9.10, FWP-COINST-01 / APIShared #200 acceptance).
+"""Source check for the native movement fixture (0.2.9.11, FWP-COINST-01 / APIShared #200 acceptance).
 
 RED on 0.2.9.3 (392e429: Preview-only speech hook, direct Start-Process launch). 0.2.9.4 (342c47b) is RED
 on the 0.2.9.5 checks: the ship-cursor check aborted before the speech and 0x195F4B checks (rig N1 runs
@@ -14,7 +14,8 @@ pre-load controls although no voice post of any type reached the observer after 
 0.2.9.8 (a675dde) is RED on the 0.2.9.9 check: nothing measured whether results outside Naval's witness sites
 or other 0xDB650 callers stay native (#202, Serpens66). 0.2.9.9 (b00c77f) is RED on the 0.2.9.10 check: its census
 saw outside=0 over a whole no-SerpsMods run (run-20261204-052847), and nothing showed it could see an outside caller.
-GREEN on 0.2.9.10.
+0.2.9.10 (f00f6c8) is RED on the 0.2.9.11 check: the census existed only inside the AI-free movement fixture, whose
+natural outside count was 0 (run-20261204-061517). GREEN on 0.2.9.11.
 Usage: py -3 runtime/tests/check_headless_fixture.py
 """
 import re
@@ -135,6 +136,17 @@ need("if (Rva == ScopeCensus)" in bindings and "OutsideChanged" in bindings
 need("E2610-OUTSIDE-CONTROL direct_calls=3" in fixture and "Check(seen == 3" in fixture
      and "CallReachabilityEntryForTest" in read("src/ShipNativeNavigation.cs"),
      "the census proves it sees outside callers with direct 0xE2610 control calls")
+# 0.2.9.11: the same census in any session with -naval-reachability-census (for S5 with AI lords).
+census_mode = read("src/HeadlessReachabilityCensus.cs")
+plugin_src = read("src/NavalPlugin.cs")
+need('internal const string Flag = "-naval-reachability-census";' in census_mode
+     and "if (input == null || !Environment.GetCommandLineArgs().Contains(Flag)) return null;" in census_mode,
+     "the census mode exists only with -naval-reachability-census")
+need("BrokerResultObserver.ScopeCensus" in census_mode and "REACHABILITY-CENSUS-CONTROL" in census_mode
+     and "census.OutsideCountFor(-1)" in census_mode and "Application.quitting" in census_mode,
+     "census mode: scope census, return-RVA -1 positive control, periodic and quit lines")
+need("HeadlessReachabilityCensus.Create(navigation);" in plugin_src and "reachabilityCensus?.Tick();" in plugin_src,
+     "the census mode is created in Naval's LibraryLoaded start-up and ticked by the per-frame driver")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
@@ -142,4 +154,4 @@ print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
       "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
-      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE; 0.2.9.10 E2610-OUTSIDE-CONTROL")
+      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE; 0.2.9.10 E2610-OUTSIDE-CONTROL; 0.2.9.11 -naval-reachability-census mode")

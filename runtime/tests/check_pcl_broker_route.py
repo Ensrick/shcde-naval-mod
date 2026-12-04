@@ -52,11 +52,11 @@ need('CalleeScopeMember = "DispatcherCalleeBoolean"' in route and
      "the broker route must also register the same transform in scope DispatcherCalleeBoolean when present")
 need("brokerRoute.Scopes" in nav, "the route line must name the registered scopes")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.9.10" and "<Version>0.2.9.10</Version>" in project and 'Version = "0.2.9.10"' in plugin,
-     "version pins must all be 0.2.9.10")
+need(version == "0.2.9.11" and "<Version>0.2.9.11</Version>" in project and 'Version = "0.2.9.11"' in plugin,
+     "version pins must all be 0.2.9.11")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
       "plus DispatcherCalleeBoolean when present; no APIShared reference; soft dependency APIShared_Serp; route line logged; "
-      "version 0.2.9.10")
+      "version 0.2.9.11")

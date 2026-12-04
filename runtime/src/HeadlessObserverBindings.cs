@@ -335,6 +335,9 @@ namespace ByzantineNaval
             recording = on;
         }
 
+        internal int OutsideCountFor(int rva) => outsideByRva.TryGetValue(rva, out int n) ? n : 0;
+        internal int OutsideChangedCountFor(int rva) => outsideChangedByRva.TryGetValue(rva, out int n) ? n : 0;
+
         internal string Census
         {
             get
