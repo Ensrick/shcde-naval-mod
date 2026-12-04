@@ -4,6 +4,11 @@ Status: written by Claude (Opus 5.5, teammate naval-broker); accepted by team-le
 document. The merge happens in a separate worktree branch only after this plan is accepted. Main's working tree is
 never touched by that work.
 
+**In plain terms (2026-12-04):**
+- 0.2.11 cannot run on any APIShared released today, that is 0.84.0 or older: it needs APIShared 0.85.0 or later.
+- The live game stays on 0.2.9.1 until an APIShared 0.85 or later is released and installed.
+- The "legacy route" case of the section-3 rule only covers 0.85 or later builds without #202. On 0.84.0 or older, 0.2.11 does not load at all.
+
 ## 1. The four lines as of 2026-12-04
 
 | Line | Where | Version | Contents | State |
@@ -45,7 +50,9 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
 - Evidence for the gate: on an APIShared broker without DispatcherCalleeBoolean (develop ed0c11c), a valid ship order on natural sea (PCL 0) gets refusal speech, and 0x195F4B stays 0 (run-20261204-050938). Real maps have natural sea, so the 0.2.9.2-style DispatcherBoolean-only route is not acceptable for players.
 - Proposed rule for 0.2.11, a small production change with offline tests:
   - Broker route only when the loaded APIShared exposes PclReachabilityBroker AND `PclReachabilityScope.DispatcherCalleeBoolean`. Both registrations are then required; if the callee registration is refused, fall back as below.
-  - Otherwise the 0.2.9.1 legacy route: own 0xE2610 entry detour with its prologue check, exactly as today. APIShared 0.73.4/0.84.0 users keep today's behavior.
+  - Otherwise the 0.2.9.1 legacy route: own 0xE2610 entry detour with its prologue check, exactly as today.
+  - In 0.2.11 this case only arises on APIShared 0.85 or later builds without #202, for example develop ed0c11c.
+  - APIShared 0.73.4/0.84.0 cannot load 0.2.11 at all (section 4, step 7). Those users stay on 0.2.9.1.
 - Known limitation of that rule: an APIShared that has the broker but not #202, combined with another broker owner such as SerpsMods Pathfinding develop. APIShared installs its 0xE2610 hook first, so Naval's prologue check fails and Naval refuses start-up ("start-up failed"; stock Catapults), instead of running with the refusal-speech regression. That combination does not co-install today either.
   - **DECIDED (team-lead, 2026-12-04): fallback allowed.**
     - When APIShared lacks DispatcherCalleeBoolean and another owner already holds the 0xE2610 broker hook, Naval registers DispatcherBoolean only (the 0.2.9.2 route). It logs a clear startup warning naming the regression: valid ship orders on natural sea can get refusal speech, because 0x195F4B stays native.
@@ -89,6 +96,7 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
 
 ## 5. What does not change
 
-- Production behavior on APIShared without the broker: the legacy route, identical to the installed 0.2.9.1.
+- On APIShared without the broker (0.84.0 and older): 0.2.11 does not run at all, because it needs 0.85.0. The installed 0.2.9.1 stays the build for those installs.
+  - Within 0.2.11, the legacy route is identical to 0.2.9.1's and applies to 0.85 or later builds without #202.
 - Fish data compatibility: 0.2.10 reads v1/v2 saves and writes v3. The live 0.2.9.1 saves are v2 or earlier, so they load. Sol's A' work defines the canonical versioned format and must stay authoritative where it differs.
 - No upstream issue, PR or comment comes from this plan. #202's own thread continues separately.
