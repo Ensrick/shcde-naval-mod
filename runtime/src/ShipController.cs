@@ -121,6 +121,12 @@ namespace ByzantineNaval
                     catch (Exception ex) { NavalLog.Once("fail:killed", "kill handling failed: " + ex, true); }
                 }));
                 NavalLog.Info("hook installed: UnitR3EventHooks.OnUnitDelete, OnUnitKilledByMelee, OnUnitKilledByProjectile");
+                subscriptions.Add(UnitR3EventHooks.OnUnitTakeProjectileDamageEx.Observable.Subscribe(args =>
+                {
+                    try { OnShipProjectileDamage(args); }
+                    catch (Exception ex) { NavalLog.Once("fail:arrow", "ship arrow guard failed; native damage kept: " + ex, true); }
+                }));
+                NavalLog.Info("hook installed: UnitR3EventHooks.OnUnitTakeProjectileDamageEx (Pre); ordinary arrows deal no damage to ships (N-15)");
                 subscriptions.Add(MapLoaderR3EventHooks.OnStartMap.Observable.Subscribe(args =>
                 {
                     if (args.Phase != EventHookPhase.Post) return;
@@ -235,6 +241,25 @@ namespace ByzantineNaval
             ushort tier = (ushort)NavalConfig.SpeedTier;
             NativeUnit.WriteU16(unit, NativeUnit.BaseSpeedOffset, tier);
             NativeUnit.WriteU16(unit, NativeUnit.LiveSpeedOffset, tier);
+        }
+
+        private int arrowsBlocked;
+
+        // N-15: ShipArrowGuard decides; the SE Pre callback's Damage is written back to the native
+        // damage register. Runs on the caller thread of the native damage routine; the registry is locked.
+        private void OnShipProjectileDamage(UnitTakeDamageByProjectileExEventArgs args)
+        {
+            if (args.Phase != EventHookPhase.Pre || args.Damage <= 0) return;
+            GameUnit* unit = NativeUnit.Alive(args.AttackedUnitId);
+            if (!TryGetShip(unit, out ShipRecord ship) || GameNetworkAPI.IsMultiplayerGame()) return;
+            if (!GameProjectileManagerAPI.Instance.TryGetProjectileById(args.ProjectileId, out GameProjectile* projectile) ||
+                projectile == null) return;
+            int damage = args.Damage;
+            if (!ShipArrowGuard.Blocks(true, (int)projectile->r_ProjectileType, damage)) return;
+            args.Damage = 0;
+            int total = System.Threading.Interlocked.Increment(ref arrowsBlocked);
+            if (total <= 8 || total % 500 == 0)
+                NavalLog.Info($"arrow blocked: ship {ship.GlobalId} ({ship.Kind}) unit {args.AttackedUnitId} projectile {args.ProjectileId} attacker {args.AttackingUnitId} damage {damage} -> 0; total {total}" + (total == 8 ? "; further blocks logged every 500" : ""));
         }
 
         private bool TryGetShip(GameUnit* unit, out ShipRecord ship)

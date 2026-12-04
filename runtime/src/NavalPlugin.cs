@@ -41,6 +41,8 @@ namespace ByzantineNaval
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(ScriptExtenderGuid)]
     [BepInDependency("byzantine.sdk")]
+    // APIShared 0.54.0+ is required (versioned Fish saves). Its LibraryLoaded handler also runs first: the
+    // PclReachabilityBroker accepts registrations only inside APIShared's startup patch window (FWP-COINST-01).
     [BepInDependency("APIShared_Serp", "0.54.0")]
     // Load after these when present so the order of the chained editor and sprite hooks is fixed.
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
@@ -50,7 +52,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.10";
+        public const string Version = "0.2.11";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -229,12 +231,14 @@ namespace ByzantineNaval
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
+                HeadlessReachabilityCensus reachabilityCensus = HeadlessReachabilityCensus.Create(navigation);
                 HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, fishing, fishPlacement);
                 HeadlessShoreAudit shoreAudit = HeadlessShoreAudit.Create(controller);
                 HeadlessShipyardAudit shipyardAudit = HeadlessShipyardAudit.Create(controller);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
+                    reachabilityCensus?.Tick();
                     fishingTest?.Tick();
                     shoreAudit?.Tick();
                     shipyardAudit?.Tick();

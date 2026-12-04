@@ -30,5 +30,12 @@
     <Compile Include="$(NavalSourceRoot)\runtime\src\ShipMovementState.cs" Link="Production/ShipMovementState.cs" />
     <Compile Include="$(NavalSourceRoot)\..\shcde-script-extender\src\SHCDESE.BepInEx\Interop\Enums\TileProperty.cs" Link="SE/TileProperty.cs" />
     <Compile Include="$(NavalSourceRoot)\..\shcde-script-extender\src\SHCDESE.BepInEx\Interop\Enums\PackedPathDirection.cs" Link="SE/PackedPathDirection.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipArrowGuardTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipArrowGuard.cs" Link="Production/ShipArrowGuard.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\PclBrokerRouteTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\PclBrokerRoute.cs" Link="Production/PclBrokerRoute.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\HeadlessObserverBindingTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\HeadlessObserverBindings.cs" Link="Production/HeadlessObserverBindings.cs" />
+    <None Include="$(NavalSourceRoot)\runtime\tests\fixtures\e2610_call_scope_FBCB9319.json" Link="fixtures/e2610_call_scope_FBCB9319.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
