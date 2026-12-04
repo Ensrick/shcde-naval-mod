@@ -130,25 +130,52 @@ static class PclBrokerRouteTests
         bool demand = false;
         object NewRegistry() => registryCtor.Invoke(new object[] { (Action)(() => { }), (Action<bool>)(d => demand = d), report, (Func<bool>)(() => true) });
 
-        // A refused callee registration keeps the DispatcherBoolean route (APIShared already owns 0xE2610).
+        // 0.2.11 route rule (docs/RECONCILE_0.2.11_PLAN.md section 3): without both scopes the legacy detour keeps
+        // the move acknowledgment, unless another owner already holds the broker hook (then DispatcherBoolean only).
+        Func<object[], bool> RefuseCallee(object reg) => args =>
+        {
+            if ((string)args[1] == PclBrokerContract.CalleeRegistrationId) { args[6] = "test refusal"; return false; }
+            return (bool)tryRegister.Invoke(reg, args);
+        };
         if (hasCallee)
         {
             object refusing = NewRegistry();
-            PclBrokerRoute partial = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => null, args =>
-            {
-                if ((string)args[1] == PclBrokerContract.CalleeRegistrationId) { args[6] = "test refusal"; return false; }
-                return (bool)tryRegister.Invoke(refusing, args);
-            }, out string partialReason);
+            PclBrokerRoute legacy = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => null, RefuseCallee(refusing),
+                out string legacyReason, () => false);
+            check(legacy == null && legacyReason.Contains("refused the callee registration: test refusal") &&
+                legacyReason.Contains("the legacy route keeps the move acknowledgment"),
+                "refused callee registration without another owner did not fall back to the legacy route: " + legacyReason);
+            PclBrokerRoute again = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => null,
+                args => (bool)tryRegister.Invoke(refusing, args), out string againReason, () => false);
+            check(again != null && again.HasCalleeScope, "the released DispatcherBoolean registration still blocked its id: " + againReason);
+            again?.Dispose();
+
+            object shared = NewRegistry();
+            PclBrokerRoute partial = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => null, RefuseCallee(shared),
+                out string partialReason, () => true);
             check(partial != null && partialReason.Length == 0 && !partial.HasCalleeScope &&
                 partial.CalleeGap.Contains("refused the callee registration: test refusal") &&
-                partial.Scopes.Contains("0x195F4B stays native"), "refused callee registration did not keep the DispatcherBoolean route");
+                partial.Scopes.Contains("0x195F4B stays native"), "refused callee registration with another owner did not keep the DispatcherBoolean route");
             partial?.Dispose();
         }
+        else
+        {
+            object alone = NewRegistry();
+            PclBrokerRoute legacy = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => null,
+                args => (bool)tryRegister.Invoke(alone, args), out string legacyReason, () => false);
+            check(legacy == null && legacyReason.Contains("has no " + PclBrokerContract.CalleeScopeMember) &&
+                legacyReason.Contains("the legacy route keeps the move acknowledgment"),
+                "a broker without the callee scope and without another owner did not keep the legacy route: " + legacyReason);
+            check(!demand, "the legacy decision must not register anything");
+        }
+        check(binding.HasForeignTransform != null, "the broker's HasRegisteredForeignUnrestrictedTransform(string) did not bind");
 
         object registry = NewRegistry();
         int depth = 0, answer = 0;
+        // Coverage: the full route where the broker has the callee scope; the fallback (another owner holds the
+        // hook) where it does not.
         PclBrokerRoute route = PclBrokerRoute.TryCreate(binding, NavalPlugin_Guid, () => PclBrokerRoute.Decide(depth, () => answer),
-            args => (bool)tryRegister.Invoke(registry, args), out string routeReason);
+            args => (bool)tryRegister.Invoke(registry, args), out string routeReason, () => !hasCallee);
         check(route != null && routeReason.Length == 0, "broker registry refused Naval's DispatcherBoolean transform: " + routeReason);
         if (route == null) return;
         check(route.HasCalleeScope == hasCallee, $"callee scope registered={route.HasCalleeScope}, broker has it={hasCallee}: {route.CalleeGap}");

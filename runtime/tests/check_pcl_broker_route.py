@@ -39,11 +39,18 @@ need("native navigation extension: cursor target + scoped sea reachability; orig
      "the existing navigation line (rig acceptance grep) must stay unchanged")
 for rva in ("0x459D0", "0x8C5F0", "0xDB650"):
     need(f"transaction.AddDetour(" in nav and f"HookTarget.FromRva({rva})" in nav, f"{rva} detour must remain")
-need('[BepInDependency("APIShared_Serp", BepInDependency.DependencyFlags.SoftDependency)]' in plugin,
-     "soft dependency on APIShared_Serp is required for the LibraryLoaded order")
+need('[BepInDependency("APIShared_Serp", "0.85.0")]' in plugin,
+     "the APIShared_Serp dependency (0.85.0+: Sol's versioned Fish saves read VersionedSaveLoad.MissionSessionId) also orders LibraryLoaded")
+need('[BepInDependency("Pathfinding_Serp", BepInDependency.DependencyFlags.SoftDependency)]' in plugin,
+     "0.2.11: load after SerpsMods Pathfinding so the route sees its broker registration")
 need('public const string Guid = "ByzantineNaval";' in plugin and 'NavalPlugin_Guid = "ByzantineNaval"' in tests,
      "plugin GUID and the test's restated owner GUID must match")
-need("APIShared" not in re.sub(r"<!--.*?-->", "", project, flags=re.S), "ByzantineNaval.csproj must not reference APIShared")
+# Sol's Fish saves reference APIShared at compile time (0.85.0+); the broker route itself stays reflection-only, so
+# an APIShared without PclReachabilityBroker still loads Naval on the legacy route.
+for name, text in (("PclBrokerRoute.cs", route), ("ShipNativeNavigation.cs", nav)):
+    code = re.sub(r'"[^"\n]*"', '""', re.sub(r"//[^\n]*", "", text))
+    need("APIShared.Pathfinding" not in code and "using APIShared" not in code,
+         name + " must bind the broker by reflection only (no compile-time APIShared.Pathfinding use)")
 need('ScopeMember = "DispatcherBoolean"' in route and "AllQueries" not in route,
      "the broker route must register scope DispatcherBoolean and never AllQueries")
 need('CalleeScopeMember = "DispatcherCalleeBoolean"' in route and
@@ -51,12 +58,18 @@ need('CalleeScopeMember = "DispatcherCalleeBoolean"' in route and
      "binding.DispatcherCalleeBoolean, transform" in route,
      "the broker route must also register the same transform in scope DispatcherCalleeBoolean when present")
 need("brokerRoute.Scopes" in nav, "the route line must name the registered scopes")
+# 0.2.11 route rule and fallback warning (docs/RECONCILE_0.2.11_PLAN.md section 3, decided 2026-12-04).
+need("if (binding.DispatcherCalleeBoolean == null && !foreign)" in route and "if (callee == null && !foreign)" in route
+     and '"HasRegisteredForeignUnrestrictedTransform"' in route,
+     "without both scopes the legacy route runs unless another owner holds the broker hook")
+need('NavalLog.Warn("sea reachability FALLBACK: "' in nav and "refusal speech" in nav and "if (brokerRoute != null && !brokerRoute.HasCalleeScope)" in nav,
+     "the DispatcherBoolean-only fallback logs a startup warning naming the speech regression")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.9.11" and "<Version>0.2.9.11</Version>" in project and 'Version = "0.2.9.11"' in plugin,
-     "version pins must all be 0.2.9.11")
+need(version == "0.2.11" and "<Version>0.2.11</Version>" in project and 'Version = "0.2.11"' in plugin,
+     "version pins must all be 0.2.11")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
-      "plus DispatcherCalleeBoolean when present; no APIShared reference; soft dependency APIShared_Serp; route line logged; "
-      "version 0.2.9.11")
+      "plus DispatcherCalleeBoolean when present; reflection-only broker binding; APIShared 0.85.0+ and Pathfinding load order; 0.2.11 fallback rule; route line logged; "
+      "version 0.2.11")

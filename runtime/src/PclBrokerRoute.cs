@@ -35,6 +35,9 @@ namespace ByzantineNaval
             // Null when the loaded APIShared predates the callee scope (develop 0.85.0 at ed0c11c).
             internal object DispatcherCalleeBoolean;
             internal MethodInfo TryRegister, SetEnabled, Dispose;
+            // PclReachabilityBroker.HasRegisteredForeignUnrestrictedTransform(string): another owner (SerpsMods
+            // Pathfinding) already holds the 0xE2610 broker hook. Null when the loaded APIShared lacks it.
+            internal MethodInfo HasForeignTransform;
             internal string Describe => $"{Api.GetName().Name} {Api.GetName().Version}";
         }
 
@@ -68,8 +71,12 @@ namespace ByzantineNaval
             MethodInfo dispose = registration.GetMethod("Dispose", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
             if (tryRegister == null || tryRegister.ReturnType != typeof(bool) || setEnabled == null || dispose == null)
             { reason = version + ": TryRegister/SetEnabled/Dispose signature differs"; return null; }
+            MethodInfo foreign = broker.GetMethod("HasRegisteredForeignUnrestrictedTransform", BindingFlags.Public | BindingFlags.Static,
+                null, new[] { typeof(string) }, null);
+            if (foreign != null && foreign.ReturnType != typeof(bool)) foreign = null;
             reason = string.Empty;
             return new Binding {
+                HasForeignTransform = foreign,
                 Api = api, Scope = scope, Transform = transform, Result = result, Registration = registration,
                 DispatcherBoolean = Enum.Parse(scope, ScopeMember),
                 DispatcherCalleeBoolean = Enum.GetNames(scope).Contains(CalleeScopeMember) ? Enum.Parse(scope, CalleeScopeMember) : null,
@@ -131,16 +138,31 @@ namespace ByzantineNaval
             try { binding = PclBrokerContract.Resolve(api, out reason); }
             catch (Exception ex) { reason = Failure(ex); return null; }
             if (binding == null) return null;
-            return TryCreate(binding, ownerGuid, decide, args => (bool)binding.TryRegister.Invoke(null, args), out reason);
+            return TryCreate(binding, ownerGuid, decide, args => (bool)binding.TryRegister.Invoke(null, args), out reason,
+                () => binding.HasForeignTransform != null && (bool)binding.HasForeignTransform.Invoke(null, new object[] { ownerGuid }));
         }
 
         // register receives TryRegister's seven arguments (owner, id, order, scope, transform, out
         // registration, out reason); production passes the static broker, the offline test the
-        // broker's own registry. DispatcherBoolean decides the route: once it is registered APIShared
-        // owns 0xE2610, so a refused or missing callee scope only leaves 0x195F4B native, as in 0.2.9.2.
+        // broker's own registry.
+        // 0.2.11 route rule (docs/RECONCILE_0.2.11_PLAN.md section 3): the broker route needs both scopes. Without
+        // DispatcherCalleeBoolean (an APIShared without #202), or when the callee registration is refused, the
+        // legacy 0xE2610 detour keeps the move acknowledgment, unless another owner already holds the broker
+        // hook (foreignOwner). Only then does Naval stay on DispatcherBoolean alone, the 0.2.9.2 route, which
+        // can give refusal speech for valid ship orders on natural sea (rig run-20261204-050938); the caller
+        // logs that warning. Decision: team-lead 2026-12-04.
         internal static PclBrokerRoute TryCreate(PclBrokerContract.Binding binding, string ownerGuid, Func<int?> decide,
-            Func<object[], bool> register, out string reason)
+            Func<object[], bool> register, out string reason, Func<bool> foreignOwner = null)
         {
+            bool foreign;
+            try { foreign = foreignOwner?.Invoke() == true; }
+            catch { foreign = false; }
+            if (binding.DispatcherCalleeBoolean == null && !foreign)
+            {
+                reason = binding.Describe + " has no " + PclBrokerContract.CalleeScopeMember +
+                    " and no other owner holds the 0xE2610 broker hook; the legacy route keeps the move acknowledgment";
+                return null;
+            }
             object first;
             PclTransformAdapter adapter;
             Delegate transform;
@@ -172,6 +194,15 @@ namespace ByzantineNaval
                     else gap = binding.Describe + " refused the callee registration: " + (args[6] as string ?? "no reason");
                 }
                 catch (Exception ex) { gap = Failure(ex); }
+                if (callee == null && !foreign)
+                {
+                    // Nobody else needs the broker hook: release the DispatcherBoolean registration (still
+                    // disabled, so no native demand) and keep the legacy detour with its move acknowledgment.
+                    try { binding.Dispose.Invoke(first, null); }
+                    catch (Exception ex) { reason = gap + "; releasing the DispatcherBoolean registration failed: " + Failure(ex); return null; }
+                    reason = gap + "; no other owner holds the 0xE2610 broker hook, so the legacy route keeps the move acknowledgment";
+                    return null;
+                }
             }
             reason = string.Empty;
             return new PclBrokerRoute(binding, first, callee, adapter, gap);

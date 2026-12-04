@@ -56,8 +56,9 @@ This source candidate moves the private Fishing Wharf save transport to
 Fish stock, voyages, saved RNG, crew and boat cargo remain the private Naval
 state; this change performs no shared-storage import and changes no Fish capacity.
 
-The plugin now requires APIShared **0.54.0** or a compatible later build. The
-installed APIShared 0.9.2 lacks these contracts and cannot run this candidate.
+The plugin now requires APIShared **0.85.0** or a compatible later build (0.2.11 merge, 2026-12-04:
+`VersionedSaveLoad.MissionSessionId` is absent from the installed 0.73.4 and the rig's 0.84.0; this work first
+declared 0.54.0). Older APIShared builds lack these contracts and cannot run this candidate.
 Deployment therefore needs a separately qualified paired framework upgrade;
 there is no soft fallback. Builds accept `APISharedAssemblyPath` to select the
 qualified assembly. Its default is the installed `APIShared_Serp/APIShared.dll`

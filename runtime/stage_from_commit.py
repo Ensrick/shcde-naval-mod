@@ -36,6 +36,8 @@ def main():
     ap.add_argument('--commit', required=True)
     ap.add_argument('--game', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--apishared-dll', type=Path,
+                    help='APIShared.dll to compile against (0.2.11+ needs 0.85.0; default: the game\'s APIShared_Serp)')
     ap.add_argument('--expected-current-dll', required=True,
                     help='SHA-256 of the installed naval DLL, captured before staging')
     a = ap.parse_args()
@@ -70,6 +72,7 @@ def main():
         build = run('dotnet', 'build', str(source / 'ByzantineNaval.csproj'), '-c', 'Release',
                     '--no-incremental', '-nologo', '-v', 'm', f'-p:GameDir={game}',
                     f'-p:SourceRevisionId={commit}', '-p:ContinuousIntegrationBuild=true',
+                    *([f'-p:APISharedAssemblyPath={a.apishared_dll.resolve()}'] if a.apishared_dll else []),
                     f'-p:PathMap={temp}=/_/')
         if '0 Warning(s)' not in build or '0 Error(s)' not in build:
             raise RuntimeError('Build did not report zero warnings/errors:\n' + build)

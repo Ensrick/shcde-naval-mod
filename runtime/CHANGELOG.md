@@ -3,6 +3,38 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.11 - 2026-12-04 (one line again: main 0.2.10 + Sol's Fish saves + the 0.2.9.x broker route; PROPOSED, staged, not installed)
+
+Plan: `docs/RECONCILE_0.2.11_PLAN.md` (accepted by team-lead 2026-12-04). Branch `claude/naval-0.2.11-reconcile`.
+
+What it merges:
+- main 0.2.10, multi-stop fishing.
+- The N-04b registry guards and N-14 installer retirement.
+- Sol's uncommitted 2026-11-14 versioned Fish save integration and WaterMap cleanup. It came via `claude/sol-fish-save-wip`, whose tree is identical to the preserve-codex snapshot 059af68.
+- The 0.2.9.1 arrow guard installed on the live game, and the 0.2.9.2-0.2.9.11 broker route and fixtures.
+
+Route rule, the one production behavior change beyond the merged lines:
+- The PclReachabilityBroker route needs both scopes, DispatcherBoolean and DispatcherCalleeBoolean (APIShared #202).
+- Without the callee scope, or if its registration is refused, Naval keeps its own 0xE2610 detour, as installed in 0.2.9.1. That keeps the move acknowledgment for valid ship orders.
+- Fallback, decided by team-lead 2026-12-04: when another owner already holds the broker hook (`PclReachabilityBroker.HasRegisteredForeignUnrestrictedTransform`, for example SerpsMods Pathfinding), Naval registers DispatcherBoolean only, the 0.2.9.2 route. A start-up warning, `sea reachability FALLBACK`, names the consequence: valid ship orders on natural sea can get refusal speech (rig run-20261204-050938). Reason: that beats Naval refusing start-up for Pathfinding users if APIShared 0.85.0 ships without #202.
+- New soft `BepInDependency("Pathfinding_Serp")`, so Pathfinding's registration is visible when Naval decides.
+
+Merge resolutions:
+- Sol's hard `BepInDependency("APIShared_Serp", "0.54.0")` replaces the branch's soft one; it also orders LibraryLoaded.
+- The project keeps Sol's compile-time APIShared reference, for VersionedSaveData. The broker binding stays reflection-only; `tests/check_pcl_broker_route.py` now checks that instead of "no APIShared reference".
+- Test lists use the union of both sides.
+- `test-headless.ps1` delegates to the maintained runner (SELFTEST-OWNLAUNCH-01).
+
+Install gate: no install on the live game until a released APIShared contains #202.
+
+Tests:
+- `PclBrokerRouteTests`: legacy route for a broker without the callee scope and without another owner. Legacy route, with the DispatcherBoolean registration released, for a refused callee registration without another owner. DispatcherBoolean only with another owner. Full coverage on both builds.
+- `tests/check_pcl_broker_route.py` checks the rule and the warning.
+- Offline suite 35,027 assertions PASS against APIShared 0.73.4, 0.84.0, ed0c11c and 417c523, including Sol's FishingTests. The plugin compiles against ed0c11c and 417c523 with 0 warnings and 0 errors.
+- APIShared minimum raised to 0.85.0 (`BepInDependency("APIShared_Serp", "0.85.0")`). Sol's versioned Fish saves read `VersionedSaveLoad.MissionSessionId`, which APIShared 0.73.4 (live) and 0.84.0 (rig cohort) lack. The merge's first compile against the rig's 0.84.0 failed with CS1061. Sol's work had declared 0.54.0.
+  - Builds therefore pass `APISharedAssemblyPath` to a 0.85.0 APIShared. `stage_from_commit.py` gains `--apishared-dll` for that.
+  - On an older APIShared, BepInEx skips Naval instead of failing at the first Fish save.
+
 ## 0.2.10 - 2026-10-15 (multi-stop fishing voyage; PROPOSED, not installed)
 
 - Staged from committed source `7ff380d` to ignored `runtime/stage/0.2.10-7ff380d/`; DLL SHA-256 `8C9E7F323955E05963612DA523E0FAB1E77D326FFBDE91FB529A1A75DF442EFF`. Candidate AbiCheck `PASS: 1 assemblies link against SE 2.14.1.0; 1 warnings` (the known shared native site at 0xE2610). The installed 0.2.8 DLL and art were not touched.

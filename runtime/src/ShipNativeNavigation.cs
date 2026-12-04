@@ -150,6 +150,10 @@ namespace ByzantineNaval
             }
             catch { transaction.Dispose(); region.Dispose(); brokerRoute?.Dispose(); throw; }
             brokerRoute?.Enable();
+            if (brokerRoute != null && !brokerRoute.HasCalleeScope)
+                NavalLog.Warn("sea reachability FALLBACK: " + brokerRoute.CalleeGap + "; another mod already holds the 0xE2610 broker hook, " +
+                    "so Naval answers only the input dispatcher's own calls (DispatcherBoolean). Valid ship orders on natural sea can get " +
+                    "refusal speech, because the move stager's check at 0x195F4B stays native, until APIShared ships DispatcherCalleeBoolean (#202).");
             controller.NativeGroupMove = (tribe, x, y, patrol, newOrder) =>
                 nativeGroupMove(IntPtr.Add(image, 0x7CC6720), tribe, (short)x, (short)y, patrol, newOrder ? 1 : 0);
             NavalLog.Info("native navigation extension: cursor target + scoped sea reachability; original input dispatcher retained");

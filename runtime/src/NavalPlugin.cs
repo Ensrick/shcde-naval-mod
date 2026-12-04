@@ -41,13 +41,17 @@ namespace ByzantineNaval
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(ScriptExtenderGuid)]
     [BepInDependency("byzantine.sdk")]
-    // APIShared 0.54.0+ is required (versioned Fish saves). Its LibraryLoaded handler also runs first: the
-    // PclReachabilityBroker accepts registrations only inside APIShared's startup patch window (FWP-COINST-01).
-    [BepInDependency("APIShared_Serp", "0.54.0")]
+    // APIShared 0.85.0+ is required: the versioned Fish saves read VersionedSaveLoad.MissionSessionId, which the
+    // installed 0.73.4 and the rig's 0.84.0 lack (0.2.11 merge; Sol's work declared 0.54.0). Its LibraryLoaded handler
+    // also runs first: the PclReachabilityBroker accepts registrations only inside APIShared's startup patch window.
+    [BepInDependency("APIShared_Serp", "0.85.0")]
     // Load after these when present so the order of the chained editor and sprite hooks is fixed.
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineArmorerUI", BepInDependency.DependencyFlags.SoftDependency)]
+    // 0.2.11: SerpsMods Pathfinding registers its 0xE2610 broker transform in its own LibraryLoaded handler; loading
+    // after it lets the reachability route see that owner (PclBrokerRoute fallback rule).
+    [BepInDependency("Pathfinding_Serp", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class NavalPlugin : BaseUnityPlugin
     {
         public const string Guid = "ByzantineNaval";
