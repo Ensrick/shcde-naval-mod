@@ -41,8 +41,10 @@ for rva in ("0x459D0", "0x8C5F0", "0xDB650"):
     need(f"transaction.AddDetour(" in nav and f"HookTarget.FromRva({rva})" in nav, f"{rva} detour must remain")
 need('[BepInDependency("APIShared_Serp", "0.85.0")]' in plugin,
      "the APIShared_Serp dependency (0.85.0+: Sol's versioned Fish saves read VersionedSaveLoad.MissionSessionId) also orders LibraryLoaded")
-need('[BepInDependency("Pathfinding_Serp", BepInDependency.DependencyFlags.SoftDependency)]' in plugin,
-     "0.2.11: load after SerpsMods Pathfinding so the route sees its broker registration")
+need("Pathfinding_Serp" not in re.sub(r"//[^\n]*", "", plugin),
+     "0.2.11.1: no load-order dependency on SerpsMods Pathfinding (it moved Pathfinding ahead of Landscape themes, 0xD90D0)")
+need('ContainsKey("Pathfinding_Serp")' in nav and "otherOwnerInstalled" in route,
+     "0.2.11.1: an installed SerpsMods Pathfinding counts as another broker owner without forcing the load order")
 need('public const string Guid = "ByzantineNaval";' in plugin and 'NavalPlugin_Guid = "ByzantineNaval"' in tests,
      "plugin GUID and the test's restated owner GUID must match")
 # Sol's Fish saves reference APIShared at compile time (0.85.0+); the broker route itself stays reflection-only, so
@@ -65,11 +67,11 @@ need("if (binding.DispatcherCalleeBoolean == null && !foreign)" in route and "if
 need('NavalLog.Warn("sea reachability FALLBACK: "' in nav and "refusal speech" in nav and "if (brokerRoute != null && !brokerRoute.HasCalleeScope)" in nav,
      "the DispatcherBoolean-only fallback logs a startup warning naming the speech regression")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.11" and "<Version>0.2.11</Version>" in project and 'Version = "0.2.11"' in plugin,
-     "version pins must all be 0.2.11")
+need(version == "0.2.11.1" and "<Version>0.2.11.1</Version>" in project and 'Version = "0.2.11.1"' in plugin,
+     "version pins must all be 0.2.11.1")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
       "plus DispatcherCalleeBoolean when present; reflection-only broker binding; APIShared 0.85.0+ and Pathfinding load order; 0.2.11 fallback rule; route line logged; "
-      "version 0.2.11")
+      "version 0.2.11.1")

@@ -49,14 +49,11 @@ namespace ByzantineNaval
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineArmorerUI", BepInDependency.DependencyFlags.SoftDependency)]
-    // 0.2.11: SerpsMods Pathfinding registers its 0xE2610 broker transform in its own LibraryLoaded handler; loading
-    // after it lets the reachability route see that owner (PclBrokerRoute fallback rule).
-    [BepInDependency("Pathfinding_Serp", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class NavalPlugin : BaseUnityPlugin
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.11";
+        public const string Version = "0.2.11.1";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.

@@ -132,14 +132,19 @@ namespace ByzantineNaval
         // Registers the initially disabled transforms. Must run on the Unity thread inside the
         // LibraryLoaded run, after APIShared's handler (its startup patch window).
         // Returns null with a reason for every refusal or failure; never throws.
-        internal static PclBrokerRoute TryCreate(Assembly api, string ownerGuid, Func<int?> decide, out string reason)
+        // otherOwnerInstalled (0.2.11.1): a known other broker owner is installed but may register after Naval, because
+        // Naval no longer forces the plugin load order (the 0.2.11 soft dependency on Pathfinding_Serp moved Pathfinding
+        // ahead of Landscape themes, which then lost native 0xD90D0; rig run-20261204-073226).
+        internal static PclBrokerRoute TryCreate(Assembly api, string ownerGuid, Func<int?> decide, out string reason,
+            Func<bool> otherOwnerInstalled = null)
         {
             PclBrokerContract.Binding binding;
             try { binding = PclBrokerContract.Resolve(api, out reason); }
             catch (Exception ex) { reason = Failure(ex); return null; }
             if (binding == null) return null;
             return TryCreate(binding, ownerGuid, decide, args => (bool)binding.TryRegister.Invoke(null, args), out reason,
-                () => binding.HasForeignTransform != null && (bool)binding.HasForeignTransform.Invoke(null, new object[] { ownerGuid }));
+                () => (binding.HasForeignTransform != null && (bool)binding.HasForeignTransform.Invoke(null, new object[] { ownerGuid })) ||
+                    otherOwnerInstalled?.Invoke() == true);
         }
 
         // register receives TryRegister's seven arguments (owner, id, order, scope, transform, out

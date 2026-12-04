@@ -147,6 +147,11 @@ need("BrokerResultObserver.ScopeCensus" in census_mode and "REACHABILITY-CENSUS-
      "census mode: scope census, return-RVA -1 positive control, periodic and quit lines")
 need("HeadlessReachabilityCensus.Create(navigation);" in plugin_src and "reachabilityCensus?.Tick();" in plugin_src,
      "the census mode is created in Naval's LibraryLoaded start-up and ticked by the per-frame driver")
+# 0.2.11.1: one land release on the reloaded world (natural PCL 0 sea).
+need("POSTLOAD-LAND-RELEASE ship_tile_pcl=" in fixture and "else if (stage == 44)" in fixture
+     and "CheckReleaseCursor(380, 410, false);" in fixture.split("else if (stage == 44)", 1)[-1]
+     and "Ship moved after the post-load land order" in fixture,
+     "a post-load land release must read the refusal cursor and leave the ship in place")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)

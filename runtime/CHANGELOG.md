@@ -3,6 +3,22 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.11.1 - 2026-12-04 (no load-order dependency on Pathfinding; post-load land-release check; PROPOSED, staged, not installed)
+
+- Why: rig run-20261204-073226 ran 0.2.11 on APIShared ed0c11c with the SerpsMods develop pack (without Bugfixes and QoL), on the fallback route.
+- 0.2.11's soft `BepInDependency("Pathfinding_Serp")` moved Pathfinding from load position #38 to #23, ahead of Landscape themes.
+  - Both need native 0xD90D0: Landscape themes guards and detours it itself, and APIShared's `Pathfinding.TileRefresh` broker needs it for Pathfinding. Whoever loads first wins.
+  - With Pathfinding first, Landscape themes failed with "Native terrain observer site already patched", and every map kept the stock ground.
+  - The earlier order explains Pathfinding's three init failures in every previous rig run. The rig probe logged `RIG_APISHARED_REFUSAL Pathfinding.TileRefresh UnexpectedBytes` at 0xD90D0 in run-20261204-063038.
+- Fix: the soft dependency is removed. An installed `Pathfinding_Serp` (`Chainloader.PluginInfos`) now counts as another broker owner for the fallback rule, as well as the broker query, so no load order is forced.
+- Same run: with Pathfinding fully initialized, the pre-reload land and river release cursor read valid (107/error 0). The ships did not move (Naval answered `seaReachable=False`). Cause:
+  - Pathfinding's replacement of the dispatcher's tile-pair check 0xE2CA0 (called at 0x8F350) authorizes equal positive regions.
+  - The fixture's pre-reload painted sea shares land's PCL 1.
+- New `POSTLOAD-LAND-RELEASE` check after the Shift-queue leg:
+  - one land order at 380,410 on the reloaded world, where the sea is natural PCL 0;
+  - `CURSOR-RELEASE` must read 172 with -10, and the ship must not move.
+- Tests: the source checks are updated, and `tests/check_pcl_broker_route.py` refuses a `Pathfinding_Serp` load dependency. Offline suite 35,027 assertions PASS. The plugin compiles against 417c523 with 0 warnings and 0 errors.
+
 ## 0.2.11 - 2026-12-04 (one line again: main 0.2.10 + Sol's Fish saves + the 0.2.9.x broker route; PROPOSED, staged, not installed)
 
 Plan: `docs/RECONCILE_0.2.11_PLAN.md` (accepted by team-lead 2026-12-04). Branch `claude/naval-0.2.11-reconcile`.

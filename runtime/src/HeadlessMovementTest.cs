@@ -593,6 +593,21 @@ namespace ByzantineNaval
                         if (NativeUnit.Chebyshev(mover->r_CurrentTilePositionX, mover->r_CurrentTilePositionY, firstBerthX, firstBerthY) <= 1) sawQueuedCorner = true;
                         if (NativeUnit.IsMoving(mover) || mover->r_CurrentTilePositionX != 438 || mover->r_CurrentTilePositionY != 425) return;
                         Require(sawQueuedCorner, "Queued move skipped its first waypoint");
+                        // 0.2.11.1: one land order on the reloaded world (natural PCL 0 sea), where SerpsMods Pathfinding's
+                        // 0xE2CA0 replacement no longer finds a shared positive region. Before the reload the painted
+                        // sea shares land's PCL 1, so with Pathfinding active the pre-load land cursor reads valid.
+                        postLoadLandPositions = Positions(collisionMover);
+                        ClickMove(380, 410);
+                        stage = 44; next = now + 2;
+                    }
+                    else if (stage == 44)
+                    {
+                        GameUnit* mover = NativeUnit.Alive(collisionMover);
+                        Note($"POSTLOAD-LAND-RELEASE ship_tile_pcl={(mover == null ? "n/a" : input.TilePclForTest((int)mover->r_CurrentPositionTileId).ToString())} " +
+                            $"land_tile_pcl={input.TilePclForTest((int)GameTileManagerAPI.Instance.GetTileId(380, 410))} " +
+                            $"pathfinding={BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")}");
+                        CheckReleaseCursor(380, 410, false);
+                        Require(postLoadLandPositions == Positions(collisionMover), "Ship moved after the post-load land order");
                         Finish(true, "Dromon/Dhow/Cog: full modern and classic native clicks, " + observations + ", native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
                     }
                 }
@@ -637,6 +652,8 @@ namespace ByzantineNaval
             Check(brokerVerdict != "FAIL", "The move stager's 0xE2610 input at 0x195F4B was not 1 for the valid post-load ship order");
         }
         private string Positions() => string.Join(";", ids.Select(id => { GameUnit* u = NativeUnit.Alive(id); Require(u != null, "Ship vanished"); return $"{id}:{u->r_CurrentWorldPositionX},{u->r_CurrentWorldPositionY}"; }));
+        private string postLoadLandPositions;
+        private string Positions(int id) { GameUnit* u = NativeUnit.Alive(id); Require(u != null, "Ship vanished"); return $"{id}:{u->r_CurrentWorldPositionX},{u->r_CurrentWorldPositionY}"; }
         private void CheckHullSeparation()
         {
             var all = new System.Collections.Generic.HashSet<long>();

@@ -100,8 +100,10 @@ namespace ByzantineNaval
             // owns 0xE2610 and this plugin installs no entry detour there. Any refusal keeps the
             // 0.2.9.1 path below unchanged, including its prologue check.
             inputScopeAnswer = InputScopeReachable;
+            // SerpsMods Pathfinding owns a broker transform for 0xE2610; it may register after this plugin.
             brokerRoute = PclBrokerRoute.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid,
-                () => PclBrokerRoute.Decide(inputDepth, inputScopeAnswer), out string brokerRefusal);
+                () => PclBrokerRoute.Decide(inputDepth, inputScopeAnswer), out string brokerRefusal,
+                () => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp"));
             if (brokerRoute == null)
                 Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
             Verify(0xDB650, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57");
