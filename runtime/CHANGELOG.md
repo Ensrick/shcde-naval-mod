@@ -3,6 +3,19 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.8 - 2026-12-04 (movement fixture: post-load speech control, post-load target, queue berth; PROPOSED, staged, not installed)
+
+- Production behavior is unchanged; only the fixture changes.
+- Why: on 0.2.9.7, run-20261204-045109 (APIShared 417c523 + nobqol pack) judged the first order after the reload on natural PCL 0 for the first time: `ship_tile_pcl=0 target_tile_pcl=0`, `args=1/0/0/0`, `b195F4B last=0/1`. Native 0xE2610 returned 0 there, and Naval's DispatcherCalleeBoolean transform made it 1.
+  - The same order logged no voice post of any type (`speech=accepted=0 refused=0 other=0 hist=`). The fixture judged that silence as FAIL only because the pre-load controls had proved speech observable in the first session.
+- After the restored voyage, a stock Archer order back to 376,412 (stages 40-41) logs `SPEECH-POSTLOAD-CONTROL ... observable=yes|no`. The post-load ship-order speech is judged only when that control reached the observer. Otherwise it is `UNOBSERVED`. The 0x195F4B result is judged either way.
+- The post-load control also logs its own 0x195F4B result and args. A stock selection is outside Naval's owned-ship scope, so that result shows native behavior outside the scope.
+- Speech window: 0.2.9.7 judged the post-load order 1 s after its click. The first order uses 3 s, and APIShared's UnitVoice registrations persist across sessions (they are only gated by the mission session). The post-load order now goes to its own sea target 421,430, on the restored voyage's path, with a 3 s window. The Shift-queue legs (405,425, then Shift 438,425) follow from there, so the ship is still under way when the Shift click lands.
+- Shift queue: the first leg is judged at the berth Naval planned for 405,425, read from the unit's target tile and logged as `SHIFT-FIRST-LEG requested=405,425 berth=x,y offset=n`. It is no longer judged within 1 tile of 405,425 itself.
+  - In both 0.2.9.7 runs the cog stopped at 402,421, and the hull berth moved to 408,428. In October the cog stopped at 398,414.
+  - The ship reached that berth, and the queued order to 438,425 followed when it arrived. That happened on the native queue (run-20261204-045557, new=False at t604) and with Pathfinding's queue (run-20261204-045109, t619) alike. The 'skipped its first waypoint' FAIL came from that geometry, not from the queue.
+- Tests: `tests/check_headless_fixture.py` RED on 0.2.9.7, GREEN here. Offline suite 34,897 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.7 - 2026-12-04 (movement fixture: judged post-load order on rebuilt PCLs, sea-cleanup diagnostics, Pathfinding-aware Shift queue; PROPOSED, staged, not installed)
 
 - Production behavior unchanged. `ShipNativeNavigation` only also counts how often native terrain validation (0x182EE6) reached one watched stock unit (`WatchUnitId`, test-only), and how often on PCL 0.

@@ -1,4 +1,4 @@
-"""Source check for the native movement fixture (0.2.9.7, FWP-COINST-01 / APIShared #200 acceptance).
+"""Source check for the native movement fixture (0.2.9.8, FWP-COINST-01 / APIShared #200 acceptance).
 
 RED on 0.2.9.3 (392e429: Preview-only speech hook, direct Start-Process launch). 0.2.9.4 (342c47b) is RED
 on the 0.2.9.5 checks: the ship-cursor check aborted before the speech and 0x195F4B checks (rig N1 runs
@@ -9,7 +9,9 @@ EngineInterface.LoadSaveFile left APIShared's AiMilitary without its prepared st
 without ticks. 0.2.9.6 (6be8ec3) is RED on the 0.2.9.7 checks: its only judged ship order ran on painted sea
 (PCL 1, args 1/1/1/0), the post-load order on the rebuilt table was not judged, Pathfinding's own Shift queue
 failed the native-waypoint check (run-20261204-040212) and the sea-cleanup control aborted the run without
-diagnostics (run-20261204-041046). GREEN on 0.2.9.7.
+diagnostics (run-20261204-041046). 0.2.9.7 (7a50526) is RED on the 0.2.9.8 check: it judged post-load speech by the
+pre-load controls although no voice post of any type reached the observer after the reload (run-20261204-045109).
+GREEN on 0.2.9.8.
 Usage: py -3 runtime/tests/check_headless_fixture.py
 """
 import re
@@ -112,6 +114,13 @@ need("if (WatchUnitId != 0 && id == WatchUnitId) CountWatched(id);" in read("src
      "native terrain validation of the watched stock unit is counted")
 need('Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")' in fixture and "if (!pathfindingQueue) Require(both" in fixture
      and "SHIFT-QUEUE owner=" in fixture, "with Pathfinding_Serp loaded the Shift queue is judged by the visited destinations")
+# 0.2.9.8: post-load speech is judged only after a post-load stock control proved it observable.
+stage41 = fixture.split("else if (stage == 41)", 1)[1].split("else if (stage == 22)")[0] if "else if (stage == 41)" in fixture else ""
+need("postLoadSpeechObservable = speech.Ledger.Mark > postLoadControlMark;" in stage41 and "SPEECH-POSTLOAD-CONTROL" in stage41
+     and "stage = 40;" in fixture and "!postLoadSpeechObservable && ship.Total == 0" in post,
+     "post-load ship-order speech is judged only when a post-load archer control reached the observer")
+need("SHIFT-FIRST-LEG requested=405,425" in fixture and "Chebyshev(mover->r_CurrentTilePositionX, mover->r_CurrentTilePositionY, firstBerthX, firstBerthY) <= 1" in fixture,
+     "the Shift queue's first leg is judged at the berth Naval planned for it")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
@@ -119,4 +128,4 @@ print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
       "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
-      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE")
+      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL")

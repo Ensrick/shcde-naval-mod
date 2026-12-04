@@ -27,10 +27,14 @@ namespace ByzantineNaval
     // 0.2.9.7: the first order on the reloaded world is judged like the first order (POSTLOAD-ORDER: speech,
     // 0x195F4B result/args, tile PCLs); the sea-cleanup control is a recorded check with SEA-CLEANUP
     // diagnostics; with SerpsMods Pathfinding loaded the Shift queue is judged by the visited destinations.
+    // 0.2.9.8: a stock Archer order after the reload (SPEECH-POSTLOAD-CONTROL) decides whether post-load speech is
+    // observable; without it the post-load ship-order speech is UNOBSERVED rather than FAIL.
     internal sealed unsafe class HeadlessMovementTest
     {
         internal const int MoveStagerReturnRva = 0x195F4B;
         internal const int CursorFlagReturnRva = 0x8F1C4;
+        // 0.2.9.8: the post-load order's sea target, a tile of the restored voyage's own path (RESTORED-VOYAGE 421,430).
+        private const int PostLoadX = 421, PostLoadY = 430;
         private readonly ShipController controller;
         private readonly ShipNativeNavigation input;
         private readonly HeadlessOrderInput orderInput;
@@ -43,7 +47,9 @@ namespace ByzantineNaval
         private int controlArcher, controlCatapult;
         private long controlMark, shipOrderMark, landOrderMark, postLoadMark;
         private SpeechLedger.Counts archerControl, catapultControl;
-        private bool speechObservable, shipOrderChecked, landOrderChecked;
+        private bool speechObservable, shipOrderChecked, landOrderChecked, postLoadSpeechObservable;
+        private long postLoadControlMark;
+        private int firstBerthX = 405, firstBerthY = 425;
         private float shipOrderEvaluateAt;
         private string observations = "";
         private int expectedReleases;
@@ -511,21 +517,56 @@ namespace ByzantineNaval
                         }
                         Check(stray == null, "Ship terrain override leaked to an ordinary catapult on sea, or native cleanup did not remove it");
                         Director.instance.SetEngineFrameRate(previousFrameRate);
-                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
+                        // 0.2.9.8: prove unit speech observable on the reloaded world before judging the post-load order.
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { controlArcher });
                         deadline = now + 300;
-                        stage = 22; next = now + 1; Note("SAVE/LOAD/Pause/speed voyage arrived correctly");
+                        stage = 40; next = now + 1; Note("SAVE/LOAD/Pause/speed voyage arrived correctly");
+                    }
+                    else if (stage == 40)
+                    {
+                        Require(NativeUnit.Alive(controlArcher) != null, "The archer speech control did not survive the reload");
+                        Require(GamePlayerManagerAPI.Instance.GetSelectedChimps().Single().UnitId == controlArcher, "Post-load archer control selection failed");
+                        postLoadControlMark = speech.Ledger.Mark;
+                        broker?.Reset();
+                        orderInput.Click(376, 412); // Back to its spawn tile; ReleaseCount counts only ship selections.
+                        stage = 41; next = now + 3;
+                    }
+                    else if (stage == 41)
+                    {
+                        SpeechLedger.Counts archer = speech.Ledger.Count(postLoadControlMark, (int)eChimps.CHIMP_TYPE_ARCHER);
+                        postLoadSpeechObservable = speech.Ledger.Mark > postLoadControlMark;
+                        Note($"SPEECH-POSTLOAD-CONTROL unit=archer type={(int)eChimps.CHIMP_TYPE_ARCHER} {archer} all={speech.Ledger.Count(postLoadControlMark, null)} " +
+                            $"hist={speech.Ledger.Histogram(postLoadControlMark)} observable={(postLoadSpeechObservable ? "yes" : "no")} " +
+                            $"b195F4B={(broker == null ? "unbound" : broker.Counts + $" args={broker.LastPlayer}/{broker.LastFirst}/{broker.LastSecond}/{broker.LastMode}")} {speech.State}");
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { collisionMover });
+                        stage = 22; next = now + 1;
                     }
                     else if (stage == 22)
                     {
-                        // The first order on the reloaded world, whose PCL table the native load rebuilt.
+                        // The first order on the reloaded world, whose PCL table the native load rebuilt. Its own sea
+                        // target (on the restored voyage's path) and the same 3 s speech window as the first order;
+                        // the Shift-queue legs follow from there, so the ship is still under way for them.
                         postLoadMark = speech.Ledger.Mark;
                         broker?.Reset();
-                        ClickMove(405, 425);
-                        stage = 23; next = now + 1;
+                        ClickMove(PostLoadX, PostLoadY);
+                        stage = 23; next = now + 3;
                     }
                     else if (stage == 23)
                     {
                         EvaluatePostLoadOrder();
+                        ClickMove(405, 425);
+                        stage = 43; next = now + 1;
+                    }
+                    else if (stage == 43)
+                    {
+                        // The first leg goes to the berth Naval chose for 405,425. An anchored ship nearby displaces it
+                        // (2026-12-04 runs: cog stopped at 402,421, berth 408,428), so the queue is judged against that berth.
+                        GameUnit* leg = NativeUnit.Alive(collisionMover);
+                        Require(leg != null, "Queued-move ship vanished");
+                        firstBerthX = leg->r_TargetTilePositionX; firstBerthY = leg->r_TargetTilePositionY;
+                        Note($"SHIFT-FIRST-LEG requested=405,425 berth={firstBerthX},{firstBerthY} " +
+                            $"offset={NativeUnit.Chebyshev(firstBerthX, firstBerthY, 405, 425)}");
+                        Require(NativeUnit.Chebyshev(firstBerthX, firstBerthY, 405, 425) <= 18, "First queued leg berth is not near its requested destination");
                         expectedReleases++;
                         orderInput.Click(438, 425, queue: true);
                         stage = 24;
@@ -547,7 +588,7 @@ namespace ByzantineNaval
                     else if (stage == 25)
                     {
                         GameUnit* mover = NativeUnit.Alive(collisionMover);
-                        if (NativeUnit.Chebyshev(mover->r_CurrentTilePositionX, mover->r_CurrentTilePositionY, 405, 425) <= 1) sawQueuedCorner = true;
+                        if (NativeUnit.Chebyshev(mover->r_CurrentTilePositionX, mover->r_CurrentTilePositionY, firstBerthX, firstBerthY) <= 1) sawQueuedCorner = true;
                         if (NativeUnit.IsMoving(mover) || mover->r_CurrentTilePositionX != 438 || mover->r_CurrentTilePositionY != 425) return;
                         Require(sawQueuedCorner, "Queued move skipped its first waypoint");
                         Finish(true, "Dromon/Dhow/Cog: full modern and classic native clicks, " + observations + ", native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
@@ -580,11 +621,12 @@ namespace ByzantineNaval
         private void EvaluatePostLoadOrder()
         {
             SpeechLedger.Counts ship = speech.Ledger.Count(postLoadMark, ShipCatalog.CarrierChimp);
-            string speechVerdict = !speechObservable && ship.Total == 0 ? "UNOBSERVED" : ship.Accepted > 0 && ship.Refused == 0 ? "PASS" : "FAIL";
+            // Judged only when the post-load archer control reached the observer on this reloaded world.
+            string speechVerdict = !postLoadSpeechObservable && ship.Total == 0 ? "UNOBSERVED" : ship.Accepted > 0 && ship.Refused == 0 ? "PASS" : "FAIL";
             string brokerVerdict = broker == null ? "UNBOUND" : broker.Verdict();
             GameUnit* mover = NativeUnit.Alive(collisionMover);
-            int target = (int)GameTileManagerAPI.Instance.GetTileId(405, 425);
-            Note($"POSTLOAD-ORDER target=405,425 speech={ship} hist={speech.Ledger.Histogram(postLoadMark)} speech_verdict={speechVerdict} " +
+            int target = (int)GameTileManagerAPI.Instance.GetTileId(PostLoadX, PostLoadY);
+            Note($"POSTLOAD-ORDER target={PostLoadX},{PostLoadY} speech={ship} hist={speech.Ledger.Histogram(postLoadMark)} speech_verdict={speechVerdict} " +
                 $"b195F4B={(broker == null ? "unbound" : broker.Counts + $" args={broker.LastPlayer}/{broker.LastFirst}/{broker.LastSecond}/{broker.LastMode}")} " +
                 $"b195F4B_verdict={brokerVerdict} ship_tile_pcl={(mover == null ? "n/a" : input.TilePclForTest((int)mover->r_CurrentPositionTileId).ToString())} " +
                 $"target_tile_pcl={input.TilePclForTest(target)}");
