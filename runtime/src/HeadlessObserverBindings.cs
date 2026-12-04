@@ -201,6 +201,8 @@ namespace ByzantineNaval
         internal object Registration;
         internal long Calls, Ones, Zeros, Others, CalleeFlagged;
         internal int LastOriginal = int.MinValue, LastCurrent = int.MinValue;
+        // Arguments of the last observed query at the site: player (movement class), first, second, mode.
+        internal int LastPlayer = int.MinValue, LastFirst = int.MinValue, LastSecond = int.MinValue, LastMode = int.MinValue;
         internal bool HasCalleeFlag { get; private set; }
         internal string Describe => binding.Describe;
 
@@ -251,6 +253,10 @@ namespace ByzantineNaval
             internal static readonly IntGetter<T> ReturnRva = Int("NativeReturnRva");
             internal static readonly IntGetter<T> Original = Int("OriginalResult");
             internal static readonly IntGetter<T> Current = Int("CurrentResult");
+            internal static readonly IntGetter<T> Player = Int("Player");
+            internal static readonly IntGetter<T> First = Int("FirstComponent");
+            internal static readonly IntGetter<T> Second = Int("SecondComponent");
+            internal static readonly IntGetter<T> Mode = Int("Mode");
             internal static readonly BoolGetter<T> Callee = Bool("IsDispatcherCalleeBoolean");
             private static IntGetter<T> Int(string name) =>
                 (IntGetter<T>)Delegate.CreateDelegate(typeof(IntGetter<T>), typeof(T).GetProperty(name).GetGetMethod());
@@ -281,6 +287,10 @@ namespace ByzantineNaval
             if (Getters<T>.Callee != null && Getters<T>.Callee(ref query)) Interlocked.Increment(ref CalleeFlagged);
             Volatile.Write(ref LastOriginal, Getters<T>.Original(ref query));
             Volatile.Write(ref LastCurrent, current);
+            Volatile.Write(ref LastPlayer, Getters<T>.Player(ref query));
+            Volatile.Write(ref LastFirst, Getters<T>.First(ref query));
+            Volatile.Write(ref LastSecond, Getters<T>.Second(ref query));
+            Volatile.Write(ref LastMode, Getters<T>.Mode(ref query));
         }
 
         internal void Reset()
@@ -288,6 +298,8 @@ namespace ByzantineNaval
             Interlocked.Exchange(ref Calls, 0); Interlocked.Exchange(ref Ones, 0); Interlocked.Exchange(ref Zeros, 0);
             Interlocked.Exchange(ref Others, 0); Interlocked.Exchange(ref CalleeFlagged, 0);
             Volatile.Write(ref LastOriginal, int.MinValue); Volatile.Write(ref LastCurrent, int.MinValue);
+            Volatile.Write(ref LastPlayer, int.MinValue); Volatile.Write(ref LastFirst, int.MinValue);
+            Volatile.Write(ref LastSecond, int.MinValue); Volatile.Write(ref LastMode, int.MinValue);
         }
 
         // AnyRva observers only: start (clearing the trail) or stop recording.
@@ -317,6 +329,7 @@ namespace ByzantineNaval
         internal string Summary(string verdict) =>
             $"BROKER-{Rva:X} bound=true calls={Interlocked.Read(ref Calls)} ones={Interlocked.Read(ref Ones)} zeros={Interlocked.Read(ref Zeros)} " +
             $"others={Interlocked.Read(ref Others)} last={Volatile.Read(ref LastOriginal)}/{Volatile.Read(ref LastCurrent)} " +
+            $"args={Volatile.Read(ref LastPlayer)}/{Volatile.Read(ref LastFirst)}/{Volatile.Read(ref LastSecond)}/{Volatile.Read(ref LastMode)} " +
             $"callee={(HasCalleeFlag ? Interlocked.Read(ref CalleeFlagged).ToString() : "n/a")} verdict={verdict}";
 
         // PASS: every observed query in the window returned 1. FAIL: any 0. NOT-REACHED: none observed.

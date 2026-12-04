@@ -1,8 +1,12 @@
-"""Source check for the native movement fixture (0.2.9.5, FWP-COINST-01 / APIShared #200 acceptance).
+"""Source check for the native movement fixture (0.2.9.6, FWP-COINST-01 / APIShared #200 acceptance).
 
 RED on 0.2.9.3 (392e429: Preview-only speech hook, direct Start-Process launch). 0.2.9.4 (342c47b) is RED
 on the 0.2.9.5 checks: the ship-cursor check aborted before the speech and 0x195F4B checks (rig N1 runs
-run-20261204-025203 and -025654), and no line said which answer set the cursor. GREEN on 0.2.9.5.
+run-20261204-025203 and -025654), and no line said which answer set the cursor. 0.2.9.5 (9afb9ad) is RED
+on the 0.2.9.6 checks: its synthetic hover made no reachability query on that rig (trail=none, naval=0;
+run-20261204-031952) yet failed the cursor, the ground-route check ran before any release, and the direct
+EngineInterface.LoadSaveFile left APIShared's AiMilitary without its prepared state and the simulation
+without ticks. GREEN on 0.2.9.6.
 Usage: py -3 runtime/tests/check_headless_fixture.py
 """
 import re
@@ -61,12 +65,14 @@ need('ReachabilityRoute.StartsWith("sea reachability route: broker"' in fixture,
      "the broker observer may register only on Naval's broker route")
 # 0.2.9.5: pre-order checks are recorded, never abort before the ship order; diagnostics per ship hover.
 pre_order = fixture.split("CheckMovementCursor(true);")[1].split("ClickMove(targetX, targetY);")[0] if "CheckMovementCursor(true);" in fixture else ""
-need("Require(" not in pre_order and "Check(input.GroundRouteChecks > 0" in pre_order,
-     "between the ship-cursor check and the first ship order nothing may abort (Check, not Require)")
+need("Require(" not in pre_order, "between the ship-cursor check and the first ship order nothing may abort (Check, not Require)")
+stage3 = fixture.split("EvaluateShipOrder();", 1)[1].split("shipOrderChecked = true;")[0] if "EvaluateShipOrder();" in fixture else ""
+need("CheckReleaseCursor(targetX, targetY, true);" in stage3 and "Check(input.GroundRouteChecks > 0" in stage3,
+     "0.2.9.6: the first release judges the sea cursor and the ground-route check runs after it")
 cursor = fixture.split("private void CheckMovementCursor(bool ships)")[1].split("private void Finish(")[0] if "private void CheckMovementCursor(bool ships)" in fixture else ""
 ship_part = cursor.split("continue;")[-1] if "continue;" in cursor else ""
-need("Check(agrees," in ship_part and "Require(" not in ship_part,
-     "a ship-cursor disagreement is recorded with Check, not thrown")
+need("if (evaluated) Check(agrees," in ship_part and "Require(" not in ship_part and "HOVER-NOT-EVALUATED" in ship_part,
+     "a ship hover is judged only when it made a reachability query; otherwise HOVER-NOT-EVALUATED")
 need("CURSOR-SHIP at=" in ship_part and "input.ConnectivityChecks - checksBefore" in ship_part and "cursorBroker.Counts" in ship_part
      and "input.LastAnswer" in ship_part, "each ship hover logs CURSOR-SHIP with Naval's answer and the 0x8F1C4 broker result")
 need("CursorFlagReturnRva = 0x8F1C4" in fixture and "CURSOR-ROUTE" in fixture, "cursor observer targets return 0x8F1C4 and logs its route")
@@ -77,10 +83,23 @@ need("hoverTrail?.Record(true);" in ship_part and "finally { hoverTrail?.Record(
      "the all-sites trail records only during a ship hover probe and is bounded")
 need("IdFor(rva)" in bindings and 'rva == 0x195F4B ? RegistrationId' in bindings,
      "broker observers register one id per site, keeping the 0x195F4B id")
+# 0.2.9.6: release cursor checks at land and river, stock load route, restored-voyage progress.
+need("CheckReleaseCursor(380, 410, false);" in fixture and "CheckReleaseCursor(430, 401, false);" in fixture
+     and "CURSOR-RELEASE at=" in fixture, "land and river releases must be judged by their release cursor")
+need("LastReleaseCursorFile = LastCursorFile;" in read("src/ShipNativeNavigation.cs"), "the release cursor is captured at the release")
+need("EngineInterface.LoadSaveFile(" not in fixture and "EditorDirector.instance.loadSaveGame(header.filePath, header.standAlone_filename, header);" in fixture
+     and "EditorDirector.instance.stopGameSim();" in fixture and "Require(Director.instance.SimRunning" in fixture,
+     "the save must be loaded through the stock in-game route and leave a running simulation")
+load = fixture.split("var header = MapFileManager", 1)[1].split("stage = 18;")[0] if "var header = MapFileManager" in fixture else ""
+need(load != "" and "lock (" not in load, "the stock load runs without the engine lock")
+need("RESTORED-VOYAGE tile=" in fixture and "LOAD-ROUTE stock" in fixture, "restored voyage progress and the load route are logged")
+need("SHIP-ORDER-PCL ship_tile_pcl=" in fixture and "args={Volatile.Read(ref LastPlayer)}" in bindings,
+     "the ship order logs the native tile PCLs and the 0x195F4B query arguments")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with -GameDir; UnitVoiceEvents Post-only "
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
-      "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer")
+      "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
+      "stock load route and RESTORED-VOYAGE progress")

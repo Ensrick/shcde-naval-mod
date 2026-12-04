@@ -19,6 +19,11 @@ namespace ByzantineNaval
     // (CHECK-FAIL, final verdict FAIL) instead of aborting, so the speech and 0x195F4B checks still run.
     // Each ship hover logs a CURSOR-SHIP line: Naval's answer and the broker's final result at 0x8F1C4,
     // the dispatcher's direct E2610 call that sets the cursor move flag.
+    // 0.2.9.6: the ship cursor is judged at the real input releases (CURSOR-RELEASE), because the
+    // synthetic hover probe made no reachability query at all on the 2026-12-04 rig stack; such a hover
+    // is reported HOVER-NOT-EVALUATED instead of failing. The ground-route check moved after the first
+    // release. The save is loaded through the stock in-game route (EditorDirector.loadSaveGame), not a
+    // direct EngineInterface.LoadSaveFile, and the restored voyage logs RESTORED-VOYAGE progress.
     internal sealed unsafe class HeadlessMovementTest
     {
         internal const int MoveStagerReturnRva = 0x195F4B;
@@ -54,7 +59,7 @@ namespace ByzantineNaval
         private int targetX = 435, targetY = 412, pass;
         private string stoppedPositions;
         private readonly int[] ids = new int[3];
-        private float next, deadline;
+        private float next, deadline, nextVoyageNote;
         private bool done;
         private Type counterType;
         internal static HeadlessMovementTest Create(ShipController controller, ShipNativeNavigation input, ShipCrewRequirement crew)
@@ -131,12 +136,24 @@ namespace ByzantineNaval
                     string save = Path.Combine(Path.GetDirectoryName(result), "moving-ship.sav");
                     Require(EngineInterface.SaveSaveGame(save, 405, 435, 405, 435), "Native save failed");
                     lock (controller.EngineLock)
-                    {
                         Require(GameTribeManagerAPI.Instance.Stop(NativeUnit.Alive(collisionMover)->r_TribeId), "Pre-load Stop failed");
-                        EngineInterface.LoadSaveFile(save);
-                    }
+                    // The stock in-game Load (HUD_IngameMenu/KeyManager, as harness scenario S5 uses it): unpause,
+                    // stop the simulation, clear the game members, load, then the delayed objective panel. Main
+                    // thread, no engine lock held. A direct EngineInterface.LoadSaveFile bypasses the managed load
+                    // operation that APIShared's mission lifecycle tracks (2026-12-04 rig, AiMilitary OnLoaded).
+                    var header = MapFileManager.Instance.GetFileInfoFromFileName(save, save, 0, false);
+                    Require(header != null, "The header parser returned no header for the written save");
+                    int ticksBefore = Director.instance.getSimTickCount();
+                    Director.instance.SetPausedState(false);
+                    EditorDirector.instance.stopGameSim();
+                    Platform_Multiplayer.Instance.gameMembers = null;
+                    EditorDirector.instance.loadSaveGame(header.filePath, header.standAlone_filename, header);
+                    MainViewModel.Instance.InitObjectiveGoodsPanelDelayed();
+                    Require(Director.instance.SimRunning, "The stock load route left no running simulation");
                     Director.instance.ClearWaitCursor();
-                    stage = 18; next = now + 2; Note("Saved a moving ship, stopped it, and loaded the actual native save file"); return;
+                    stage = 18; next = now + 2;
+                    Note($"LOAD-ROUTE stock loadSaveGame sim_running=true tick_before={ticksBefore} tick_after={Director.instance.getSimTickCount()}");
+                    Note("Saved a moving ship, stopped it, and loaded the actual native save file"); return;
                 }
                 lock (controller.EngineLock)
                 {
@@ -251,7 +268,6 @@ namespace ByzantineNaval
                         Require(FatControler.instance.getChimpActionText(state, false) != "At anchor", "Stock status text was overwritten");
                         Note("Native crew query: ships=0/0/0; ordinary Catapult=2. Ship-specific status text passed.");
                         CheckMovementCursor(true);
-                        Check(input.GroundRouteChecks > 0, "Real sea did not exercise native siege ground-route validation");
                         tribe = NativeUnit.Alive(ids[0])->r_TribeId; // Selection creates/reassigns the native tribe.
                         shipOrderMark = speech.Ledger.Mark;
                         broker?.Reset();
@@ -266,6 +282,8 @@ namespace ByzantineNaval
                         {
                             if (now < shipOrderEvaluateAt) return;
                             EvaluateShipOrder();
+                            CheckReleaseCursor(targetX, targetY, true);
+                            Check(input.GroundRouteChecks > 0, "Real sea did not exercise native siege ground-route validation by the first release");
                             shipOrderChecked = true;
                         }
                         else if (speechObservable)
@@ -350,6 +368,7 @@ namespace ByzantineNaval
                         Require(stoppedPositions == Positions(), "Ship moved after land order");
                         if (!landOrderChecked)
                         {
+                            CheckReleaseCursor(380, 410, false);
                             landOrderChecked = true; // Informational: whether native refuses an unreachable ship order by speech is unverified.
                             Note($"SPEECH-LAND-ORDER type={ShipCatalog.CarrierChimp} {speech.Ledger.Count(landOrderMark, ShipCatalog.CarrierChimp)} all={speech.Ledger.Count(landOrderMark, null)}");
                         }
@@ -360,6 +379,7 @@ namespace ByzantineNaval
                     else if (stage == 8)
                     {
                         Require(stoppedPositions == Positions(), "Ship moved after river order");
+                        CheckReleaseCursor(430, 401, false);
                         Require(crewRequirement.ReadNativeRequired(controlId) == 2, "Stock Catapult crew changed");
                         Require(NativeUnit.Alive(controlId)->r_CurrentTilePositionX == 380, "Stock Catapult moved");
                         foreach (int id in ids)
@@ -464,6 +484,12 @@ namespace ByzantineNaval
                     {
                         GameUnit* mover = NativeUnit.Alive(collisionMover);
                         Require(mover != null, "Saved ship was deleted during its restored voyage");
+                        if (now >= nextVoyageNote)
+                        {
+                            nextVoyageNote = now + 5;
+                            Note($"RESTORED-VOYAGE tile={mover->r_CurrentTilePositionX},{mover->r_CurrentTilePositionY} target=405,435 moving={NativeUnit.IsMoving(mover)} " +
+                                $"index={mover->r_CurrentPathPlanIndex}/{mover->r_PathPlanLength} sim_tick={Director.instance.getSimTickCount()} paused={Director.instance.Paused}");
+                        }
                         if (NativeUnit.IsMoving(mover)) return;
                         Require(mover->r_CurrentTilePositionX == 405 && mover->r_CurrentTilePositionY == 435, "Saved voyage did not reach destination after speed change");
                         Require(input.TerrainDomainChecks > 0, "Restored sea did not exercise native terrain-domain validation");
@@ -513,6 +539,12 @@ namespace ByzantineNaval
             string speechVerdict = !speechObservable && ship.Total == 0 ? "UNOBSERVED" : ship.Accepted > 0 && ship.Refused == 0 ? "PASS" : "FAIL";
             Note($"SPEECH-SHIP-ORDER type={ShipCatalog.CarrierChimp} {ship} all={speech.Ledger.Count(shipOrderMark, null)} hist={speech.Ledger.Histogram(shipOrderMark)} verdict={speechVerdict}");
             string brokerVerdict = broker == null ? "UNBOUND" : broker.Verdict();
+            // The stager's 0xE2610 inputs come from the native PCL table: native returns `first` when both
+            // components are equal and 0 when either is 0 (static read of 0xE2641..0xE265A).
+            GameUnit* lead = NativeUnit.Alive(ids[0]);
+            int targetTile = (int)GameTileManagerAPI.Instance.GetTileId(targetX, targetY);
+            Note($"SHIP-ORDER-PCL ship_tile_pcl={(lead == null ? "n/a" : input.TilePclForTest((int)lead->r_CurrentPositionTileId).ToString())} " +
+                $"target_tile_pcl={input.TilePclForTest(targetTile)} target={targetX},{targetY}");
             Note(broker == null ? $"BROKER-{MoveStagerReturnRva:X} bound=false reason={brokerRefusal} verdict=UNBOUND" : broker.Summary(brokerVerdict));
             observations += $"; ship order speech {speechVerdict} ({ship}); 0x{MoveStagerReturnRva:X} {brokerVerdict}";
             Require(speechVerdict != "FAIL", "Valid native move did not generate acceptance speech, or generated refusal (" + ship + ")");
@@ -569,15 +601,30 @@ namespace ByzantineNaval
                 try { input.ProbeHoverForTest(target.Item1, target.Item2); }
                 finally { hoverTrail?.Record(false); }
                 bool agrees = target.Item3 ? input.LastError != -10 && input.LastCursorFile == 107 : input.LastCursorFile == 172;
+                // A hover that made no reachability query never reached the move-cursor block: its cursor is the
+                // dispatcher's default, not an answer. The releases judge the cursor instead (CheckReleaseCursor).
+                bool evaluated = input.ConnectivityChecks > checksBefore || input.GroundRouteChecks > groundBefore ||
+                    (hoverTrail != null && hoverTrail.Trail != "none");
                 Note($"NATIVE CURSOR ships={ships} at {target.Item1},{target.Item2}: {input.LastCursorFile}/{input.LastCursorFrame} error={input.LastError}");
                 Note($"CURSOR-SHIP at={target.Item1},{target.Item2} expect={(target.Item3 ? "valid" : "invalid")} " +
                     $"cursor={input.LastCursorFile}/{input.LastCursorFrame} error={input.LastError} " +
                     $"naval={input.ConnectivityChecks - checksBefore} answer={input.LastAnswer} ground={input.GroundRouteChecks - groundBefore} " +
                     $"b{CursorFlagReturnRva:X}={(cursorBroker == null ? "unbound" : cursorBroker.Counts)} " +
-                    $"trail={(hoverTrail == null ? "unbound" : hoverTrail.Trail)} verdict={(agrees ? "PASS" : "FAIL")} " +
+                    $"trail={(hoverTrail == null ? "unbound" : hoverTrail.Trail)} verdict={(!evaluated ? "HOVER-NOT-EVALUATED" : agrees ? "PASS" : "FAIL")} " +
                     $"reason={input.LastAnswerReason}");
-                Check(agrees, $"Native cursor validity disagrees with route availability at {target.Item1},{target.Item2}");
+                if (evaluated) Check(agrees, $"Native cursor validity disagrees with route availability at {target.Item1},{target.Item2}");
             }
+        }
+        // The cursor the native dispatcher left at the latest owned-ship release: 107 and no -10 error for a
+        // reachable sea target, 172 with error -10 for land or river.
+        private void CheckReleaseCursor(int x, int y, bool reachable)
+        {
+            bool same = input.LastReleaseX == x && input.LastReleaseY == y;
+            bool agrees = same && (reachable ? input.LastReleaseCursorFile == 107 && input.LastReleaseError != -10
+                : input.LastReleaseCursorFile == 172 && input.LastReleaseError == -10);
+            Note($"CURSOR-RELEASE at={x},{y} expect={(reachable ? "valid" : "invalid")} release={input.LastReleaseX},{input.LastReleaseY} " +
+                $"cursor={input.LastReleaseCursorFile}/{input.LastReleaseCursorFrame} error={input.LastReleaseError} releases={input.ReleaseCount} verdict={(agrees ? "PASS" : "FAIL")}");
+            Check(agrees, $"Release cursor at {x},{y} was {input.LastReleaseCursorFile}/error {input.LastReleaseError} (release at {input.LastReleaseX},{input.LastReleaseY})");
         }
         private void Finish(bool passed, string details)
         {

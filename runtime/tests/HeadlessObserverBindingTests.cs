@@ -211,6 +211,8 @@ static class HeadlessObserverBindingTests
         check(observer.HasCalleeFlag == calleeScope && (!calleeScope || observer.CalleeFlagged == 2),
             label + $": callee flag present={observer.HasCalleeFlag} flagged={observer.CalleeFlagged}, broker callee scope={calleeScope}");
         check(Query(MoveStager, 0, false) == 0 && observer.Zeros == 1 && observer.Verdict() == "FAIL", label + ": a native 0 must fail the window");
+        check(observer.LastPlayer == 1 && observer.LastFirst == 3 && observer.LastSecond == 5 && observer.LastMode == 0 &&
+            observer.Summary("x").Contains(" args=1/3/5/0 "), label + ": the site's last query arguments (player/first/second/mode)");
         string summary = observer.Summary(observer.Verdict());
         observer.Reset();
         check(observer.Calls == 0 && observer.Verdict() == "NOT-REACHED" && observer.LastCurrent == int.MinValue, label + ": reset");

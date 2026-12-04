@@ -75,6 +75,10 @@ namespace ByzantineNaval
         // Test-only reads of the last computed ship answer (movement fixture diagnostics, 0.2.9.5).
         internal bool LastAnswer => cachedResult;
         internal string LastAnswerReason => cachedReason ?? "";
+        // Cursor state at the most recent owned-ship release (movement fixture, 0.2.9.6).
+        internal int LastReleaseCursorFile, LastReleaseCursorFrame, LastReleaseError, LastReleaseX, LastReleaseY;
+        // Native path component (PCL) of a tile, the table the move stager reads for 0x195F4B's second argument.
+        internal int TilePclForTest(int tileId) => Marshal.ReadInt16(image, 0x50EC690 + tileId * 2);
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {
@@ -247,6 +251,8 @@ namespace ByzantineNaval
                     if (classic == 0 ? up != 0 : mouse == 3)
                     {
                         ReleaseCount++;
+                        LastReleaseCursorFile = LastCursorFile; LastReleaseCursorFrame = LastCursorFrame; LastReleaseError = LastError;
+                        LastReleaseX = LastX; LastReleaseY = LastY;
                         NavalLog.Info($"native input release #{ReleaseCount}: target={LastX},{LastY} cursor={LastCursorFile}/{LastCursorFrame} error={LastError} seaReachable={reachable} reason={cachedReason}; groundChecks={GroundRouteChecks}");
                     }
                 }

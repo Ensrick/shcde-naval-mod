@@ -3,6 +3,25 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.9.6 - 2026-12-04 (movement fixture: cursor judged at real releases, stock save load route, restored-voyage progress; PROPOSED, staged, not installed)
+
+- Production behavior unchanged. `ShipNativeNavigation` only also keeps the cursor state of the latest owned-ship release (`LastRelease*`) for the fixture.
+- Why: 0.2.9.5 on the rig (run-20261204-031952, APIShared 417c523 + SerpsMods develop pack) showed:
+  - Every synthetic ship hover made no reachability query at all: Naval was not consulted, there was no 0xDB650 check, and the broker trail was empty. So its cursor 107 is the dispatcher's default, not an answer.
+  - The real input releases in the same run gave 172/65 error=-10 at land 380,410 and at the shore/river targets, and 107/0 error=0 at sea. There is no route coverage gap.
+  - The restored-voyage stage then timed out. The fixture loaded its save with a direct `EngineInterface.LoadSaveFile` from the running editor world. APIShared's mission lifecycle has no managed load operation for that call: unloading the old map ends the editor session mid-load, AiMilitary clears its prepared record, and `OnLoaded` fails ("Early AI military save preparation did not execute"). After the load, simulation ticks never advanced (harness count 9508 at the load and at the end).
+- Cursor: each ship hover is judged only when it made a reachability query (Naval consulted, a 0xDB650 check, or a broker trail entry). Otherwise `CURSOR-SHIP ... verdict=HOVER-NOT-EVALUATED`. The cursor is now judged at the releases (`CURSOR-RELEASE at=x,y expect=valid|invalid ... verdict=PASS|FAIL`, recorded with `Check`):
+  - the first sea order at 435,412: 107, no -10;
+  - the land order at 380,410: 172 with -10;
+  - the river order at 430,401: 172 with -10.
+- The ground-route check moved from before the first order to after its release.
+- Load: the stock in-game route that harness scenario S5 uses. In order: unpause, `EditorDirector.stopGameSim`, clear `Platform_Multiplayer.gameMembers`, `EditorDirector.loadSaveGame` with the parsed header, `InitObjectiveGoodsPanelDelayed`. It runs on the main thread without the engine lock, and the fixture requires a running simulation afterwards. The pre-load Stop is unchanged. It logs `LOAD-ROUTE stock loadSaveGame ...`. The save call is unchanged.
+- Stage 21 logs `RESTORED-VOYAGE tile=.. moving=.. index=.. sim_tick=.. paused=..` every 5 s, so a timeout shows how far the restored ship got.
+- 0x195F4B arguments: in runs A and B the native result there was already 1 (`last=1/1`; B has no callee scope and Pathfinding's broker transform was disposed). Native 0xE2610 returns `first` when both components are equal and 0 when either is 0. The stager passes the unit tile's PCL as the second argument. So whether a ship order can meet the #200 refusal depends on the components.
+  - `BROKER-195F4B` now ends with `args=player/first/second/mode` of the last query.
+  - The order logs `SHIP-ORDER-PCL ship_tile_pcl=.. target_tile_pcl=..` from the native PCL table (0x50EC690).
+- Tests: `tests/check_headless_fixture.py` is RED on 0.2.9.5 (7 findings) and GREEN here. Offline suite 34,897 assertions PASS (APIShared 0.73.4, 0.84.0, ed0c11c, 417c523).
+
 ## 0.2.9.5 - 2026-12-04 (movement fixture keeps judging the ship order after a ship-cursor mismatch, and logs which answer set the cursor; PROPOSED, staged, not installed)
 
 - Production behavior is the same as 0.2.9.3 and 0.2.9.4. Only the test-only movement fixture (`-naval-movement-test`) changed.
