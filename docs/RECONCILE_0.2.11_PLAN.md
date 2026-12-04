@@ -74,13 +74,17 @@ Trial merge of `main` with `claude/naval-0.2.9.3-callee-scope` in memory (`git m
    - AbiCheck against the rig (SE 2.15.0) and the live install (SE 2.14.6).
 5. Rig verification, in rig turns:
    - N1 on 417c523 (expected PASS);
-   - N1 on 0.84.0 (legacy route; cursor, voyage, save/load);
-   - the co-install run.
+   - N1 on ed0c11c without SerpsMods. 0.84.0 is too old for the merged Fish saves, so this run tests the legacy route by the new rule, including no post-load refusal;
+   - N1 on ed0c11c with the SerpsMods pack. This tests the fallback: the warning, DispatcherBoolean only, and Pathfinding loading;
+   - the co-install run on 417c523 with the pack.
+   - Install order on the rig: RcIn the 0.85 APIShared first, then the Naval bundle. Restore: Naval back to 0.2.9.1 before RcOut.
    - 0.2.10's fishing voyage has no maintained-runner scenario. The fishing fixtures are refused, so it stays unverified in game. That is recorded as a gap and author testing, not claimed.
 6. Land: fast-forward main to the merge commit, only when main's working tree has no uncommitted changes in the merged paths. This is a ref update, not a sweep. Claim it in WORK_LOG first. Then tag the installed commit `naval-0.2.9.1-installed` (51139a4) and the two branch tips, before deleting their branches.
 7. Install: only after the section-3 gate, through the guarded installer, with a receipt, an AbiCheck, and the author's go for that version.
-   - Dependency: Sol's versioned Fish saves give 0.2.11 a hard `BepInDependency("APIShared_Serp", "0.54.0")` and a compile-time APIShared reference (VersionedSaveData).
-   - That is satisfied by the live install (APIShared 0.73.4) and the rig cohort (0.84.0). Older APIShared builds would make BepInEx skip Naval (team-lead, 2026-12-04).
+   - Dependency, CORRECTED 2026-12-04 after the first build: Sol's versioned Fish saves read `VersionedSaveLoad.MissionSessionId`. That member exists in APIShared develop 0.85.0 (ed0c11c, 417c523) but not in 0.73.4 (live) or 0.84.0 (rig cohort).
+   - So 0.2.11 declares `BepInDependency("APIShared_Serp", "0.85.0")`; Sol's work had said 0.54.0. Builds compile against a 0.85.0 APIShared (`stage_from_commit.py --apishared-dll`).
+   - AbiCheck is BROKEN against the rig's 0.84.0 (`MISSING-METHOD get_MissionSessionId`) and PASS with 417c523 as environment.
+   - The live install therefore needs an APIShared of at least 0.85.0 first. The section-3 gate (a released APIShared with #202) implies that.
    - The broker binding itself stays reflection-only.
 
 ## 5. What does not change
