@@ -1,0 +1,1296 @@
+{
+ "schema": "naval-e2610-call-scope/1",
+ "image": "CrusaderDE.dll",
+ "sha256": "FBCB93195FC7EFCA9BDAC5204852EFDD76F9818F59A6711750D77C9CEF2831E2",
+ "root": "8C5F0",
+ "target": "E2610",
+ "method": "pdata functions, direct CALL/JMP/Jcc rel32 call graph from 8C5F0 (E2610 not descended); indirect transfers unresolved; boolean = TEST EAX,EAX within four instructions",
+ "functions": 3588,
+ "dispatcherScopeFunctions": 175,
+ "unresolvedIndirectTransfersInScope": 84,
+ "directCallSites": 84,
+ "dispatcherDirect": [
+  "8D632",
+  "8D71D",
+  "8DA4D",
+  "8E460",
+  "8E549",
+  "8E872",
+  "8E8EF",
+  "8F1C4"
+ ],
+ "dispatcherCallees": [
+  "B7273",
+  "B7394",
+  "C2227",
+  "E7EC1",
+  "EA23B",
+  "181EE0",
+  "181F22",
+  "181F60",
+  "181F9A",
+  "195F4B"
+ ],
+ "sites": [
+  {
+   "returnRva": "2A019",
+   "callRva": "2A014",
+   "function": "29B40",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x2a0df",
+    "lea r8, [rip + 0x7c9c6f8]",
+    "mov dword ptr [rsp + 0x28], 0"
+   ]
+  },
+  {
+   "returnRva": "3D96A",
+   "callRva": "3D965",
+   "function": "3D840",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x3d9a2",
+    "mov edx, edi",
+    "mov rcx, r13"
+   ]
+  },
+  {
+   "returnRva": "3E6AE",
+   "callRva": "3E6A9",
+   "function": "3E650",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "setne bl",
+    "mov eax, ebx",
+    "add rsp, 0x30"
+   ]
+  },
+  {
+   "returnRva": "58EB4",
+   "callRva": "58EAF",
+   "function": "58BE0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x58f36",
+    "mov dword ptr [rbx + 0x1b983c], r14d",
+    "mov dword ptr [rbx + 0x1b9840], esi"
+   ]
+  },
+  {
+   "returnRva": "6A019",
+   "callRva": "6A014",
+   "function": "69D60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x6a15c",
+    "mov esi, dword ptr [rsp + 0xa0]",
+    "movsx eax, word ptr [rbx]"
+   ]
+  },
+  {
+   "returnRva": "6A0C7",
+   "callRva": "6A0C2",
+   "function": "69D60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov esi, dword ptr [rsp + 0xa0]",
+    "test eax, eax",
+    "jne 0x6a028",
+    "lea rdi, [rip + 0x677e323]"
+   ]
+  },
+  {
+   "returnRva": "8D632",
+   "callRva": "8D62D",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x8ef78",
+    "mov eax, 3",
+    "mov dword ptr [rip + 0x601ff2b], edi"
+   ]
+  },
+  {
+   "returnRva": "8D71D",
+   "callRva": "8D718",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x8d769",
+    "mov rcx, r12",
+    "call 0x196870"
+   ]
+  },
+  {
+   "returnRva": "8DA4D",
+   "callRva": "8DA48",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x8ef78",
+    "mov eax, 3",
+    "mov dword ptr [rip + 0x601fae4], 0xfffffffd"
+   ]
+  },
+  {
+   "returnRva": "8E460",
+   "callRva": "8E45B",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "lea rdi, [rip + 0x3fd0949]",
+    "test eax, eax",
+    "je 0x8ef8f",
+    "mov eax, 3"
+   ]
+  },
+  {
+   "returnRva": "8E549",
+   "callRva": "8E544",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x8e595",
+    "mov rcx, r12",
+    "call 0x196870"
+   ]
+  },
+  {
+   "returnRva": "8E872",
+   "callRva": "8E86D",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "lea rdi, [rip + 0x3fd0537]",
+    "test eax, eax",
+    "jne 0x8ef8f",
+    "mov r9d, dword ptr [rip + 0x39835b0]"
+   ]
+  },
+  {
+   "returnRva": "8E8EF",
+   "callRva": "8E8EA",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x8ef78",
+    "mov rcx, r12",
+    "call 0x196bc0"
+   ]
+  },
+  {
+   "returnRva": "8F1C4",
+   "callRva": "8F1BF",
+   "function": "8C5F0",
+   "inDispatcherScope": true,
+   "directInDispatcher": true,
+   "callPath": "8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "lea rdi, [rip + 0x3fcfbe3]",
+    "mov eax, 1",
+    "cmovne ebx, eax"
+   ]
+  },
+  {
+   "returnRva": "9127B",
+   "callRva": "91276",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, dword ptr [rip + 0x601c223]",
+    "test eax, eax",
+    "movsx eax, word ptr [rbx + r12 + 0xb0bca0]",
+    "mov ecx, edi"
+   ]
+  },
+  {
+   "returnRva": "9139F",
+   "callRva": "9139A",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "mov edx, edi",
+    "movsx rax, word ptr [rbx + r12 + 0xb0bca0]",
+    "cmove edx, esi"
+   ]
+  },
+  {
+   "returnRva": "926CE",
+   "callRva": "926C9",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, dword ptr [rip + 0x601add0]",
+    "test eax, eax",
+    "movsx eax, word ptr [rbx + r12 + 0xb0bca0]",
+    "mov ecx, edi"
+   ]
+  },
+  {
+   "returnRva": "927C1",
+   "callRva": "927BC",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, dword ptr [rip + 0x601acdd]",
+    "test eax, eax",
+    "movsx eax, word ptr [rbx + r12 + 0xb0bca0]",
+    "mov ecx, edi"
+   ]
+  },
+  {
+   "returnRva": "928B4",
+   "callRva": "928AF",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, dword ptr [rip + 0x601abea]",
+    "test eax, eax",
+    "movsx eax, word ptr [rbx + r12 + 0xb0bca0]",
+    "mov ecx, edi"
+   ]
+  },
+  {
+   "returnRva": "929A7",
+   "callRva": "929A2",
+   "function": "90CD0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, dword ptr [rip + 0x601aaf7]",
+    "test eax, eax",
+    "movsx eax, word ptr [rbx + r12 + 0xb0bca0]",
+    "mov ecx, edi"
+   ]
+  },
+  {
+   "returnRva": "9F80D",
+   "callRva": "9F808",
+   "function": "9F700",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea rdx, [rip - 0x9f814]",
+    "test eax, eax",
+    "je 0x9f8d4",
+    "cmp dword ptr [rip + 0x84d536d], 0"
+   ]
+  },
+  {
+   "returnRva": "AC276",
+   "callRva": "AC271",
+   "function": "ABB90",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea r11, [rip - 0xac27d]",
+    "test eax, eax",
+    "je 0xac2a3",
+    "test ebx, ebx"
+   ]
+  },
+  {
+   "returnRva": "B6989",
+   "callRva": "B6984",
+   "function": "B6890",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xb69a2",
+    "movsxd rax, dword ptr [rbx + 0x31b7bc]",
+    "mov word ptr [rbx + rax*2 + 0x31987c], di"
+   ]
+  },
+  {
+   "returnRva": "B7273",
+   "callRva": "B726E",
+   "function": "B70C0",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "B70C0 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xb7294",
+    "inc ebx",
+    "cmp ebx, r15d"
+   ]
+  },
+  {
+   "returnRva": "B7394",
+   "callRva": "B738F",
+   "function": "B72C0",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "B72C0 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xb73c7",
+    "lea rdi, [rip - 0xb739f]",
+    "inc rbx"
+   ]
+  },
+  {
+   "returnRva": "B905D",
+   "callRva": "B9058",
+   "function": "B8F40",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xb906a",
+    "mov r14d, dword ptr [rip + 0x33f0ef4]",
+    "mov esi, edi"
+   ]
+  },
+  {
+   "returnRva": "BAB09",
+   "callRva": "BAB04",
+   "function": "BA940",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbab31",
+    "lea r15, [rip - 0xbab14]",
+    "mov edx, dword ptr [rsp + 0x70]"
+   ]
+  },
+  {
+   "returnRva": "BAF7A",
+   "callRva": "BAF75",
+   "function": "BAD50",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xbaf89",
+    "inc ebx",
+    "cmp ebx, dword ptr [rsp + 0xc0]"
+   ]
+  },
+  {
+   "returnRva": "BB169",
+   "callRva": "BB164",
+   "function": "BAD50",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbb187",
+    "movsx rax, word ptr [r15 + 0x12e]",
+    "lea r11, [rip - 0xbb17c]"
+   ]
+  },
+  {
+   "returnRva": "BB5E7",
+   "callRva": "BB5E2",
+   "function": "BB3D0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea r11, [rip - 0xbb5ee]",
+    "test eax, eax",
+    "jne 0xbb60e",
+    "movsx rax, word ptr [r14 + 0x12e]"
+   ]
+  },
+  {
+   "returnRva": "BB7F6",
+   "callRva": "BB7F1",
+   "function": "BB3D0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbb814",
+    "movsx rax, word ptr [r14 + 0x12e]",
+    "lea r11, [rip - 0xbb809]"
+   ]
+  },
+  {
+   "returnRva": "BC3B4",
+   "callRva": "BC3AF",
+   "function": "BC2A0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbc3e4",
+    "mov edx, dword ptr [rbp + 0x50]",
+    "inc ebx"
+   ]
+  },
+  {
+   "returnRva": "BC504",
+   "callRva": "BC4FF",
+   "function": "BC3F0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbc534",
+    "mov edx, dword ptr [rbp + 0x50]",
+    "inc ebx"
+   ]
+  },
+  {
+   "returnRva": "BC7C3",
+   "callRva": "BC7BE",
+   "function": "BC6A0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbc801",
+    "lea r8, [rip - 0xbc7ce]",
+    "add rbx, 4"
+   ]
+  },
+  {
+   "returnRva": "BE8A9",
+   "callRva": "BE8A4",
+   "function": "BE6D0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbe8d1",
+    "lea r15, [rip - 0xbe8b4]",
+    "mov edx, dword ptr [rsp + 0x70]"
+   ]
+  },
+  {
+   "returnRva": "BEB1D",
+   "callRva": "BEB18",
+   "function": "BEA20",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea rdx, [rip - 0xbeb24]",
+    "test eax, eax",
+    "jne 0xbeb66",
+    "mov ecx, dword ptr [rsp + 0x68]"
+   ]
+  },
+  {
+   "returnRva": "BEEF9",
+   "callRva": "BEEF4",
+   "function": "BED20",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbef21",
+    "lea r14, [rip - 0xbef04]",
+    "mov edx, dword ptr [rsp + 0x70]"
+   ]
+  },
+  {
+   "returnRva": "BFE3D",
+   "callRva": "BFE38",
+   "function": "BFD40",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xbfe7f",
+    "mov edx, dword ptr [rsp + 0x68]",
+    "lea r11, [rip - 0xbfe4c]"
+   ]
+  },
+  {
+   "returnRva": "C2227",
+   "callRva": "C2222",
+   "function": "C2190",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "C2190 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xc223d",
+    "xor eax, eax",
+    "add rsp, 0x38"
+   ]
+  },
+  {
+   "returnRva": "C3C62",
+   "callRva": "C3C5D",
+   "function": "C3BF0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xc3c6b",
+    "add rsp, 0x38",
+    "ret"
+   ]
+  },
+  {
+   "returnRva": "C9296",
+   "callRva": "C9291",
+   "function": "C90E0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xc92a3",
+    "mov word ptr [rdi + 0x318], bx",
+    "jmp 0xc92ae"
+   ]
+  },
+  {
+   "returnRva": "C94C5",
+   "callRva": "C94C0",
+   "function": "C9310",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xc94d2",
+    "mov word ptr [rdi + 0x318], bx",
+    "jmp 0xc94dd"
+   ]
+  },
+  {
+   "returnRva": "CF2B4",
+   "callRva": "CF2AF",
+   "function": "CF240",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xcf2c2",
+    "mov eax, 1",
+    "add rsp, 0x38"
+   ]
+  },
+  {
+   "returnRva": "CF33F",
+   "callRva": "CF33A",
+   "function": "CF2D0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xcf34d",
+    "mov eax, 1",
+    "add rsp, 0x38"
+   ]
+  },
+  {
+   "returnRva": "CF3E3",
+   "callRva": "CF3DE",
+   "function": "CF360",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xcf3ee",
+    "xor eax, eax",
+    "add rsp, 0x38"
+   ]
+  },
+  {
+   "returnRva": "CF483",
+   "callRva": "CF47E",
+   "function": "CF400",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xcf48e",
+    "xor eax, eax",
+    "add rsp, 0x38"
+   ]
+  },
+  {
+   "returnRva": "D9411",
+   "callRva": "D940C",
+   "function": "D9190",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea r8, [rip - 0xd9418]",
+    "test eax, eax",
+    "je 0xd9438",
+    "movsxd rax, dword ptr [rip + 0x3f820cd]"
+   ]
+  },
+  {
+   "returnRva": "DA1FE",
+   "callRva": "DA1F9",
+   "function": "DA020",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xda23f",
+    "cmp qword ptr [rsp + 0x48], 0",
+    "je 0xda308"
+   ]
+  },
+  {
+   "returnRva": "DA481",
+   "callRva": "DA47C",
+   "function": "DA020",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xda4ba",
+    "cmp qword ptr [rsp + 0x48], 0",
+    "je 0xda507"
+   ]
+  },
+  {
+   "returnRva": "DBF12",
+   "callRva": "DBF0D",
+   "function": "DBC60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xdbf49",
+    "cmp qword ptr [rsp + 0x48], 0",
+    "je 0xdbfd1"
+   ]
+  },
+  {
+   "returnRva": "DC5BE",
+   "callRva": "DC5B9",
+   "function": "DC3C0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "xor r10d, r10d",
+    "test eax, eax",
+    "je 0xdc658",
+    "movzx eax, word ptr [rbx + 0x155f38]"
+   ]
+  },
+  {
+   "returnRva": "DCAC0",
+   "callRva": "DCABB",
+   "function": "DC900",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "xor r10d, r10d",
+    "lea r8, [rip - 0xdcaca]",
+    "test eax, eax",
+    "je 0xdcb46"
+   ]
+  },
+  {
+   "returnRva": "DEE54",
+   "callRva": "DEE4F",
+   "function": "DECE0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xdeeff",
+    "mov r10d, dword ptr [rip + 0x6709521]",
+    "mov r11d, dword ptr [rip + 0x6709516]"
+   ]
+  },
+  {
+   "returnRva": "DF0EA",
+   "callRva": "DF0E5",
+   "function": "DF000",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0xdf0fd",
+    "inc rsi",
+    "add rdi, 8"
+   ]
+  },
+  {
+   "returnRva": "E0DAB",
+   "callRva": "E0DA6",
+   "function": "E0C20",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0xe0e48",
+    "lea rax, [rip + 0x3f7dff6]",
+    "movzx edi, byte ptr [rdi + rax + 0xd7e5a0]"
+   ]
+  },
+  {
+   "returnRva": "E7EC1",
+   "callRva": "E7EBC",
+   "function": "E7C40",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "E7C40 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "lea r9, [rip - 0xe7ec8]",
+    "test eax, eax",
+    "jne 0xe7f27",
+    "inc r14d"
+   ]
+  },
+  {
+   "returnRva": "E81F0",
+   "callRva": "E81EB",
+   "function": "E7F60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "movzx r10d, word ptr [rsp + 0x90]",
+    "lea r11, [rip - 0xe8200]",
+    "movzx r9d, word ptr [rsp + 0xa8]",
+    "test eax, eax"
+   ]
+  },
+  {
+   "returnRva": "EA23B",
+   "callRva": "EA236",
+   "function": "E9FF0",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "E9FF0 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "movzx r10d, word ptr [rsp + 0x30]",
+    "movzx r11d, word ptr [rsp + 0x32]",
+    "test eax, eax",
+    "je 0xea33b"
+   ]
+  },
+  {
+   "returnRva": "107F89",
+   "callRva": "107F84",
+   "function": "107E00",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x107fa0",
+    "inc edi",
+    "cmp edi, 8"
+   ]
+  },
+  {
+   "returnRva": "10E8F7",
+   "callRva": "10E8F2",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10e688",
+    "movsxd rax, dword ptr [rip + 0x2d7bf2a]",
+    "add rax, rax"
+   ]
+  },
+  {
+   "returnRva": "10E97D",
+   "callRva": "10E978",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea r8, [rip + 0x63be22c]",
+    "test eax, eax",
+    "je 0x10e68f",
+    "movsxd rax, dword ptr [rip + 0x2d7fd39]"
+   ]
+  },
+  {
+   "returnRva": "10EABC",
+   "callRva": "10EAB7",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10ec47",
+    "movsx r9d, word ptr [r14 + 2]",
+    "lea rcx, [rip + 0x5f9eb90]"
+   ]
+  },
+  {
+   "returnRva": "10EAFA",
+   "callRva": "10EAF5",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10ec40",
+    "mov r8d, dword ptr [rip + 0x2d89207]",
+    "lea rax, [rip + 0x3f502a0]"
+   ]
+  },
+  {
+   "returnRva": "10EB36",
+   "callRva": "10EB31",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10ec47",
+    "mov rax, qword ptr [rsp + 0x38]",
+    "lea rcx, [rip + 0x3f50266]"
+   ]
+  },
+  {
+   "returnRva": "10ECB3",
+   "callRva": "10ECAE",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10ed10",
+    "mov edx, ebx",
+    "mov rcx, r12"
+   ]
+  },
+  {
+   "returnRva": "10EDBB",
+   "callRva": "10EDB6",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10ee0e",
+    "mov edx, ebx",
+    "mov rcx, r12"
+   ]
+  },
+  {
+   "returnRva": "10F030",
+   "callRva": "10F02B",
+   "function": "10DF60",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x10f07e",
+    "mov edx, ebx",
+    "mov rcx, r12"
+   ]
+  },
+  {
+   "returnRva": "115295",
+   "callRva": "115290",
+   "function": "1151E0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x1152ee",
+    "lea eax, [rbx + 1]",
+    "movsx ecx, bp"
+   ]
+  },
+  {
+   "returnRva": "11B75A",
+   "callRva": "11B755",
+   "function": "11B520",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "mov edx, r15d",
+    "test eax, eax",
+    "jne 0x11b7b3",
+    "lea rcx, [rip + 0x5f91ef8]"
+   ]
+  },
+  {
+   "returnRva": "1211B7",
+   "callRva": "1211B2",
+   "function": "11E960",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x121279",
+    "mov rax, qword ptr [rsp + 0x50]",
+    "mov edx, r12d"
+   ]
+  },
+  {
+   "returnRva": "121476",
+   "callRva": "121471",
+   "function": "11E960",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x12148c",
+    "lea r9, [rip - 0x121481]",
+    "inc ebp"
+   ]
+  },
+  {
+   "returnRva": "121C79",
+   "callRva": "121C74",
+   "function": "11E960",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x121ca7",
+    "mov rdi, qword ptr [rsp + 0x78]",
+    "mov edx, r12d"
+   ]
+  },
+  {
+   "returnRva": "14C6B7",
+   "callRva": "14C6B2",
+   "function": "14AED0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x14c6e7",
+    "movsx r9d, word ptr [r15 + rbp + 0x15c]",
+    "mov rcx, rsi"
+   ]
+  },
+  {
+   "returnRva": "181EE0",
+   "callRva": "181EDB",
+   "function": "181E30",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "181E30 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "movsx edx, word ptr [rdi]",
+    "lea rcx, [rip - 0x181eea]",
+    "test eax, eax",
+    "mov dword ptr [rsp + 0x20], ebp"
+   ]
+  },
+  {
+   "returnRva": "181F22",
+   "callRva": "181F1D",
+   "function": "181E30",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "181E30 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "movsx edx, word ptr [rdi]",
+    "lea rcx, [rip - 0x181f2c]",
+    "test eax, eax",
+    "mov dword ptr [rsp + 0x20], ebp"
+   ]
+  },
+  {
+   "returnRva": "181F60",
+   "callRva": "181F5B",
+   "function": "181E30",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "181E30 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "mov r13d, dword ptr [r13]",
+    "lea rcx, [rip - 0x181f6b]",
+    "movsx edx, word ptr [rdi]",
+    "test eax, eax"
+   ]
+  },
+  {
+   "returnRva": "181F9A",
+   "callRva": "181F95",
+   "function": "181E30",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "181E30 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "mov esi, dword ptr [rsp + 0x88]",
+    "test eax, eax",
+    "cmove r13d, ebp",
+    "mov eax, r13d"
+   ]
+  },
+  {
+   "returnRva": "185EC1",
+   "callRva": "185EBC",
+   "function": "1855A0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "jne 0x185f6f",
+    "cmp word ptr [r12 + rdi + 0x6e6], 0x37",
+    "je 0x185df2"
+   ]
+  },
+  {
+   "returnRva": "18C9FA",
+   "callRva": "18C9F5",
+   "function": "18C160",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x18cb03",
+    "xor r14d, r14d",
+    "mov eax, 0x65"
+   ]
+  },
+  {
+   "returnRva": "18E36B",
+   "callRva": "18E366",
+   "function": "18E1E0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x18e468",
+    "mov r9d, eax",
+    "lea rcx, [rip + 0x5f1f2e3]"
+   ]
+  },
+  {
+   "returnRva": "18E3BE",
+   "callRva": "18E3B9",
+   "function": "18E1E0",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "test eax, eax",
+    "je 0x18e468",
+    "mov r9d, eax",
+    "lea rcx, [rip + 0x5f1f290]"
+   ]
+  },
+  {
+   "returnRva": "195F4B",
+   "callRva": "195F46",
+   "function": "195E30",
+   "inDispatcherScope": true,
+   "directInDispatcher": false,
+   "callPath": "195E30 <- 8C5F0",
+   "booleanConsumer": true,
+   "next": [
+    "xor edi, edi",
+    "lea rcx, [rip + 0x66524ac]",
+    "test eax, eax",
+    "mov eax, 1"
+   ]
+  },
+  {
+   "returnRva": "196528",
+   "callRva": "196523",
+   "function": "196280",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": false,
+   "next": [
+    "mov word ptr [rdi + 0x900], ax",
+    "test ax, ax",
+    "je 0x19664b",
+    "movsx r9d, ax"
+   ]
+  },
+  {
+   "returnRva": "19B8D0",
+   "callRva": "19B8CB",
+   "function": "19B820",
+   "inDispatcherScope": false,
+   "directInDispatcher": false,
+   "callPath": null,
+   "booleanConsumer": true,
+   "next": [
+    "lea rcx, [rip - 0x19b8d7]",
+    "test eax, eax",
+    "jne 0x19b8f9",
+    "mov word ptr [rbx + 0x234], r13w"
+   ]
+  }
+ ]
+}

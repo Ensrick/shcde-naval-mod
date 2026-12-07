@@ -6,27 +6,36 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <NuGetAudit>false</NuGetAudit>
+    <NavalSourceRoot Condition="'$(NavalSourceRoot)' == ''">$(MSBuildThisFileDirectory)..\..</NavalSourceRoot>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\Program.cs" />
     <Compile Include="FishingTests.cs" />
-    <Compile Include="ShipyardTests.cs" />
-    <Compile Include="ShipyardModelTests.cs" />
-    <Compile Include="ShipRegistryTests.cs" />
-    <Compile Include="../src/ShipRegistry.cs" Link="Production/ShipRegistry.cs" />
-    <Compile Include="../src/ShipCatalog.cs" Link="Production/ShipCatalog.cs" />
-    <Compile Include="ShipSpawnOwnerTests.cs" />
-    <Compile Include="../src/ShipSpawnOwner.cs" Link="Production/ShipSpawnOwner.cs" />
-    <Compile Include="../src/ShipyardPlan.cs" Link="Production/ShipyardPlan.cs" />
-    <Compile Include="../src/ShipyardModel.cs" Link="Production/ShipyardModel.cs" />
-    <Compile Include="../src/FishingModel.cs" Link="Production/FishingModel.cs" />
-    <Compile Include="../src/ShipTraffic.cs" Link="Production/ShipTraffic.cs" />
-    <Compile Include="EngineDoubles.cs" />
-    <Compile Include="../src/WaterMap.cs" Link="Production/WaterMap.cs" />
-    <Compile Include="../src/ShipFootprint.cs" Link="Production/ShipFootprint.cs" />
-    <Compile Include="../src/MovementProgress.cs" Link="Production/MovementProgress.cs" />
-    <Compile Include="../src/ShipMovementState.cs" Link="Production/ShipMovementState.cs" />
-    <Compile Include="../../../shcde-script-extender/src/SHCDESE.BepInEx/Interop/Enums/TileProperty.cs" Link="SE/TileProperty.cs" />
-    <Compile Include="../../../shcde-script-extender/src/SHCDESE.BepInEx/Interop/Enums/PackedPathDirection.cs" Link="SE/PackedPathDirection.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipyardTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipyardModelTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipRegistryTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipRegistry.cs" Link="Production/ShipRegistry.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipCatalog.cs" Link="Production/ShipCatalog.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipSpawnOwnerTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipSpawnOwner.cs" Link="Production/ShipSpawnOwner.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipyardPlan.cs" Link="Production/ShipyardPlan.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipyardModel.cs" Link="Production/ShipyardModel.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\FishingModel.cs" Link="Production/FishingModel.cs" />
+    <Compile Include="../src/FishingSaveState.cs" Link="Production/FishingSaveState.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipTraffic.cs" Link="Production/ShipTraffic.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\EngineDoubles.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\WaterMap.cs" Link="Production/WaterMap.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipFootprint.cs" Link="Production/ShipFootprint.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\MovementProgress.cs" Link="Production/MovementProgress.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipMovementState.cs" Link="Production/ShipMovementState.cs" />
+    <Compile Include="$(NavalSourceRoot)\..\shcde-script-extender\src\SHCDESE.BepInEx\Interop\Enums\TileProperty.cs" Link="SE/TileProperty.cs" />
+    <Compile Include="$(NavalSourceRoot)\..\shcde-script-extender\src\SHCDESE.BepInEx\Interop\Enums\PackedPathDirection.cs" Link="SE/PackedPathDirection.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\ShipArrowGuardTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\ShipArrowGuard.cs" Link="Production/ShipArrowGuard.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\PclBrokerRouteTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\PclBrokerRoute.cs" Link="Production/PclBrokerRoute.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\tests\HeadlessObserverBindingTests.cs" />
+    <Compile Include="$(NavalSourceRoot)\runtime\src\HeadlessObserverBindings.cs" Link="Production/HeadlessObserverBindings.cs" />
+    <None Include="$(NavalSourceRoot)\runtime\tests\fixtures\e2610_call_scope_FBCB9319.json" Link="fixtures/e2610_call_scope_FBCB9319.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

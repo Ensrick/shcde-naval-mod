@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>ByzantineNaval</AssemblyName>
     <RootNamespace>ByzantineNaval</RootNamespace>
-    <Version>0.2.10</Version>
+    <Version>0.2.11.4</Version>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningLevel>4</WarningLevel>
@@ -18,13 +18,18 @@
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Stronghold Crusader Definitive Edition</GameDir>
     <ManagedDir>$(GameDir)\Stronghold Crusader Definitive Edition_Data\Managed</ManagedDir>
     <ExtenderDir>$(GameDir)\BepInEx\plugins\000shcdese</ExtenderDir>
+    <APISharedAssemblyPath Condition="'$(APISharedAssemblyPath)' == ''">$(GameDir)\BepInEx\plugins\APIShared_Serp\APIShared.dll</APISharedAssemblyPath>
+    <NavalSourceRoot Condition="'$(NavalSourceRoot)' == ''">$(MSBuildThisFileDirectory)..</NavalSourceRoot>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src\*.cs" />
+    <!-- The explicit overlay also builds in the canonical repository: its default
+         source root is the repository parent, never another workspace checkout. -->
+    <Compile Include="$(NavalSourceRoot)\runtime\src\*.cs" Exclude="$(NavalSourceRoot)\runtime\src\NavalPlugin.cs;$(NavalSourceRoot)\runtime\src\FishingController.cs;$(NavalSourceRoot)\runtime\src\FishingMarketPanel.cs;$(NavalSourceRoot)\runtime\src\FishingPlacementAction.cs;$(NavalSourceRoot)\runtime\src\FishingSaveAdapter.cs;$(NavalSourceRoot)\runtime\src\FishingSaveState.cs" />
+    <Compile Include="src\NavalPlugin.cs;src\FishingController.cs;src\FishingMarketPanel.cs;src\FishingPlacementAction.cs;src\FishingSaveAdapter.cs;src\FishingSaveState.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="assets\fish_market_normal.png" LogicalName="ByzantineNaval.FishMarketNormal" />
-    <EmbeddedResource Include="assets\fish_market_hover.png" LogicalName="ByzantineNaval.FishMarketHover" />
+    <EmbeddedResource Include="$(NavalSourceRoot)\runtime\assets\fish_market_normal.png" LogicalName="ByzantineNaval.FishMarketNormal" />
+    <EmbeddedResource Include="$(NavalSourceRoot)\runtime\assets\fish_market_hover.png" LogicalName="ByzantineNaval.FishMarketHover" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="BepInEx"><HintPath>$(GameDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
@@ -32,6 +37,7 @@
     <Reference Include="MonoMod.Utils"><HintPath>$(GameDir)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="SHCDESE"><HintPath>$(ExtenderDir)\SHCDESE.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="ByzantineSdk"><HintPath>$(GameDir)\BepInEx\plugins\ByzantineSdk\ByzantineSdk.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="APIShared"><HintPath>$(APISharedAssemblyPath)</HintPath><Private>false</Private></Reference>
     <Reference Include="RedBird.Abstractions"><HintPath>$(ExtenderDir)\RedBird.Abstractions.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="RedBird.Core"><HintPath>$(ExtenderDir)\RedBird.Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="RedBird.X64"><HintPath>$(ExtenderDir)\RedBird.X64.dll</HintPath><Private>false</Private></Reference>
@@ -50,5 +56,6 @@
   <Target Name="CheckGameReferences" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(ExtenderDir)\SHCDESE.dll')" Text="Script Extender not found: $(ExtenderDir)\SHCDESE.dll" />
     <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="Game assemblies not found: $(ManagedDir)" />
+    <Error Condition="!Exists('$(APISharedAssemblyPath)')" Text="APIShared 0.54.0 or a compatible later assembly is required: $(APISharedAssemblyPath)" />
   </Target>
 </Project>

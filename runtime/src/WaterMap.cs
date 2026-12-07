@@ -129,63 +129,70 @@ namespace ByzantineNaval
             Span<int> logic = tiles.GetLogicLayer();
             var touched = new List<int>(1024);
             int heapCount = 0;
-            gScore[start] = 0; cameFrom[start] = -1; touched.Add(start);
-            HeapPush(ref heapCount, start, Heuristic(sx, sy, gx, gy));
-            int limit = Math.Max(1, maxNodes);
-            while (heapCount > 0)
+            try
             {
-                int current = HeapPop(ref heapCount);
-                if (closed[current] != 0) continue;
-                closed[current] = 1;
-                if (current == goal) break;
-                if (expanded >= limit) break;
-                expanded++;
-                UnmanagedVector2<ushort> pos = tiles.GetTileVectorFromId(current);
-                int cx = pos.X, cy = pos.Y;
-                int g = gScore[current];
-                for (int d = 0; d < 8; d++)
+                gScore[start] = 0; cameFrom[start] = -1; touched.Add(start);
+                HeapPush(ref heapCount, start, Heuristic(sx, sy, gx, gy));
+                int limit = Math.Max(1, maxNodes);
+                while (heapCount > 0)
                 {
-                    int nx = cx + Dx[d], ny = cy + Dy[d];
-                    if (!tiles.IsTileInsideMapBounds(nx, ny)) continue;
-                    int n = tiles.GetTileId(nx, ny);
-                    if (!tiles.IsValidTileId(n) || n < 0 || n >= Capacity || closed[n] != 0) continue;
-                    if (!IsWaterFlags((TilePropertyFlag)logic[n]) || tiles.GetStructureLayer()[n] != 0) continue;
-                    if (clearance != null && !clearance(nx, ny)) continue;
-                    if ((d & 1) != 0)
+                    int current = HeapPop(ref heapCount);
+                    if (closed[current] != 0) continue;
+                    closed[current] = 1;
+                    if (current == goal) break;
+                    if (expanded >= limit) break;
+                    expanded++;
+                    UnmanagedVector2<ushort> pos = tiles.GetTileVectorFromId(current);
+                    int cx = pos.X, cy = pos.Y;
+                    int g = gScore[current];
+                    for (int d = 0; d < 8; d++)
                     {
-                        // Diagonal: both orthogonal neighbours must be water.
-                        if (!WaterAt(tiles, logic, cx + Dx[d], cy) || !WaterAt(tiles, logic, cx, cy + Dy[d])) continue;
-                        if (clearance != null && (!clearance(cx + Dx[d], cy) || !clearance(cx, cy + Dy[d]))) continue;
+                        int nx = cx + Dx[d], ny = cy + Dy[d];
+                        if (!tiles.IsTileInsideMapBounds(nx, ny)) continue;
+                        int n = tiles.GetTileId(nx, ny);
+                        if (!tiles.IsValidTileId(n) || n < 0 || n >= Capacity || closed[n] != 0) continue;
+                        if (!IsWaterFlags((TilePropertyFlag)logic[n]) || tiles.GetStructureLayer()[n] != 0) continue;
+                        if (clearance != null && !clearance(nx, ny)) continue;
+                        if ((d & 1) != 0)
+                        {
+                            // Diagonal: both orthogonal neighbours must be water.
+                            if (!WaterAt(tiles, logic, cx + Dx[d], cy) || !WaterAt(tiles, logic, cx, cy + Dy[d])) continue;
+                            if (clearance != null && (!clearance(cx + Dx[d], cy) || !clearance(cx, cy + Dy[d]))) continue;
+                        }
+                        int tentative = g + ((d & 1) != 0 ? 14 : 10);
+                        if (cameFrom[n] == 0 && gScore[n] == 0 && n != start) { touched.Add(n); gScore[n] = int.MaxValue; }
+                        if (tentative >= gScore[n]) continue;
+                        gScore[n] = tentative;
+                        cameFrom[n] = current;
+                        cameDir[n] = (byte)d;
+                        HeapPush(ref heapCount, n, tentative + Heuristic(nx, ny, gx, gy));
                     }
-                    int tentative = g + ((d & 1) != 0 ? 14 : 10);
-                    if (cameFrom[n] == 0 && gScore[n] == 0 && n != start) { touched.Add(n); gScore[n] = int.MaxValue; }
-                    if (tentative >= gScore[n]) continue;
-                    gScore[n] = tentative;
-                    cameFrom[n] = current;
-                    cameDir[n] = (byte)d;
-                    HeapPush(ref heapCount, n, tentative + Heuristic(nx, ny, gx, gy));
                 }
-            }
-            bool found = closed[goal] != 0;
-            if (found)
-            {
-                var reversed = new List<PackedPathDirection>();
-                int node = goal;
-                while (node != start && node >= 0)
-                {
-                    reversed.Add((PackedPathDirection)cameDir[node]);
-                    node = cameFrom[node];
-                    if (reversed.Count > 2000) { found = false; break; }
-                }
+                bool found = closed[goal] != 0;
                 if (found)
                 {
-                    reversed.Reverse();
-                    path = reversed;
+                    var reversed = new List<PackedPathDirection>();
+                    int node = goal;
+                    while (node != start && node >= 0)
+                    {
+                        reversed.Add((PackedPathDirection)cameDir[node]);
+                        node = cameFrom[node];
+                        if (reversed.Count > 2000) { found = false; break; }
+                    }
+                    if (found)
+                    {
+                        reversed.Reverse();
+                        path = reversed;
+                    }
                 }
+                return found;
             }
-            // Reset only what was touched; the buffers are shared by every search.
-            foreach (int t in touched) { gScore[t] = 0; cameFrom[t] = 0; cameDir[t] = 0; closed[t] = 0; heapPos[t] = 0; }
-            return found;
+            finally
+            {
+                // A failed clearance, terrain read or reconstruction must not leave
+                // shared search flags behind for the next movement order.
+                foreach (int t in touched) { gScore[t] = 0; cameFrom[t] = 0; cameDir[t] = 0; closed[t] = 0; heapPos[t] = 0; }
+            }
         }
 
         private static bool WaterAt(GameTileManagerAPI tiles, Span<int> logic, int x, int y)

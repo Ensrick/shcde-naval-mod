@@ -3,13 +3,10 @@
     Native naval movement fixture, launched ONLY through the Byzantine project's maintained silent runner.
 
 .DESCRIPTION
-    SELFTEST-OWNLAUNCH-01 / FWP-COINST-01: the previous version started the game itself with
-    Start-Process -WindowStyle Hidden on the user's desktop, without a private desktop, the install
-    lock, the one-runner-per-PC lock, memory floors, log preservation or restoration. That breaks
+    0.2.9.4 (FWP-COINST-01, SELFTEST-OWNLAUNCH-01): the previous version started the game itself with Start-Process
+    -WindowStyle Hidden on the user's desktop, without a private desktop, the install lock, the
+    one-runner-per-PC lock, memory floors, log preservation or restoration. That breaks
     ../shcde-byzantine-mod/CONVENTIONS.md section 10, so this script no longer launches anything.
-    Main carries only this launcher change. The rewritten movement fixture (0.2.9.4 and later, with the
-    N1 trace lines) is on branch claude/naval-0.2.9.3-callee-scope, so until it merges the runner's
-    N1 capability check refuses main's 0.2.9.1 fixture, which is a refusal rather than a launch.
 
     -Scenario movement hands the run to shcde-byzantine-mod/tools/selftest/run_headless.ps1
     -Scenario N1 (self-test harness 0.1.33 or later). The runner installs its test plugin, starts the game in
@@ -41,7 +38,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($Scenario -ne 'movement') {
-    throw "The $Scenario fixture has no maintained-runner scenario yet. Its old direct game launch (hidden window on the user's desktop, no private desktop, install lock or restore) broke CONVENTIONS.md section 10 and was removed (SELFTEST-OWNLAUNCH-01)."
+    throw "The $Scenario fixture has no maintained-runner scenario yet. Its old direct game launch (hidden window on the user's desktop, no private desktop, install lock or restore) broke CONVENTIONS.md section 10 and was removed in ByzantineNaval 0.2.9.4."
 }
 if ($AuditMap) { throw '-AuditMap applies only to the refused coast audits.' }
 $runner = Join-Path ([IO.Path]::GetFullPath($ByzantineRepo)) 'tools\selftest\run_headless.ps1'

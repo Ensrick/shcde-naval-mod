@@ -41,6 +41,10 @@ namespace ByzantineNaval
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency(ScriptExtenderGuid)]
     [BepInDependency("byzantine.sdk")]
+    // APIShared 0.85.0+ is required: the versioned Fish saves read VersionedSaveLoad.MissionSessionId, which the
+    // installed 0.73.4 and the rig's 0.84.0 lack (0.2.11 merge; Sol's work declared 0.54.0). Its LibraryLoaded handler
+    // also runs first: the PclReachabilityBroker accepts registrations only inside APIShared's startup patch window.
+    [BepInDependency("APIShared_Serp", "0.85.0")]
     // Load after these when present so the order of the chained editor and sprite hooks is fixed.
     [BepInDependency("ByzantinePreview", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("ByzantineUnits", BepInDependency.DependencyFlags.SoftDependency)]
@@ -49,7 +53,7 @@ namespace ByzantineNaval
     {
         public const string Guid = "ByzantineNaval";
         public const string Name = "Byzantine naval and Fishing Wharf";
-        public const string Version = "0.2.10";
+        public const string Version = "0.2.11.4";
         private const string ScriptExtenderGuid = "000shcdese";
 
         // The game destroys the plugin's own object during startup; everything lives in statics.
@@ -63,6 +67,7 @@ namespace ByzantineNaval
         private static ShipStepGuard stepGuard;
         private static ShipNativeNavigation navigation;
         private static FishingController fishing;
+        private static FishingSaveAdapter fishingSaves;
         private static FishingPlacementAction fishPlacement;
         private static FishingBuildButton fishButton;
         private static FishingGranaryPanel fishPanel;
@@ -124,6 +129,16 @@ namespace ByzantineNaval
                 return;
             }
             if (subscribed) return;
+            // Preserve the startup switch. Once enabled, persistence owns no art
+            // or disposable native controller and survives their later failure.
+            if (NavalConfig.EnableFishing)
+            {
+                fishingSaves = FishingSaveAdapter.Register(Guid, ByzantineSdk.GameSimulationAPI.SyncRoot);
+                APIShared.ApiShared.ForMod(Guid).WhenReady(api =>
+                {
+                    if (!fishingSaves.ObserveMissions(api, out string reason)) NavalLog.Error(reason);
+                });
+            }
             subscribed = true;
             CrusaderLibrary.Instance.LibraryLoaded += context => Start(context.ModuleHandle);
             NavalLog.Info("waiting for the Script Extender's native library");
@@ -177,9 +192,9 @@ namespace ByzantineNaval
                 shipInput = new ShipInput(controller);
                 crewRequirement = new ShipCrewRequirement(controller, nativeModule);
                 bool fishingTest = HeadlessFishingTest.IsRequested();
-                if (fishingTest || NavalConfig.EnableFishing && loaded.Exists(a => a.Kind.Key == "fishing"))
+                if (fishingSaves != null && (fishingTest || loaded.Exists(a => a.Kind.Key == "fishing")))
                 {
-                    fishing = new FishingController(controller, nativeModule);
+                    fishing = new FishingController(controller, nativeModule, fishingSaves.State);
                     fishPlacement = new FishingPlacementAction(fishing);
                     fishButton = new FishingBuildButton(fishPlacement, Path.Combine(pluginDirectory, "assets"));
                     try{fishMarket = new FishingMarketPanel(fishing,
@@ -217,12 +232,14 @@ namespace ByzantineNaval
             {
                 buttons = new EditorButtons(placement, Path.Combine(pluginDirectory, "assets"));
                 HeadlessMovementTest nativeTest = HeadlessMovementTest.Create(controller, navigation, crewRequirement);
+                HeadlessReachabilityCensus reachabilityCensus = HeadlessReachabilityCensus.Create(navigation);
                 HeadlessFishingTest fishingTest = HeadlessFishingTest.Create(controller, fishing, fishPlacement);
                 HeadlessShoreAudit shoreAudit = HeadlessShoreAudit.Create(controller);
                 HeadlessShipyardAudit shipyardAudit = HeadlessShipyardAudit.Create(controller);
                 NavalDriver.Run(() =>
                 {
                     nativeTest?.Tick();
+                    reachabilityCensus?.Tick();
                     fishingTest?.Tick();
                     shoreAudit?.Tick();
                     shipyardAudit?.Tick();

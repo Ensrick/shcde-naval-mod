@@ -20,6 +20,13 @@ namespace ByzantineNaval
     // destination records and execution remain native. No mouse events or cursor art are replaced.
     // The context-scoped connectivity override must NEVER run during native land pathfinding:
     // 0xE2610 normally returns a PCL ID, not a boolean. Only the input dispatcher uses it as bool.
+    // 0.2.9.2: with APIShared's PclReachabilityBroker present, the override is a DispatcherBoolean
+    // transform (the eight audited direct CALLs in 0x8C5F0) and 0xE2610 has no Naval detour.
+    // That scope omits ten boolean E2610 calls in 0x8C5F0's direct callees that the legacy detour
+    // also answered (runtime/tests/fixtures/e2610_call_scope_FBCB9319.json), among them the move
+    // stager 0x195E30's acknowledgment check at return 0x195F4B.
+    // 0.2.9.3: when the broker also has DispatcherCalleeBoolean (APIShared PR #202), the same
+    // transform is registered there too, which restores 0.2.9.1's answer at 0x195F4B.
     internal sealed unsafe class ShipNativeNavigation : IDisposable
     {
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -49,6 +56,15 @@ namespace ByzantineNaval
         private readonly ScanRegion region;
         private readonly ShipController controller;
         private readonly IntPtr image;
+        // Null = legacy route (own 0xE2610 entry detour). Otherwise APIShared's broker owns
+        // 0xE2610 and calls Decide for its audited dispatcher boolean sites (FWP-COINST-01).
+        private readonly PclBrokerRoute brokerRoute;
+        private readonly Func<long> inputScopeAnswer;
+        internal string ReachabilityRoute { get; }
+        // 0.2.11.3, movement fixture: the documented DispatcherBoolean-only fallback (another broker owner, no callee scope).
+        internal bool FallbackRoute => brokerRoute != null && !brokerRoute.HasCalleeScope;
+        // 0.2.11.4, movement fixture: how often the broker has invoked Naval's transform (-1 on the legacy route).
+        internal long BrokerTransformCallsForTest => brokerRoute == null ? -1 : System.Threading.Interlocked.Read(ref brokerRoute.Adapter.Calls);
         [ThreadStatic] private static int inputDepth;
         [ThreadStatic] private static bool? reachable;
         internal int PressCount, ReleaseCount, ConnectivityChecks;
@@ -60,6 +76,23 @@ namespace ByzantineNaval
         private bool cachedResult, cacheValid, forcePreview;
         private string cachedReason;
         internal int LastCursorFile, LastCursorFrame, LastError, LastX, LastY;
+        // Test-only reads of the last computed ship answer (movement fixture diagnostics, 0.2.9.5).
+        internal bool LastAnswer => cachedResult;
+        internal string LastAnswerReason => cachedReason ?? "";
+        // Cursor state at the most recent owned-ship release (movement fixture, 0.2.9.6).
+        internal int LastReleaseCursorFile, LastReleaseCursorFrame, LastReleaseError, LastReleaseX, LastReleaseY;
+        // Native path component (PCL) of a tile, the table the move stager reads for 0x195F4B's second argument.
+        internal int TilePclForTest(int tileId) => Marshal.ReadInt16(image, 0x50EC690 + tileId * 2);
+        // Movement fixture (0.2.9.7): how often native terrain validation reached one stock unit, and how often on PCL 0.
+        internal int WatchUnitId, WatchChecks, WatchPcl0;
+        // 0.2.9.9: 0xDB650 calls Naval passed to native (inside owned-ship input dispatch but not the cursor
+        // destination, and outside it). GroundRouteChecks counts the ones Naval answered.
+        internal int GroundRoutePassInInput, GroundRoutePassOutside;
+        // 0.2.9.10 positive control for the outside-scope census: a direct call of the patched 0xE2610 entry from
+        // managed code (no native return site, so never a witness). first == second returns `first` at once
+        // (0xE2641) without reading the manager; the manager is the native callers' own (image + 0x60AD660).
+        internal long CallReachabilityEntryForTest(int component) =>
+            Marshal.GetDelegateForFunctionPointer<Connected>(IntPtr.Add(image, 0xE2610))(IntPtr.Add(image, 0x60AD660), 1, component, component, 0);
 
         internal ShipNativeNavigation(ShipController ships, IntPtr module)
         {
@@ -67,7 +100,16 @@ namespace ByzantineNaval
             nativeGroupMove = Marshal.GetDelegateForFunctionPointer<UnconnectedGroupMove>(IntPtr.Add(module, 0x118E00));
             Verify(0x459D0, "40 53 55 48 83 EC 48 33 ED 48 8B D9 48 89 69 70");
             Verify(0x8C5F0, "44 88 4C 24 20 44 88 44 24 18 88 54 24 10 89 4C");
-            Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
+            // Broker first: when APIShared exposes PclReachabilityBroker (DispatcherBoolean), it
+            // owns 0xE2610 and this plugin installs no entry detour there. Any refusal keeps the
+            // 0.2.9.1 path below unchanged, including its prologue check.
+            inputScopeAnswer = InputScopeReachable;
+            // SerpsMods Pathfinding owns a broker transform for 0xE2610; it may register after this plugin.
+            brokerRoute = PclBrokerRoute.TryCreate(PclBrokerContract.FindLoaded(), NavalPlugin.Guid,
+                () => PclBrokerRoute.Decide(inputDepth, inputScopeAnswer), out string brokerRefusal,
+                PathfindingInstalled);
+            if (brokerRoute == null)
+                Verify(0xE2610, "40 55 41 54 41 55 41 56 48 8D AC 24 78 F7 FF FF");
             Verify(0xDB650, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57");
             Verify(0x182EE6, "66 41 39 AC 46 90 C6 0E 05 0F 85 94 01 00 00");
             targetCallback = ResolveTarget; dispatchCallback = RunInput; connectedCallback = Reachable;
@@ -79,7 +121,8 @@ namespace ByzantineNaval
                 Backend = new NativeDetourBackend(new NativeDetourOptions { SuspendThreadsDuringPatch = false }), OwnsHooks = true });
             transaction.AddDetour(target, HookTarget.FromRva(0x459D0), targetCallback);
             transaction.AddDetour(dispatch, HookTarget.FromRva(0x8C5F0), dispatchCallback);
-            transaction.AddDetour(connected, HookTarget.FromRva(0xE2610), connectedCallback);
+            if (brokerRoute == null)
+                transaction.AddDetour(connected, HookTarget.FromRva(0xE2610), connectedCallback);
             transaction.AddDetour(groundRoute, HookTarget.FromRva(0xDB650), groundCallback);
             transaction.AddInline(terrainValidity, HookTarget.FromRva(0x182EE6), (asm, original, returnAddress) =>
             {
@@ -111,10 +154,19 @@ namespace ByzantineNaval
             {
                 if (!transaction.Commit().IsCompleteSuccess) throw new InvalidOperationException("Navigation extension failed");
             }
-            catch { transaction.Dispose(); region.Dispose(); throw; }
+            catch { transaction.Dispose(); region.Dispose(); brokerRoute?.Dispose(); throw; }
+            brokerRoute?.Enable();
+            if (brokerRoute != null && !brokerRoute.HasCalleeScope)
+                NavalLog.Warn("sea reachability FALLBACK: " + brokerRoute.CalleeGap + "; another mod already holds the 0xE2610 broker hook, " +
+                    "so Naval answers only the input dispatcher's own calls (DispatcherBoolean). Valid ship orders on natural sea can get " +
+                    "refusal speech, because the move stager's check at 0x195F4B stays native, until APIShared ships DispatcherCalleeBoolean (#202).");
             controller.NativeGroupMove = (tribe, x, y, patrol, newOrder) =>
                 nativeGroupMove(IntPtr.Add(image, 0x7CC6720), tribe, (short)x, (short)y, patrol, newOrder ? 1 : 0);
             NavalLog.Info("native navigation extension: cursor target + scoped sea reachability; original input dispatcher retained");
+            ReachabilityRoute = brokerRoute != null
+                ? $"sea reachability route: broker ({brokerRoute.Describe} PclReachabilityBroker, {brokerRoute.Scopes}); no 0xE2610 entry detour"
+                : $"sea reachability route: legacy 0xE2610 entry detour (broker unavailable: {brokerRefusal})";
+            NavalLog.Info(ReachabilityRoute);
         }
         private void Verify(int rva, string hex)
         {
@@ -138,6 +190,7 @@ namespace ByzantineNaval
         {
             try
             {
+                if (WatchUnitId != 0 && id == WatchUnitId) CountWatched(id);
                 if (manager != IntPtr.Add(image, 0x67E8400) || controller.Registry.Count == 0 || GameNetworkAPI.IsMultiplayerGame()) return 0;
                 GameUnit* u = NativeUnit.Alive(id);
                 if (u == null || !NativeUnit.IsCarrier(u) || !controller.Registry.IsShip(NativeUnit.Global(u)) ||
@@ -147,7 +200,27 @@ namespace ByzantineNaval
             }
             catch (Exception ex) { NavalLog.Once("terrain-domain", "Native terrain validation retained after error: " + ex, true); return 0; }
         }
+        private void CountWatched(int id)
+        {
+            GameUnit* w = NativeUnit.Alive(id);
+            if (w == null) return;
+            WatchChecks++;
+            if (Marshal.ReadInt16(image, 0x50EC690 + (int)w->r_CurrentPositionTileId * 2) == 0) WatchPcl0++;
+        }
         private int Read(int rva) => Marshal.ReadInt32(image, rva);
+        // 0.2.11.2: this runs inside LibraryLoaded while the chainloader is still loading plugins, before a later
+        // Pathfinding is in Chainloader.PluginInfos (rig run-20261204-080040 took the legacy route with
+        // Pathfinding installed). So also look for Pathfinding's assembly on disk under the plugin path.
+        internal static bool PathfindingInstalled()
+        {
+            if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")) return true;
+            try
+            {
+                return System.IO.Directory.EnumerateFiles(BepInEx.Paths.PluginPath, "Pathfinding.dll",
+                    System.IO.SearchOption.AllDirectories).Any();
+            }
+            catch (Exception ex) { NavalLog.Once("pathfinding-probe", "Pathfinding install probe failed: " + ex.Message, true); return false; }
+        }
         internal void ProbeHoverForTest(int x, int y)
         {
             Marshal.GetDelegateForFunctionPointer<MouseTarget>(IntPtr.Add(image, 0x459D0))(IntPtr.Add(image, 0x3A11DC0), x, y);
@@ -219,6 +292,8 @@ namespace ByzantineNaval
                     if (classic == 0 ? up != 0 : mouse == 3)
                     {
                         ReleaseCount++;
+                        LastReleaseCursorFile = LastCursorFile; LastReleaseCursorFrame = LastCursorFrame; LastReleaseError = LastError;
+                        LastReleaseX = LastX; LastReleaseY = LastY;
                         NavalLog.Info($"native input release #{ReleaseCount}: target={LastX},{LastY} cursor={LastCursorFile}/{LastCursorFrame} error={LastError} seaReachable={reachable} reason={cachedReason}; groundChecks={GroundRouteChecks}");
                     }
                 }
@@ -226,35 +301,39 @@ namespace ByzantineNaval
             }
             finally { forcePreview = oldForce; if (active) { inputDepth--; reachable = old; } }
         }
+        // Legacy route only: the 0xE2610 entry detour. Broker route: APIShared calls Decide.
         private long Reachable(IntPtr manager, int owner, int from, int to, int mode)
         {
-            if (inputDepth > 0)
-            {
-                try
-                {
-                    if (!reachable.HasValue)
-                    {
-                        ConnectivityChecks++;
-                        int x = Read(0x3A11E2C), y = Read(0x3A11E30), selection = 17;
-                        foreach (var e in GamePlayerManagerAPI.Instance.GetSelectedChimps()) selection = unchecked(selection * 31 + e.UnitId);
-                        // Cursor-only cache is bounded to 100 ms / four simulation ticks.
-                        // Both press and release always revalidate the current world.
-                        if (!forcePreview && cacheValid && x == cachedX && y == cachedY && selection == cachedSelection &&
-                            NavalLog.Tick >= cachedTick && NavalLog.Tick - cachedTick < 4 &&
-                            unchecked(Environment.TickCount - cachedAt) >= 0 && unchecked(Environment.TickCount - cachedAt) < 100)
-                            reachable = cachedResult;
-                        else
-                        {
-                            reachable = controller.CanSelectedShipsReach(x, y, out cachedReason);
-                            cachedResult = reachable.Value; cachedX = x; cachedY = y; cachedSelection = selection;
-                            cachedTick = NavalLog.Tick; cachedAt = Environment.TickCount; cacheValid = true;
-                        }
-                    }
-                    return reachable.Value ? 1 : 0;
-                }
-                catch (Exception ex) { NavalLog.Once("reachability-domain", "Sea reachability failed closed: " + ex, true); return 0; }
-            }
+            if (inputDepth > 0) return InputScopeReachable();
             return connected.Original(manager, owner, from, to, mode);
+        }
+        // The ship answer inside owned-ship input dispatch (inputDepth > 0), shared by both
+        // routes and by the 0xDB650 ground-route hook. Unchanged from 0.2.9.1's Reachable.
+        private long InputScopeReachable()
+        {
+            try
+            {
+                if (!reachable.HasValue)
+                {
+                    ConnectivityChecks++;
+                    int x = Read(0x3A11E2C), y = Read(0x3A11E30), selection = 17;
+                    foreach (var e in GamePlayerManagerAPI.Instance.GetSelectedChimps()) selection = unchecked(selection * 31 + e.UnitId);
+                    // Cursor-only cache is bounded to 100 ms / four simulation ticks.
+                    // Both press and release always revalidate the current world.
+                    if (!forcePreview && cacheValid && x == cachedX && y == cachedY && selection == cachedSelection &&
+                        NavalLog.Tick >= cachedTick && NavalLog.Tick - cachedTick < 4 &&
+                        unchecked(Environment.TickCount - cachedAt) >= 0 && unchecked(Environment.TickCount - cachedAt) < 100)
+                        reachable = cachedResult;
+                    else
+                    {
+                        reachable = controller.CanSelectedShipsReach(x, y, out cachedReason);
+                        cachedResult = reachable.Value; cachedX = x; cachedY = y; cachedSelection = selection;
+                        cachedTick = NavalLog.Tick; cachedAt = Environment.TickCount; cacheValid = true;
+                    }
+                }
+                return reachable.Value ? 1 : 0;
+            }
+            catch (Exception ex) { NavalLog.Once("reachability-domain", "Sea reachability failed closed: " + ex, true); return 0; }
         }
         private long ResolveGroundRoute(IntPtr manager, int fromX, int fromY, int toX, int toY, int budget)
         {
@@ -265,11 +344,12 @@ namespace ByzantineNaval
             if (inputDepth > 0 && toX == Read(0x3A11E2C) && toY == Read(0x3A11E30))
             {
                 GroundRouteChecks++;
-                return Reachable(manager, 0, 0, 0, 0);
+                return InputScopeReachable(); // = 0.2.9.1's Reachable(manager,0,0,0,0) in input scope
             }
+            if (inputDepth > 0) GroundRoutePassInInput++; else GroundRoutePassOutside++;
             return groundRoute.Original(manager, fromX, fromY, toX, toY, budget);
         }
-        public void Dispose() { controller.NativeGroupMove = null; transaction?.Dispose(); region?.Dispose(); }
+        public void Dispose() { controller.NativeGroupMove = null; brokerRoute?.Dispose(); transaction?.Dispose(); region?.Dispose(); }
     }
 
     internal sealed unsafe partial class ShipController
