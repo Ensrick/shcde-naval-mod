@@ -335,6 +335,24 @@ namespace ByzantineNaval
             recording = on;
         }
 
+        // 0.2.11.4: per-RVA snapshots of the outside counts, so a fixture window reports only its own callers.
+        internal System.Collections.Generic.Dictionary<int, int> OutsideSnapshot(bool changedOnly) =>
+            new System.Collections.Generic.Dictionary<int, int>(changedOnly ? outsideChangedByRva : outsideByRva);
+        // Natural callers (image return RVAs; -1 is the managed direct-call control) that grew between two snapshots.
+        internal static System.Collections.Generic.Dictionary<int, int> NaturalDelta(
+            System.Collections.Generic.Dictionary<int, int> before, System.Collections.Generic.Dictionary<int, int> after)
+        {
+            var delta = new System.Collections.Generic.Dictionary<int, int>();
+            foreach (var e in after)
+            {
+                if (e.Key == AnyRva) continue;
+                int grown = e.Value - (before.TryGetValue(e.Key, out int b) ? b : 0);
+                if (grown > 0) delta[e.Key] = grown;
+            }
+            return delta;
+        }
+        internal static string Format(System.Collections.Generic.Dictionary<int, int> map) =>
+            map.Count == 0 ? "none" : string.Join(",", map.OrderByDescending(e => e.Value).ThenBy(e => e.Key).Select(e => $"{e.Key:X}:{e.Value}"));
         internal int OutsideCountFor(int rva) => outsideByRva.TryGetValue(rva, out int n) ? n : 0;
         internal int OutsideChangedCountFor(int rva) => outsideChangedByRva.TryGetValue(rva, out int n) ? n : 0;
 

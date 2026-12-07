@@ -3,6 +3,18 @@
 Every change gets its own version and entry, released or not. Versions live in three places that
 install.ps1 cross-checks: `ByzantineNaval.csproj` (`<Version>`), `info.json` and `src/NavalPlugin.cs`.
 
+## 0.2.11.4 - 2026-12-07 (movement fixture: an unrelated 0xE2610 caller in the same session; fixture only)
+
+- Production behavior is unchanged. `ShipNativeNavigation.BrokerTransformCallsForTest` and the census snapshots are test-only reads.
+- Why: APIShared #202, Serpens66 2026-12-04: "a fixture with the owned-ship rule active while at least one of the unrelated reachability callers is exercised". N1 so far had no natural outside queries (`natural_outside=0` in every run), and the S5 census had AI callers but no ships.
+- New stages 45 to 47, after the post-load land release, on the reloaded world (natural PCLs), with owned ships still selected:
+  - `OUTSIDE-CALLER-MOVEHERE`: a stock single-unit move (SE `MoveToTile`, native MoveHere 0x196280) sends the mainland archer to the island tile 420,411. For different path components MoveHere calls 0xE7C40 (return 0xE7EC1 inside) or 0xE2610 at return 0x196528. Logs the tile PCLs, the plan, the natural callers seen in that synchronous window and how often the broker invoked Naval's transform (CHECK: 0).
+  - `OUTSIDE-CALLER-TICKS`: what the move pipeline queried in the next 2 s.
+  - `OUTSIDE-CALLER-INPUT`: the same target through the real input path with the archer selected.
+  - `OUTSIDE-CALLER-SUMMARY`: CHECK natural queries > 0; without Pathfinding also CHECK unchanged results (report-only with Pathfinding, like E2610-OUTSIDE-SCOPE).
+- On the legacy route (no broker census) the stage is skipped with `OUTSIDE-CALLER bound=false`.
+- Tests: `check_headless_fixture.py` covers the stage; `HeadlessObserverBindingTests` covers the window deltas. Release build 0 warnings and 0 errors against the rig references and APIShared 417c523. Offline suite 35,023 assertions PASS (APIShared 0.84.0 legacy, 417c523 and ed0c11c broker).
+
 ## 0.2.11.3 - 2026-12-04 (movement fixture: fallback cost is a NOTE; compiled and offline-tested, not staged: line parked)
 
 - Production behavior is unchanged. `ShipNativeNavigation.FallbackRoute` is a test-only read.

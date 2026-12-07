@@ -157,6 +157,13 @@ need("POSTLOAD-LAND-RELEASE ship_tile_pcl=" in fixture and "else if (stage == 44
 need("CheckReleaseCursor(380, 410, false, !PathfindingLoaded);" in fixture and "CheckReleaseCursor(430, 401, false, !PathfindingLoaded);" in fixture
      and "if (judged) Check(agrees," in fixture and "NOT-JUDGED (painted sea with Pathfinding_Serp" in fixture,
      "pre-reload land/river releases are reported, not judged, when Pathfinding is loaded; the post-reload release stays judged")
+# 0.2.11.4 (#202): an unrelated 0xE2610 caller (stock single-unit move to another land component) in the same session.
+need("else if (stage == 45)" in fixture and "GameUnitManagerAPI.Instance.MoveToTile(controlArcher, IslandX, IslandY, 0);" in fixture
+     and "OUTSIDE-CALLER-MOVEHERE" in fixture and "OUTSIDE-CALLER-INPUT" in fixture and "OUTSIDE-CALLER-SUMMARY" in fixture
+     and "Check(navalDelta == 0," in fixture and "Check(outsideCallerNatural > 0," in fixture
+     and "if (!pathfinding) Check(outsideCallerChanged == 0," in fixture and "OUTSIDE-CALLER bound=false" in fixture,
+     "after the post-load land release the fixture exercises an unrelated 0xE2610 caller, requires natural queries, "
+     "no Naval transform call during the stock move and (without Pathfinding) unchanged results; skipped on the legacy route")
 if failures:
     print("FAIL check_headless_fixture:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
@@ -164,4 +171,4 @@ print("PASS check_headless_fixture: launch only through run_headless.ps1 N1 with
       "speech observer with Preview fallback; AllQueries 0x195F4B broker observer; stock speech controls before the ship "
       "order; SPEECH-/BROKER- trace lines; harness-owned exit; 0.2.9.5 recorded pre-order checks (CHECK-FAIL, final FAIL) "
       "with CURSOR-SHIP diagnostics and a 0x8F1C4 observer; 0.2.9.6 release-cursor judging, HOVER-NOT-EVALUATED, "
-      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE; 0.2.9.10 E2610-OUTSIDE-CONTROL; 0.2.9.11 -naval-reachability-census mode")
+      "stock load route and RESTORED-VOYAGE progress; 0.2.9.7 POSTLOAD-ORDER, SEA-CLEANUP and SHIFT-QUEUE; 0.2.9.8 SPEECH-POSTLOAD-CONTROL; 0.2.9.9 E2610-OUTSIDE-SCOPE and DB650-SCOPE; 0.2.9.10 E2610-OUTSIDE-CONTROL; 0.2.9.11 -naval-reachability-census mode; 0.2.11.4 OUTSIDE-CALLER stage")

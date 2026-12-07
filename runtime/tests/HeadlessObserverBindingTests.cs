@@ -219,6 +219,15 @@ static class HeadlessObserverBindingTests
                 label + ": census lists outside and changed outside sites by RVA: " + census.Census);
             check(census.OutsideCountFor(0x11B785) == 2 && census.OutsideChangedCountFor(0x11B785) == 1 && census.OutsideCountFor(0x12345) == 0,
                 label + $": per-RVA outside counts ({per0}/{perChanged0} before the block)");
+            // 0.2.11.4: window deltas list only natural callers that grew; the managed control (-1) is never natural.
+            var mark = census.OutsideSnapshot(false);
+            var markChanged = census.OutsideSnapshot(true);
+            Query(0x196528, 1, true); Query(0x196528, 1, true); Query(-1, 0, true); Query(0xE7EC1, 0, true);
+            var grown = BrokerResultObserver.NaturalDelta(mark, census.OutsideSnapshot(false));
+            var grownChanged = BrokerResultObserver.NaturalDelta(markChanged, census.OutsideSnapshot(true));
+            check(BrokerResultObserver.Format(grown) == "196528:2,E7EC1:1" && BrokerResultObserver.Format(grownChanged) == "E7EC1:1"
+                && BrokerResultObserver.Format(BrokerResultObserver.NaturalDelta(mark, mark)) == "none",
+                label + $": natural window deltas {BrokerResultObserver.Format(grown)} / {BrokerResultObserver.Format(grownChanged)}");
             long wq = census.WitnessQueries;
             Query(0x195F4B, 0, true);
             bool calleeWitness = binding.DispatcherCalleeBoolean != null;

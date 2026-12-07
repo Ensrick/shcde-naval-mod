@@ -63,6 +63,8 @@ namespace ByzantineNaval
         internal string ReachabilityRoute { get; }
         // 0.2.11.3, movement fixture: the documented DispatcherBoolean-only fallback (another broker owner, no callee scope).
         internal bool FallbackRoute => brokerRoute != null && !brokerRoute.HasCalleeScope;
+        // 0.2.11.4, movement fixture: how often the broker has invoked Naval's transform (-1 on the legacy route).
+        internal long BrokerTransformCallsForTest => brokerRoute == null ? -1 : System.Threading.Interlocked.Read(ref brokerRoute.Adapter.Calls);
         [ThreadStatic] private static int inputDepth;
         [ThreadStatic] private static bool? reachable;
         internal int PressCount, ReleaseCount, ConnectivityChecks;

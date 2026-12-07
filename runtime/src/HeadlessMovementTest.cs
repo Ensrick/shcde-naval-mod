@@ -35,6 +35,10 @@ namespace ByzantineNaval
         internal const int CursorFlagReturnRva = 0x8F1C4;
         // 0.2.9.8: the post-load order's sea target, a tile of the restored voyage's own path (RESTORED-VOYAGE 421,430).
         private const int PostLoadX = 421, PostLoadY = 430;
+        // 0.2.11.4: a tile of the painted island (land 418..423 x 407..416 inside the sea), the archer's unreachable target.
+        private const int IslandX = 420, IslandY = 411;
+        private System.Collections.Generic.Dictionary<int, int> outsideMark, outsideChangedMark;
+        private long outsideCallerNatural, outsideCallerChanged;
         private readonly ShipController controller;
         private readonly ShipNativeNavigation input;
         private readonly HeadlessOrderInput orderInput;
@@ -608,7 +612,78 @@ namespace ByzantineNaval
                             $"pathfinding={BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp")}");
                         CheckReleaseCursor(380, 410, false);
                         Require(postLoadLandPositions == Positions(collisionMover), "Ship moved after the post-load land order");
-                        Finish(true, "Dromon/Dhow/Cog: full modern and classic native clicks, " + observations + ", native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
+                        stage = 45; next = now + 1; deadline = now + 60;
+                    }
+                    else if (stage == 45)
+                    {
+                        // 0.2.11.4 (#202, Serpens66 2026-12-04): an unrelated 0xE2610 caller in the session where Naval's
+                        // owned-ship rule answered. The stock single-unit move (native MoveHere 0x196280) checks the
+                        // unit's and the target's path components; for different components it calls 0xE7C40 (return
+                        // 0xE7EC1 inside) or 0xE2610 directly (return 0x196528). Mainland archer -> island tile: on the
+                        // reloaded world (natural PCLs) those are different land components. Owned ships stay selected.
+                        if (scopeCensus == null)
+                        {
+                            Note("OUTSIDE-CALLER bound=false (legacy 0xE2610 route or no broker): stage skipped");
+                            FinishVoyage();
+                            return;
+                        }
+                        outsideMark = scopeCensus.OutsideSnapshot(false);
+                        outsideChangedMark = scopeCensus.OutsideSnapshot(true);
+                        long navalBefore = input.BrokerTransformCallsForTest;
+                        GameUnitManagerAPI.Instance.MoveToTile(controlArcher, IslandX, IslandY, 0);
+                        long navalDelta = input.BrokerTransformCallsForTest - navalBefore;
+                        var direct = BrokerResultObserver.NaturalDelta(outsideMark, scopeCensus.OutsideSnapshot(false));
+                        var directChanged = BrokerResultObserver.NaturalDelta(outsideChangedMark, scopeCensus.OutsideSnapshot(true));
+                        GameUnit* archer = NativeUnit.Alive(controlArcher);
+                        Require(archer != null, "The archer control vanished before the outside-caller stage");
+                        Note($"OUTSIDE-CALLER-MOVEHERE unit=archer from={archer->r_CurrentTilePositionX},{archer->r_CurrentTilePositionY} " +
+                            $"to={IslandX},{IslandY} unit_tile_pcl={input.TilePclForTest((int)archer->r_CurrentPositionTileId)} " +
+                            $"target_tile_pcl={input.TilePclForTest((int)GameTileManagerAPI.Instance.GetTileId(IslandX, IslandY))} " +
+                            $"plan_target={archer->r_TargetTilePositionX2},{archer->r_TargetTilePositionY2} plan_flags={archer->r_PathPlanStateBitFlags} " +
+                            $"plan_length={archer->r_PathPlanLength} selection={string.Join(",", GamePlayerManagerAPI.Instance.GetSelectedChimps().Select(s => s.UnitId))} " +
+                            $"natural={BrokerResultObserver.Format(direct)} natural_changed={BrokerResultObserver.Format(directChanged)} " +
+                            $"naval_transform_calls={navalDelta} witness_changed_so_far={System.Threading.Interlocked.Read(ref scopeCensus.WitnessChanged)}");
+                        // Naval's transform is registered only in the two witness scopes, so the broker must not invoke it here.
+                        Check(navalDelta == 0, $"The broker invoked Naval's transform {navalDelta} time(s) during a stock single-unit move outside every witness");
+                        outsideCallerNatural = direct.Values.Sum();
+                        outsideCallerChanged = directChanged.Values.Sum();
+                        outsideMark = scopeCensus.OutsideSnapshot(false);
+                        outsideChangedMark = scopeCensus.OutsideSnapshot(true);
+                        stage = 46; next = now + 2;
+                    }
+                    else if (stage == 46)
+                    {
+                        // Whatever the move pipeline queried on the following ticks, then the same target through the real
+                        // input path with the archer selected (the dispatcher's own region and cursor checks).
+                        var later = BrokerResultObserver.NaturalDelta(outsideMark, scopeCensus.OutsideSnapshot(false));
+                        var laterChanged = BrokerResultObserver.NaturalDelta(outsideChangedMark, scopeCensus.OutsideSnapshot(true));
+                        Note($"OUTSIDE-CALLER-TICKS window=2s natural={BrokerResultObserver.Format(later)} natural_changed={BrokerResultObserver.Format(laterChanged)}");
+                        outsideCallerNatural += later.Values.Sum();
+                        outsideCallerChanged += laterChanged.Values.Sum();
+                        GamePlayerManagerAPI.Instance.SetSelectedChimps(new System.Collections.Generic.List<int> { controlArcher });
+                        outsideMark = scopeCensus.OutsideSnapshot(false);
+                        outsideChangedMark = scopeCensus.OutsideSnapshot(true);
+                        orderInput.Click(IslandX, IslandY);
+                        stage = 47; next = now + 3;
+                    }
+                    else if (stage == 47)
+                    {
+                        var clicked = BrokerResultObserver.NaturalDelta(outsideMark, scopeCensus.OutsideSnapshot(false));
+                        var clickedChanged = BrokerResultObserver.NaturalDelta(outsideChangedMark, scopeCensus.OutsideSnapshot(true));
+                        GameUnit* archer = NativeUnit.Alive(controlArcher);
+                        Note($"OUTSIDE-CALLER-INPUT unit=archer click={IslandX},{IslandY} natural={BrokerResultObserver.Format(clicked)} " +
+                            $"natural_changed={BrokerResultObserver.Format(clickedChanged)} " +
+                            $"archer_at={(archer == null ? "n/a" : archer->r_CurrentTilePositionX + "," + archer->r_CurrentTilePositionY)}");
+                        outsideCallerNatural += clicked.Values.Sum();
+                        outsideCallerChanged += clickedChanged.Values.Sum();
+                        bool pathfinding = PathfindingLoaded;
+                        Note($"OUTSIDE-CALLER-SUMMARY natural={outsideCallerNatural} natural_changed={outsideCallerChanged} " +
+                            $"witness={System.Threading.Interlocked.Read(ref scopeCensus.WitnessQueries)} witness_changed={System.Threading.Interlocked.Read(ref scopeCensus.WitnessChanged)} " +
+                            $"judged={(pathfinding ? "report-only for changes (Pathfinding_Serp loaded)" : "yes")}");
+                        Check(outsideCallerNatural > 0, "No unrelated 0xE2610 caller was exercised by the stock move to another land component");
+                        if (!pathfinding) Check(outsideCallerChanged == 0, "An unrelated 0xE2610 caller's result differed from native without SerpsMods Pathfinding");
+                        observations += $"; unrelated 0xE2610 callers in the same session: {outsideCallerNatural} natural queries, {outsideCallerChanged} changed";
+                        FinishVoyage();
                     }
                 }
             }
@@ -772,6 +847,8 @@ namespace ByzantineNaval
             if (judged) Check(agrees, $"Release cursor at {x},{y} was {input.LastReleaseCursorFile}/error {input.LastReleaseError} (release at {input.LastReleaseX},{input.LastReleaseY})");
         }
         private static bool PathfindingLoaded => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("Pathfinding_Serp");
+        private void FinishVoyage() =>
+            Finish(true, "Dromon/Dhow/Cog: full modern and classic native clicks, " + observations + ", native GM107 destination markers, group berths, island detour, retarget, Stop, land/river/shore rejection, 69-cell swept-hull separation and obstacle-removal resume. Actual native save/load preserved a sailing order; pause and increased game speed passed. Shift-click queue visited both destinations in order. Stock and mixed-selection hover match unmodified native results; stock Catapult still requires 2 engineers and did not move. Hull checks=" + controller.HullChecks + ", waits=" + controller.HullWaits);
         private void Finish(bool passed, string details)
         {
             ReportCallerScope();

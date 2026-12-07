@@ -67,11 +67,11 @@ need("if (binding.DispatcherCalleeBoolean == null && !foreign)" in route and "if
 need('NavalLog.Warn("sea reachability FALLBACK: "' in nav and "refusal speech" in nav and "if (brokerRoute != null && !brokerRoute.HasCalleeScope)" in nav,
      "the DispatcherBoolean-only fallback logs a startup warning naming the speech regression")
 version = json.loads((ROOT / "info.json").read_text(encoding="utf-8"))["Version"]
-need(version == "0.2.11.3" and "<Version>0.2.11.3</Version>" in project and 'Version = "0.2.11.3"' in plugin,
-     "version pins must all be 0.2.11.3")
+need(version == "0.2.11.4" and "<Version>0.2.11.4</Version>" in project and 'Version = "0.2.11.4"' in plugin,
+     "version pins must all be 0.2.11.4")
 if failures:
     print("FAIL check_pcl_broker_route:\n  " + "\n  ".join(failures))
     raise SystemExit(1)
 print("PASS check_pcl_broker_route: 0xE2610 detour and prologue check only on the legacy route; broker scope DispatcherBoolean "
       "plus DispatcherCalleeBoolean when present; reflection-only broker binding; APIShared 0.85.0+ and Pathfinding load order; 0.2.11 fallback rule; route line logged; "
-      "version 0.2.11.3")
+      "version 0.2.11.4")
