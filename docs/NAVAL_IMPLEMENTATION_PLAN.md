@@ -14,7 +14,7 @@ Read its validation record for the exact deployed build and coverage. Version 0.
 - Make ships larger, with clearance and selection that agree with their visible hulls.
 - Eventually show sailors and embarked troops on deck.
 - Add naval combat and AI-controlled fleets/transport on naval maps.
-- A downloaded Byzantine vessel is reserved for later model work: `C:/Users/danjo/Downloads/dromon-medieval-ship.zip` (53,323,748 bytes, downloaded 2026-10-01). It was located, not modified or imported. Inspect its contents, licence, dimensions and rig when art work begins.
+- A downloaded Byzantine vessel is reserved for later model work: `dromon-medieval-ship.zip` (53,323,748 bytes, downloaded 2026-10-01). It was located, not modified or imported. Inspect its contents, licence, dimensions and rig when art work begins.
 
 ## October 2 audit snapshot (superseded for movement, transport findings still open)
 
